@@ -8,8 +8,11 @@
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
 body.dark{--bg:#111;--panel:#191919;--panel2:#242424;--text:#f4f4f4;--muted:#aaa;--line:#303030;--user:#262626;--shadow:0 12px 40px #0008}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
 .app{height:100dvh;display:flex;position:relative;overflow:hidden}
 .sidebar{width:285px;flex:0 0 285px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;transition:transform .25s ease}
 .side-top{padding:17px 15px 12px;display:flex;align-items:center;justify-content:space-between}
@@ -32,10 +35,13 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .side-action{width:100%;padding:10px;border:0;background:transparent;border-radius:9px;text-align:left;font-size:13px}
 .profile-row{display:flex;align-items:center;gap:10px;padding:10px 4px 2px}
 .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#d9bd72,#8e6a25);display:grid;place-items:center;color:#171717;font-weight:800}
-.profile-text{font-size:12px}.profile-text small{display:block;color:var(--muted);margin-top:2px}
+.profile-text{font-size:12px}
+.profile-text small{display:block;color:var(--muted);margin-top:2px}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
 .topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
-.top-left{display:flex;align-items:center;gap:10px}.top-title{font-weight:650;font-size:15px}.top-actions{display:flex;gap:6px;align-items:center}
+.top-left{display:flex;align-items:center;gap:10px}
+.top-title{font-weight:650;font-size:15px}
+.top-actions{display:flex;gap:6px;align-items:center}
 .status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}
 .chat-scroll{flex:1;overflow:auto;padding:24px 18px 12px}
 .messages{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:22px;padding-bottom:20px}
@@ -55,15 +61,19 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .composer{max-width:780px;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow);padding:10px 12px 8px}
 .composer textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);min-height:44px;max-height:150px;padding:8px 4px;font-size:14px}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
-.composer-tools{display:flex;gap:5px}.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
+.composer-tools{display:flex;gap:5px}
+.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
 .tool-btn:hover{background:var(--panel)}
 .send-btn{border:0;background:var(--gold);color:#171717;border-radius:10px;padding:8px 15px;font-weight:750}
 .send-btn:disabled{opacity:.5;cursor:wait}
 .disclaimer{text-align:center;color:var(--muted);font-size:10px;margin:8px auto 0;max-width:780px}
-.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}.overlay.show{display:block}
-.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
+.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}
+.overlay.show{display:block}
+.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
 .modal{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.modal h2{font-size:19px;margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.5}
+.modal h2{font-size:19px;margin:0 0 8px}
+.modal p{color:var(--muted);font-size:13px;line-height:1.5}
 .modal input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);margin:6px 0;outline:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .secondary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
@@ -76,8 +86,11 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 @media(max-width:700px){
  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,84vw);transform:translateX(-102%);box-shadow:var(--shadow)}
  .sidebar.open{transform:translateX(0)}
- .topbar{padding:0 12px;height:57px}.chat-scroll{padding:18px 12px 8px}.composer-wrap{padding:8px 10px 12px}
- .suggestions{grid-template-columns:1fr}.welcome{padding-top:7vh}
+ .topbar{padding:0 12px;height:57px}
+ .chat-scroll{padding:18px 12px 8px}
+ .composer-wrap{padding:8px 10px 12px}
+ .suggestions{grid-template-columns:1fr}
+ .welcome{padding-top:7vh}
  .status{display:none}
 }
 </style>
@@ -152,7 +165,8 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 (()=>{
  const $=id=>document.getElementById(id);
 
- const API_URL='https://kftfqgswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
+ /* CORRECT SUPABASE EDGE FUNCTION URL */
+ const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
 
  const STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
  let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false;
@@ -337,7 +351,9 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 
    const result=await fetch(API_URL,{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
+    headers:{
+     'Content-Type':'application/json'
+    },
     body:JSON.stringify({
      messages:[
       {
@@ -349,10 +365,17 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
     })
    });
 
-   const data=await result.json();
+   let data;
+   const responseText=await result.text();
+
+   try{
+    data=responseText?JSON.parse(responseText):{};
+   }catch{
+    throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.');
+   }
 
    if(!result.ok){
-    throw new Error(data.error||'AI service returned an error.');
+    throw new Error(data.error||data.message||('Server error '+result.status));
    }
 
    if(!data.reply){
@@ -367,11 +390,17 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
    }
 
   }catch(error){
+   let errorMessage=error.message||'Please try again.';
+
+   if(error instanceof TypeError){
+    errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
+   }
+
    const live=chats.find(x=>x.id===chatId);
    if(live){
     live.messages.push({
      role:'assistant',
-     text:'Sorry, I could not connect to the AI service. '+(error.message||'Please try again.'),
+     text:'UNITY AI connection error: '+errorMessage,
      at:now()
     });
     live.updatedAt=now();
