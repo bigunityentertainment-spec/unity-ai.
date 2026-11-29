@@ -1,207 +1,607 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171613">
-  <meta name="description" content="UNITY AI — thoughtful intelligence, made for real life. A human-centred assistant from BIG UNITY ENTERTAINMENT.">
-  <title>UNITY AI — Thoughtful intelligence, made for real life</title>
-  <style>
-    :root {
-      --ink: #201e1a;
-      --muted: #6d685e;
-      --cream: #f5f1e9;
-      --paper: #fffdf8;
-      --gold: #bd9138;
-      --gold-dark: #8e6823;
-      --line: #e5ded1;
-      --dark: #171613;
-      --dark-soft: #24221d;
-      --serif: Georgia, 'Times New Roman', serif;
-      --sans: Arial, Helvetica, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
-    a { color: inherit; text-decoration: none; }
-    .wrap { width: min(1160px, calc(100% - 42px)); margin: 0 auto; }
-    .topbar { background: rgba(23,22,19,.97); color: #fff; border-bottom: 1px solid rgba(255,255,255,.08); }
-    .nav { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 180px; }
-    .brand-mark { width: 43px; height: 43px; border-radius: 50%; overflow: hidden; border: 1px solid rgba(212,174,95,.55); background: #050505; display: grid; place-items: center; }
-    .brand-mark img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: .14em; line-height: 1.1; }
-    .brand-sub { display: block; color: #c5a45f; font-size: 9px; font-weight: 700; letter-spacing: .2em; margin-top: 5px; }
-    .nav-links { display: flex; align-items: center; gap: 31px; color: #d4d0c7; font-size: 13px; }
-    .nav-links a:hover { color: #e6bd69; }
-    .nav-cta { border: 1px solid #b98b35; color: #f5d38f; border-radius: 3px; padding: 11px 17px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
-    .hero { padding: 84px 0 88px; background: radial-gradient(ellipse at 84% 10%, rgba(195,151,68,.12), transparent 38%), var(--cream); }
-    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; align-items: center; gap: 54px; }
-    .eyebrow { color: var(--gold-dark); text-transform: uppercase; font-size: 11px; font-weight: 800; letter-spacing: .22em; margin: 0 0 20px; }
-    h1 { font-family: var(--serif); font-size: clamp(43px, 5.2vw, 69px); line-height: 1.04; letter-spacing: -.045em; font-weight: 500; margin: 0 0 24px; max-width: 650px; }
-    h1 em { color: var(--gold-dark); font-style: normal; }
-    .hero-copy { color: var(--muted); font-size: 17px; line-height: 1.8; max-width: 520px; margin: 0 0 31px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 21px; min-height: 48px; border-radius: 3px; font-size: 13px; font-weight: 700; transition: transform .18s ease, background .18s ease; }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary { background: var(--dark); color: #fff; border: 1px solid var(--dark); }
-    .btn-primary:hover { background: #302c23; }
-    .btn-secondary { border: 1px solid #cfc5b4; color: var(--ink); background: transparent; }
-    .small-note { margin-top: 22px; color: #8b8478; font-size: 11px; letter-spacing: .04em; }
-    .visual { position: relative; padding: 16px; background: #e8e0d2; border: 1px solid #ded4c4; box-shadow: 0 24px 60px rgba(44,35,20,.13); }
-    .visual img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
-    .visual-caption { position: absolute; left: 31px; bottom: 31px; background: rgba(19,18,16,.88); color: #f8f2e7; padding: 13px 17px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-    .section { padding: 82px 0; }
-    .section-head { max-width: 640px; margin-bottom: 35px; }
-    h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(34px, 4vw, 49px); line-height: 1.13; letter-spacing: -.03em; margin: 0 0 15px; }
-    .section-head p, .story p { margin: 0; color: var(--muted); line-height: 1.8; }
-    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
-    .feature { background: var(--paper); border: 1px solid var(--line); padding: 25px 22px 27px; min-height: 194px; }
-    .feature-num { color: var(--gold-dark); font-family: var(--serif); font-size: 20px; margin-bottom: 17px; }
-    .feature h3 { font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 0 0 9px; }
-    .feature p { color: var(--muted); font-size: 13px; line-height: 1.7; margin: 0; }
-    .story-band { background: var(--dark); color: #fff; padding: 75px 0; }
-    .story { display: grid; grid-template-columns: .8fr 1.2fr; gap: 55px; align-items: center; }
-    .story .eyebrow { color: #d8b66e; }
-    .story h2 { max-width: 400px; }
-    .story p { color: #c8c2b7; font-size: 15px; }
-    .principle { border-left: 1px solid #8f6d31; padding: 8px 0 8px 27px; color: #e7d7b5; font-family: var(--serif); font-size: clamp(21px, 2.5vw, 30px); line-height: 1.35; }
-    .preview { padding: 78px 0 88px; }
-    .preview-card { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 16px 42px rgba(44,35,20,.06); display: grid; grid-template-columns: .85fr 1.15fr; }
-    .preview-intro { padding: 39px; }
-    .preview-intro p { color: var(--muted); line-height: 1.8; font-size: 14px; }
-    .preview-window { background: #efebe3; padding: 28px; display: flex; align-items: center; }
-    .chat-shell { width: 100%; background: #fffdf9; border: 1px solid #e2dbcf; padding: 20px; }
-    .chat-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; }
-    .status { color: #8b6d34; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
-    .welcome { margin: 22px 0; padding: 17px; background: #f5f1e8; border-left: 2px solid var(--gold); color: #4e493f; font-family: var(--serif); font-size: 18px; line-height: 1.5; }
-    .prompt-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .prompt { border: 1px solid #ded6c8; background: transparent; color: #5c554a; padding: 8px 10px; font-size: 11px; }
-    .chat-input { margin-top: 19px; padding: 13px 14px; border: 1px solid #ded6c8; color: #9a9285; font-size: 12px; background: #fff; }
-    .preview-disclaimer { color: #8a8378; font-size: 10px; margin-top: 12px; line-height: 1.5; }
-    footer { background: #11100e; color: #d6d1c7; padding: 31px 0; }
-    .footer-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
-    .footer-brand { color: #d6b36a; letter-spacing: .14em; font-size: 12px; font-weight: 800; }
-    .footer-copy { color: #817c72; font-size: 11px; }
-    @media (max-width: 850px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 42px; }
-      .visual { max-width: 570px; }
-      .features { grid-template-columns: repeat(2, 1fr); }
-      .story { grid-template-columns: 1fr; gap: 30px; }
-      .preview-card { grid-template-columns: 1fr; }
-      .nav-links { gap: 16px; }
-    }
-    @media (max-width: 560px) {
-      .wrap { width: min(100% - 30px, 1160px); }
-      .nav { min-height: 68px; }
-      .nav-links { display: none; }
-      .brand { min-width: 0; }
-      .nav-cta { padding: 9px 12px; }
-      .hero { padding: 59px 0 65px; }
-      .hero-copy { font-size: 15px; }
-      .visual { padding: 9px; }
-      .visual-caption { left: 22px; bottom: 22px; }
-      .section, .preview { padding: 60px 0; }
-      .features { grid-template-columns: 1fr; }
-      .feature { min-height: 0; }
-      .story-band { padding: 59px 0; }
-      .preview-intro { padding: 27px; }
-      .preview-window { padding: 15px; }
-      .footer-row { align-items: flex-start; flex-direction: column; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>UNITY AI</title>
+
+<style>
+:root {
+  --gold: #b88b36;
+  --ink: #222;
+  --muted: #777;
+  --line: #e8e8e8;
+  --bg: #fff;
+  --soft: #f7f7f7;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app {
+  height: 100dvh;
+  display: flex;
+}
+
+.sidebar {
+  width: 265px;
+  background: #f7f7f7;
+  border-right: 1px solid var(--line);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  transition: .2s;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 18px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+
+.brand span {
+  font-size: 17px;
+}
+
+.gold {
+  color: var(--gold);
+}
+
+.newchat {
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 12px;
+  padding: 11px 13px;
+  text-align: left;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+
+.label {
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 22px 10px 8px;
+}
+
+.history {
+  color: #555;
+  font-size: 14px;
+  padding: 10px;
+  border-radius: 9px;
+}
+
+.history:hover,
+.newchat:hover {
+  background: #eee;
+}
+
+.bottom {
+  margin-top: auto;
+  padding: 10px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  color: #555;
+  font-size: 14px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #222;
+  color: #d9b35e;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.header {
+  height: 62px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-title {
+  font-weight: 600;
+}
+
+.subtle {
+  color: #888;
+  font-size: 12px;
+}
+
+.iconbtn {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #555;
+}
+
+.menuBtn {
+  display: none;
+}
+
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px 18px 24px;
+}
+
+.welcome {
+  max-width: 760px;
+  margin: 9vh auto 0;
+  text-align: center;
+}
+
+.welcome h1 {
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 500;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
+
+.welcome h1 .gold {
+  font-weight: 600;
+}
+
+.welcome p {
+  color: #777;
+  margin: 0 auto 30px;
+  max-width: 520px;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 680px;
+  margin: auto;
+}
+
+.suggestion {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  transition: .15s;
+}
+
+.suggestion:hover {
+  border-color: #c7a25d;
+  background: #fffdf8;
+}
+
+.suggestion strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.suggestion span {
+  color: #777;
+  font-size: 13px;
+}
+
+.messages {
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.msg {
+  white-space: pre-wrap;
+  line-height: 1.65;
+}
+
+.user {
+  align-self: flex-end;
+  background: #f1f1f1;
+  padding: 12px 16px;
+  border-radius: 18px;
+  max-width: 85%;
+}
+
+.assistant {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px 2px;
+}
+
+.composerWrap {
+  padding: 12px 18px 20px;
+}
+
+.composer {
+  max-width: 800px;
+  margin: auto;
+  border: 1px solid #ddd;
+  border-radius: 24px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 20px #00000008;
+}
+
+textarea {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  resize: none;
+  min-height: 44px;
+  max-height: 160px;
+  font: 15px Arial;
+  padding: 10px 8px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 0;
+}
+
+.leftControls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tool {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  border-radius: 18px;
+  padding: 7px 11px;
+  color: #666;
+  font-size: 13px;
+}
+
+.send {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: #222;
+  color: white;
+  border-radius: 50%;
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+}
+
+.send:disabled {
+  opacity: .35;
+}
+
+.disclaimer {
+  text-align: center;
+  color: #999;
+  font-size: 11px;
+  padding: 7px 0 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media(max-width:700px) {
+  .sidebar {
+    position: absolute;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-110%);
+    box-shadow: 0 0 0 transparent;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 12px 40px #0002;
+  }
+
+  .menuBtn {
+    display: grid;
+  }
+
+  .header {
+    padding: 0 12px;
+  }
+
+  .chat {
+    padding: 20px 13px;
+  }
+
+  .welcome {
+    margin: 7vh auto 0;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .suggestion:nth-child(4) {
+    display: none;
+  }
+
+  .composerWrap {
+    padding: 10px 10px 14px;
+  }
+
+  .header-title {
+    font-size: 14px;
+  }
+}
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <div class="wrap nav">
-      <a class="brand" href="#home" aria-label="UNITY AI home">
-        <span class="brand-mark"><img src="unity-ai-logo.png" alt="UNITY AI gold crown logo"></span>
-        <span><span class="brand-name">UNITY AI</span><span class="brand-sub">BY BIG UNITY ENTERTAINMENT</span></span>
-      </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#purpose">Our approach</a>
-        <a href="#capabilities">What it can do</a>
-        <a href="#preview">The experience</a>
-      </nav>
-      <a class="nav-cta" href="#preview">Explore UNITY AI</a>
-    </div>
-  </header>
 
-  <main id="home">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <p class="eyebrow">A more thoughtful kind of technology</p>
-          <h1>Intelligence that feels <em>human.</em></h1>
-          <p class="hero-copy">Meet UNITY AI — a helpful, practical assistant being built to make everyday work clearer, easier and more creative. Made with people in mind, from BIG UNITY ENTERTAINMENT.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="#preview">Discover the experience</a>
-            <a class="btn btn-secondary" href="#purpose">Our approach</a>
-          </div>
-          <p class="small-note">Thoughtful by design. Useful in everyday life.</p>
-        </div>
-        <div class="visual">
-          <img src="unity-ai-logo.png" alt="UNITY AI gold crown and lettering on a dark, textured background">
-          <div class="visual-caption">A BIG UNITY ENTERTAINMENT project</div>
-        </div>
-      </div>
-    </section>
+<div class="app">
 
-    <section class="section" id="capabilities">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">Useful, not complicated</p>
-          <h2>Made to help with the things that matter.</h2>
-          <p>UNITY AI is planned around practical tasks: finding the right words, understanding information, organising ideas and moving projects forward.</p>
-        </div>
-        <div class="features">
-          <article class="feature"><div class="feature-num">01</div><h3>Clear answers</h3><p>Understand questions and turn complicated information into useful next steps.</p></article>
-          <article class="feature"><div class="feature-num">02</div><h3>Writing & ideas</h3><p>Develop messages, plans, captions and fresh ideas in a natural voice.</p></article>
-          <article class="feature"><div class="feature-num">03</div><h3>Everyday work</h3><p>Organise tasks, think through decisions and make steady progress on projects.</p></article>
-          <article class="feature"><div class="feature-num">04</div><h3>Built to grow</h3><p>Add useful capabilities carefully, based on real needs and feedback from people.</p></article>
-        </div>
-      </div>
-    </section>
+<aside class="sidebar" id="sidebar">
 
-    <section class="story-band" id="purpose">
-      <div class="wrap story">
-        <div>
-          <p class="eyebrow">The idea behind UNITY</p>
-          <h2>Technology should serve people.</h2>
-          <p>We believe good technology should feel welcoming, respectful and easy to use. It should support human judgement and creativity — never try to replace the person using it.</p>
-        </div>
-        <div class="principle">“Keep the technology powerful, the experience simple, and the human being at the centre.”</div>
-      </div>
-    </section>
+<div class="brand">
+<span>UNITY <span class="gold">AI</span></span>
+</div>
 
-    <section class="preview" id="preview">
-      <div class="wrap preview-card">
-        <div class="preview-intro">
-          <p class="eyebrow">A first look</p>
-          <h2>Your space to think, create and get things done.</h2>
-          <p>This is the first design preview of the UNITY AI workspace. The live AI engine, secure sign-in and saved conversations will be connected and tested in the next development stages.</p>
-        </div>
-        <div class="preview-window">
-          <div class="chat-shell">
-            <div class="chat-top"><span>UNITY AI <span style="color:#9c762e">/ Workspace</span></span><span class="status">DESIGN PREVIEW</span></div>
-            <div class="welcome">Hello. What would you like to work on today?</div>
-            <div class="prompt-row">
-              <span class="prompt">Write something</span><span class="prompt">Plan a project</span><span class="prompt">Understand a topic</span>
-            </div>
-            <div class="chat-input">Your message will go here when the AI connection is ready…</div>
-            <div class="preview-disclaimer">Preview only — no message is sent and no AI response is generated yet.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+<button class="newchat" id="newChat">
+＋ <span>New chat</span>
+</button>
 
-  <footer>
-    <div class="wrap footer-row">
-      <div class="footer-brand">UNITY AI</div>
-      <div class="footer-copy">A BIG UNITY ENTERTAINMENT project · © <span id="year"></span></div>
-    </div>
-  </footer>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<div class="label">Recent</div>
+
+<div id="historyList">
+<div class="history">Your conversations will appear here</div>
+</div>
+
+<div class="bottom">
+<div class="profile">
+<div class="avatar">U</div>
+<div>
+<strong>UNITY AI</strong>
+<div class="subtle">BIG UNITY ENTERTAINMENT</div>
+</div>
+</div>
+</div>
+
+</aside>
+
+<main class="main">
+
+<header class="header">
+
+<div class="header-left">
+
+<button class="iconbtn menuBtn" id="menu">
+☰
+</button>
+
+<div>
+<div class="header-title">UNITY AI</div>
+<div class="subtle">
+A space to think, create and get things done
+</div>
+</div>
+
+</div>
+
+<button class="iconbtn" title="Settings">⚙</button>
+
+</header>
+
+<section class="chat" id="chat">
+
+<div class="welcome" id="welcome">
+
+<h1>
+What can I help you
+<span class="gold">with today?</span>
+</h1>
+
+<p>
+Ask a question, explore an idea,
+or work through something step by step.
+</p>
+
+<div class="suggestions">
+
+<button class="suggestion"
+data-prompt="Help me plan a project from start to finish.">
+<strong>Plan a project</strong>
+<span>Turn an idea into clear next steps.</span>
+</button>
+
+<button class="suggestion"
+data-prompt="Help me write something clear and engaging.">
+<strong>Write something</strong>
+<span>Draft, refine or brainstorm.</span>
+</button>
+
+<button class="suggestion"
+data-prompt="Help me learn a new topic step by step.">
+<strong>Learn something</strong>
+<span>Explain a topic in simple terms.</span>
+</button>
+
+<button class="suggestion"
+data-prompt="Give me ideas to solve a problem I'm facing.">
+<strong>Explore ideas</strong>
+<span>Think through options together.</span>
+</button>
+
+</div>
+</div>
+
+<div class="messages" id="messages"></div>
+
+</section>
+
+<div class="composerWrap">
+
+<div class="composer">
+
+<textarea id="input"
+rows="1"
+placeholder="Message UNITY AI"></textarea>
+
+<div class="controls">
+
+<div class="leftControls">
+<button class="tool" id="attach">＋ Attach</button>
+<span class="subtle">UNITY AI</span>
+</div>
+
+<button class="send" id="send" aria-label="Send" disabled>
+↑
+</button>
+
+</div>
+
+</div>
+
+<div class="disclaimer">
+UNITY AI is being built. Its AI responses will be enabled in a later development step.
+</div>
+
+</div>
+
+</main>
+
+</div>
+
+<script>
+
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+const messages = document.getElementById('messages');
+const welcome = document.getElementById('welcome');
+const chat = document.getElementById('chat');
+const sidebar = document.getElementById('sidebar');
+
+function update() {
+send.disabled = !input.value.trim();
+input.style.height = 'auto';
+input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+}
+
+input.addEventListener('input', update);
+
+input.addEventListener('keydown', e => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+submit();
+}
+});
+
+function submit(text) {
+
+text = text || input.value.trim();
+
+if (!text) return;
+
+welcome.classList.add('hidden');
+
+messages.classList.remove('hidden');
+
+let u = document.createElement('div');
+u.className = 'msg user';
+u.textContent = text;
+
+messages.appendChild(u);
+
+let a = document.createElement('div');
+a.className = 'msg assistant';
+
+a.textContent =
+'Thanks for your message. The UNITY AI chat interface is working, but the AI engine has not been connected yet. That is our next development step.';
+
+messages.appendChild(a);
+
+input.value = '';
+
+update();
+
+chat.scrollTop = chat.scrollHeight;
+}
+
+send.onclick = () => submit();
+
+document.querySelectorAll('.suggestion').forEach(b => {
+b.onclick = () => submit(b.dataset.prompt);
+});
+
+document.getElementById('newChat').onclick = () => {
+messages.innerHTML = '';
+messages.classList.add('hidden');
+welcome.classList.remove('hidden');
+input.value = '';
+update();
+sidebar.classList.remove('open');
+};
+
+document.getElementById('menu').onclick = () => {
+sidebar.classList.toggle('open');
+};
+
+document.getElementById('attach').onclick = () => {
+alert('Image and file attachments will be added in a later step.');
+};
+
+update();
+
+</script>
+
 </body>
 </html>
