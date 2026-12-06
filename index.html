@@ -50,6 +50,12 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .message.user{justify-content:flex-end}
 .bubble{max-width:min(82%,680px);padding:12px 15px;border-radius:17px;background:var(--panel);font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .user .bubble{background:var(--user)}
+.user-message-wrap{display:flex;flex-direction:column;align-items:flex-end;max-width:100%;gap:4px}
+.edit-message-btn{border:0;background:transparent;color:var(--muted);font-size:11px;padding:3px 7px;border-radius:6px}
+.edit-message-btn:hover{background:var(--panel2);color:var(--text)}
+.edit-notice{max-width:780px;margin:0 auto 7px;padding:7px 10px;border:1px solid var(--gold);border-radius:9px;color:var(--text);font-size:12px;align-items:center;justify-content:space-between}
+.edit-notice:not([hidden]){display:flex}
+.edit-notice button{border:0;background:transparent;color:var(--gold);font-weight:700;padding:3px 6px}
 .ai-mark{width:29px;height:29px;flex-shrink:0;border:1px solid var(--gold);border-radius:10px;color:var(--gold);display:grid;place-items:center;font-size:15px;font-weight:800}
 .composer-wrap{padding:10px 18px 18px;flex-shrink:0}
 .composer{max-width:780px;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow);padding:10px 12px 8px}
@@ -122,6 +128,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
   </section>
   <div class="composer-wrap">
    <div class="composer">
+    <div class="edit-notice" id="editNotice" hidden>Editing a sent message <button type="button" id="cancelEdit">Cancel</button></div>
     <textarea id="prompt" rows="1" placeholder="Message UNITY AI..." aria-label="Message UNITY AI"></textarea>
     <div class="composer-bottom">
      <div class="composer-tools"><button class="tool-btn" id="attachButton" title="Attach a file">＋</button><input type="file" id="fileInput" hidden><span id="fileName" style="font-size:11px;color:var(--muted);align-self:center"></span></div>
@@ -153,7 +160,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
  const $=id=>document.getElementById(id);
  const STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
- let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false;
+ let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
  const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const now=()=>new Date().toISOString();
@@ -187,127 +194,74 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
   const c=current();messages.innerHTML='';welcome.style.display=c&&c.messages.length?'none':'block';
   $('topTitle').textContent=c?.title||'New chat';
   if(!c)return;
-  c.messages.forEach(m=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');
+  c.messages.forEach((m,index)=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');
    if(m.role!=='user'){const mark=document.createElement('div');mark.className='ai-mark';mark.textContent='U';row.append(mark)}
-   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.text;row.append(bubble);messages.append(row)
+   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.text;
+   if(m.role==='user'){
+    const wrap=document.createElement('div');wrap.className='user-message-wrap';wrap.append(bubble);
+    const edit=document.createElement('button');edit.type='button';edit.className='edit-message-btn';edit.textContent='✎ Edit';edit.setAttribute('aria-label','Edit sent message');edit.onclick=()=>beginEdit(c.id,index);wrap.append(edit);row.append(wrap);
+    let holdTimer=null;
+    bubble.addEventListener('touchstart',()=>{holdTimer=setTimeout(()=>beginEdit(c.id,index),550)},{passive:true});
+    ['touchend','touchmove','touchcancel'].forEach(type=>bubble.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}},{passive:true}));
+   }else row.append(bubble);
+   messages.append(row)
   });
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
  }
  function createChat(){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide();prompt.focus()}
  function openChat(id){currentId=id;renderList();renderMessages();closeSide()}
- async function addMessage(text){
+ async function requestReply(chatId){
   if(busy)return;
-
-  let c=current();
-  if(!c){
-   createChat();
-   c=current();
-  }
-
-  const chatId=c.id;
-  c.messages.push({role:'user',text,at:now()});
-
-  if(c.title==='New chat'){
-   c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
-  }
-
-  c.updatedAt=now();
-  save();
-  renderList();
-  renderMessages();
-  busy=true;
-  $('sendButton').disabled=true;
-  $('sendButton').textContent='...';
-
-  const waiting=document.createElement('div');
-  waiting.className='message assistant';
-  waiting.id='waitingMessage';
-
-  const mark=document.createElement('div');
-  mark.className='ai-mark';
-  mark.textContent='U';
-
-  const bubble=document.createElement('div');
-  bubble.className='bubble';
-  bubble.textContent='UNITY AI is thinking...';
-  waiting.append(mark,bubble);
-  messages.append(waiting);
-  $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
-
+  const c=chats.find(x=>x.id===chatId);if(!c)return;
+  busy=true;$('sendButton').disabled=true;$('sendButton').textContent='...';
+  const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
+  const mark=document.createElement('div');mark.className='ai-mark';mark.textContent='U';
+  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='UNITY AI is thinking...';
+  waiting.append(mark,bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
   try{
-   const conversation=c.messages
-    .filter(m=>m.role==='user'||m.role==='assistant')
-    .map(m=>({role:m.role,content:m.text}));
-   const result=await fetch(API_URL,{
-    method:'POST',
-    headers:{
-     'Content-Type':'application/json'
-    },
-    body:JSON.stringify({
-     messages:[
-      {
-       role:'system',
-       content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by BIG UNITY ENTERTAINMENT. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'
-      },
-      ...conversation
-     ]
-    })
-   });
-   let data;
-   const responseText=await result.text();
-
-   try{
-    data=responseText?JSON.parse(responseText):{};
-   }catch{
-    throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.');
-   }
-
-   if(!result.ok){
-    throw new Error(data.error||data.message||('Server error '+result.status));
-   }
-
-   if(!data.reply){
-    throw new Error('The AI returned an empty response.');
-   }
-
-   const live=chats.find(x=>x.id===chatId);
-   if(live){
-    live.messages.push({role:'assistant',text:data.reply,at:now()});
-    live.updatedAt=now();
-    save();
-   }
+   const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text}));
+   const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by BIG UNITY ENTERTAINMENT. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
+   const responseText=await result.text();let data;
+   try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.')}
+   if(!result.ok)throw new Error(data.error||data.message||('Server error '+result.status));
+   if(!data.reply)throw new Error('The AI returned an empty response.');
+   const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:data.reply,at:now()});live.updatedAt=now();save()}
   }catch(error){
    let errorMessage=error.message||'Please try again.';
-
-   if(error instanceof TypeError){
-    errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
-   }
-
-   const live=chats.find(x=>x.id===chatId);
-   if(live){
-    live.messages.push({
-     role:'assistant',
-     text:'UNITY AI connection error: '+errorMessage,
-     at:now()
-    });
-    live.updatedAt=now();
-    save();
-   }
+   if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
+   const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:'UNITY AI connection error: '+errorMessage,at:now()});live.updatedAt=now();save()}
   }
-
-  busy=false;
-  $('sendButton').disabled=false;
-  $('sendButton').textContent='Send ↑';
-  renderList();
-  renderMessages();
+  busy=false;$('sendButton').disabled=false;$('sendButton').textContent=editTarget?'Save & Resend':'Send ↑';
+  renderList();if(currentId===chatId)renderMessages();
+ }
+ async function addMessage(text){
+  if(busy)return;
+  let c=current();if(!c){createChat();c=current()}
+  const chatId=c.id;c.messages.push({role:'user',text,at:now()});
+  if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
+  c.updatedAt=now();save();renderList();renderMessages();await requestReply(chatId);
+ }
+ function beginEdit(chatId,index){
+  if(busy){toast('Please wait for UNITY AI to finish responding.');return}
+  const c=chats.find(x=>x.id===chatId),m=c?.messages[index];if(!m||m.role!=='user')return;
+  editTarget={chatId,index};prompt.value=m.text;prompt.focus();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
+  $('editNotice').hidden=false;$('sendButton').textContent='Save & Resend';$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+  toast('Edit your message, then tap Save & Resend.');
+ }
+ function cancelEdit(){editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='Send ↑'}
+ async function saveEditedMessage(text){
+  if(!editTarget)return;
+  const target=editTarget,c=chats.find(x=>x.id===target.chatId);if(!c){cancelEdit();return}
+  if(!text.trim())return;
+  c.messages=c.messages.slice(0,target.index+1);c.messages[target.index].text=text.trim();c.messages[target.index].at=now();c.updatedAt=now();
+  editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='...';save();renderList();if(currentId===target.chatId)renderMessages();
+  toast('Message updated. Getting a new response...');await requestReply(target.chatId);
  }
  function send(){
   if(busy)return;
-  const text=prompt.value.trim();
-  if(!text)return;
-  prompt.value='';
-  prompt.style.height='auto';
-  addMessage(text);
+  const text=prompt.value.trim();if(!text)return;
+  if(editTarget){saveEditedMessage(text);return}
+  prompt.value='';prompt.style.height='auto';addMessage(text);
  }
  function showMenu(id,anchor){menuChatId=id;const r=anchor.getBoundingClientRect(),m=$('contextMenu');m.style.display='block';m.style.left=Math.min(r.left,innerWidth-160)+'px';m.style.top=Math.min(r.bottom+4,innerHeight-135)+'px';const c=chats.find(x=>x.id===id);m.querySelector('[data-action="pin"]').textContent=c?.pinned?'📌 Unpin conversation':'📌 Pin conversation'}
  function hideMenu(){$('contextMenu').style.display='none';menuChatId=null}
@@ -321,7 +275,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
  function openSide(){sidebar.classList.add('open');overlay.classList.add('show')}
  function closeSide(){sidebar.classList.remove('open');overlay.classList.remove('show')}
  $('newChat').onclick=createChat;$('openSidebar').onclick=openSide;$('closeSidebar').onclick=closeSide;overlay.onclick=closeSide;
- $('sendButton').onclick=send;
+ $('sendButton').onclick=send;$('cancelEdit').onclick=cancelEdit;
  prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
