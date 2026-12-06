@@ -8,11 +8,8 @@
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
 body.dark{--bg:#111;--panel:#191919;--panel2:#242424;--text:#f4f4f4;--muted:#aaa;--line:#303030;--user:#262626;--shadow:0 12px 40px #0008}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
-button,input,textarea{font:inherit}
-button{cursor:pointer;color:inherit}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .app{height:100dvh;display:flex;position:relative;overflow:hidden}
 .sidebar{width:285px;flex:0 0 285px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:5;transition:transform .25s ease}
 .side-top{padding:17px 15px 12px;display:flex;align-items:center;justify-content:space-between}
@@ -35,13 +32,10 @@ button{cursor:pointer;color:inherit}
 .side-action{width:100%;padding:10px;border:0;background:transparent;border-radius:9px;text-align:left;font-size:13px}
 .profile-row{display:flex;align-items:center;gap:10px;padding:10px 4px 2px}
 .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#d9bd72,#8e6a25);display:grid;place-items:center;color:#171717;font-weight:800}
-.profile-text{font-size:12px}
-.profile-text small{display:block;color:var(--muted);margin-top:2px}
+.profile-text{font-size:12px}.profile-text small{display:block;color:var(--muted);margin-top:2px}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
 .topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
-.top-left{display:flex;align-items:center;gap:10px}
-.top-title{font-weight:650;font-size:15px}
-.top-actions{display:flex;gap:6px;align-items:center}
+.top-left{display:flex;align-items:center;gap:10px}.top-title{font-weight:650;font-size:15px}.top-actions{display:flex;gap:6px;align-items:center}
 .status{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 8px;border-radius:20px}
 .chat-scroll{flex:1;overflow:auto;padding:24px 18px 12px}
 .messages{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:22px;padding-bottom:20px}
@@ -61,19 +55,15 @@ button{cursor:pointer;color:inherit}
 .composer{max-width:780px;margin:0 auto;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:var(--shadow);padding:10px 12px 8px}
 .composer textarea{width:100%;resize:none;border:0;outline:0;background:transparent;color:var(--text);min-height:44px;max-height:150px;padding:8px 4px;font-size:14px}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
-.composer-tools{display:flex;gap:5px}
-.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
+.composer-tools{display:flex;gap:5px}.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
 .tool-btn:hover{background:var(--panel)}
 .send-btn{border:0;background:var(--gold);color:#171717;border-radius:10px;padding:8px 15px;font-weight:750}
 .send-btn:disabled{opacity:.5;cursor:wait}
 .disclaimer{text-align:center;color:var(--muted);font-size:10px;margin:8px auto 0;max-width:780px}
-.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}
-.overlay.show{display:block}
-.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}
-.modal-backdrop.show{display:flex}
+.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}.overlay.show{display:block}
+.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
 .modal{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.modal h2{font-size:19px;margin:0 0 8px}
-.modal p{color:var(--muted);font-size:13px;line-height:1.5}
+.modal h2{font-size:19px;margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.5}
 .modal input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);margin:6px 0;outline:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .secondary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
@@ -86,11 +76,8 @@ button{cursor:pointer;color:inherit}
 @media(max-width:700px){
  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,84vw);transform:translateX(-102%);box-shadow:var(--shadow)}
  .sidebar.open{transform:translateX(0)}
- .topbar{padding:0 12px;height:57px}
- .chat-scroll{padding:18px 12px 8px}
- .composer-wrap{padding:8px 10px 12px}
- .suggestions{grid-template-columns:1fr}
- .welcome{padding-top:7vh}
+ .topbar{padding:0 12px;height:57px}.chat-scroll{padding:18px 12px 8px}.composer-wrap{padding:8px 10px 12px}
+ .suggestions{grid-template-columns:1fr}.welcome{padding-top:7vh}
  .status{display:none}
 }
 </style>
@@ -141,14 +128,14 @@ button{cursor:pointer;color:inherit}
      <button class="send-btn" id="sendButton">Send ↑</button>
     </div>
    </div>
-   <div class="disclaimer">UNITY AI · Powered by AI</div>
+   <div class="disclaimer">UNITY AI · Powered by BIG UNITY ENTERTAINMENT</div>
   </div>
  </main>
 </div>
 <div class="context-menu" id="contextMenu">
- <button data-action="pin">Pin conversation</button>
- <button data-action="rename">Rename</button>
- <button data-action="delete">Delete</button>
+ <button data-action="pin">📌 Pin conversation</button>
+ <button data-action="rename">✎ Rename</button>
+ <button data-action="delete">⌫ Delete</button>
 </div>
 <div class="modal-backdrop" id="modalBackdrop">
  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -164,18 +151,12 @@ button{cursor:pointer;color:inherit}
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
-
- /* CORRECT SUPABASE EDGE FUNCTION URL */
- const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
-
  const STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
+ const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false;
-
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
-
  const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const now=()=>new Date().toISOString();
-
  function load(){
   try{
    let x=JSON.parse(localStorage.getItem(STORE)||'[]');
@@ -187,121 +168,33 @@ button{cursor:pointer;color:inherit}
    chats=x;
   }catch{chats=[]}
  }
-
- function save(){
-  try{localStorage.setItem(STORE,JSON.stringify(chats))}
-  catch{toast('Could not save chats. Device storage may be full.')}
- }
-
- function toast(s){
-  const t=$('toast');t.textContent=s;t.classList.add('show');
-  clearTimeout(toast.timer);
-  toast.timer=setTimeout(()=>t.classList.remove('show'),3000);
- }
-
+ function save(){try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{toast('Could not save chats. Device storage may be full.')}}
+ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),3000)}
  function current(){return chats.find(c=>c.id===currentId)}
  function sorted(arr){return [...arr].sort((a,b)=>new Date(b.updatedAt)-new Date(a.updatedAt))}
-
  function renderList(){
-  const pinned=sorted(chats.filter(c=>c.pinned));
-  const normal=sorted(chats.filter(c=>!c.pinned));
-
-  const draw=(items,el,empty)=>{
-   el.innerHTML='';
-   if(!items.length){
-    const d=document.createElement('div');
-    d.className='empty-history';
-    d.textContent=empty;
-    el.append(d);
-    return;
-   }
-
-   items.forEach(c=>{
-    const row=document.createElement('div');
-    row.className='chat-item'+(c.id===currentId?' active':'');
-
-    if(c.pinned){
-     const p=document.createElement('span');
-     p.className='pin-mark';
-     p.textContent='📌';
-     row.append(p);
-    }
-
-    const open=document.createElement('button');
-    open.className='chat-open';
-    open.textContent=c.title||'New chat';
-    open.title=c.title;
-    open.onclick=()=>openChat(c.id);
-    row.append(open);
-
-    const more=document.createElement('button');
-    more.className='chat-menu';
-    more.textContent='⋯';
-    more.setAttribute('aria-label','Conversation options');
-    more.onclick=e=>{e.stopPropagation();showMenu(c.id,more)};
-    row.append(more);
-    el.append(row);
-   });
+  const pinned=sorted(chats.filter(c=>c.pinned)),normal=sorted(chats.filter(c=>!c.pinned));
+  const draw=(items,el,empty)=>{el.innerHTML='';if(!items.length){const d=document.createElement('div');d.className='empty-history';d.textContent=empty;el.append(d);return}
+   items.forEach(c=>{const row=document.createElement('div');row.className='chat-item'+(c.id===currentId?' active':'');
+    if(c.pinned){const p=document.createElement('span');p.className='pin-mark';p.textContent='📌';row.append(p)}
+    const open=document.createElement('button');open.className='chat-open';open.textContent=c.title||'New chat';open.title=c.title;open.onclick=()=>openChat(c.id);row.append(open);
+    const more=document.createElement('button');more.className='chat-menu';more.textContent='⋯';more.setAttribute('aria-label','Conversation options');more.onclick=e=>{e.stopPropagation();showMenu(c.id,more)};row.append(more);el.append(row)
+   })
   };
-
-  draw(pinned,$('pinnedList'),'Pinned chats will appear here.');
-  draw(normal,$('historyList'),'Your saved conversations will appear here.');
+  draw(pinned,$('pinnedList'),'Pinned chats will appear here.');draw(normal,$('historyList'),'Your saved conversations will appear here.');
  }
-
  function renderMessages(){
-  const c=current();
-  messages.innerHTML='';
-  welcome.style.display=c&&c.messages.length?'none':'block';
+  const c=current();messages.innerHTML='';welcome.style.display=c&&c.messages.length?'none':'block';
   $('topTitle').textContent=c?.title||'New chat';
-
   if(!c)return;
-
-  c.messages.forEach(m=>{
-   const row=document.createElement('div');
-   row.className='message '+(m.role==='user'?'user':'assistant');
-
-   if(m.role!=='user'){
-    const mark=document.createElement('div');
-    mark.className='ai-mark';
-    mark.textContent='U';
-    row.append(mark);
-   }
-
-   const bubble=document.createElement('div');
-   bubble.className='bubble';
-   bubble.textContent=m.text;
-   row.append(bubble);
-   messages.append(row);
+  c.messages.forEach(m=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');
+   if(m.role!=='user'){const mark=document.createElement('div');mark.className='ai-mark';mark.textContent='U';row.append(mark)}
+   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.text;row.append(bubble);messages.append(row)
   });
-
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
  }
-
- function createChat(){
-  const c={
-   id:makeId(),
-   title:'New chat',
-   messages:[],
-   pinned:false,
-   createdAt:now(),
-   updatedAt:now()
-  };
-  chats.unshift(c);
-  currentId=c.id;
-  save();
-  renderList();
-  renderMessages();
-  closeSide();
-  prompt.focus();
- }
-
- function openChat(id){
-  currentId=id;
-  renderList();
-  renderMessages();
-  closeSide();
- }
-
+ function createChat(){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide();prompt.focus()}
+ function openChat(id){currentId=id;renderList();renderMessages();closeSide()}
  async function addMessage(text){
   if(busy)return;
 
@@ -312,7 +205,6 @@ button{cursor:pointer;color:inherit}
   }
 
   const chatId=c.id;
-
   c.messages.push({role:'user',text,at:now()});
 
   if(c.title==='New chat'){
@@ -323,7 +215,6 @@ button{cursor:pointer;color:inherit}
   save();
   renderList();
   renderMessages();
-
   busy=true;
   $('sendButton').disabled=true;
   $('sendButton').textContent='...';
@@ -339,7 +230,6 @@ button{cursor:pointer;color:inherit}
   const bubble=document.createElement('div');
   bubble.className='bubble';
   bubble.textContent='UNITY AI is thinking...';
-
   waiting.append(mark,bubble);
   messages.append(waiting);
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
@@ -348,7 +238,6 @@ button{cursor:pointer;color:inherit}
    const conversation=c.messages
     .filter(m=>m.role==='user'||m.role==='assistant')
     .map(m=>({role:m.role,content:m.text}));
-
    const result=await fetch(API_URL,{
     method:'POST',
     headers:{
@@ -364,7 +253,6 @@ button{cursor:pointer;color:inherit}
      ]
     })
    });
-
    let data;
    const responseText=await result.text();
 
@@ -388,7 +276,6 @@ button{cursor:pointer;color:inherit}
     live.updatedAt=now();
     save();
    }
-
   }catch(error){
    let errorMessage=error.message||'Please try again.';
 
@@ -411,11 +298,9 @@ button{cursor:pointer;color:inherit}
   busy=false;
   $('sendButton').disabled=false;
   $('sendButton').textContent='Send ↑';
-
   renderList();
   renderMessages();
  }
-
  function send(){
   if(busy)return;
   const text=prompt.value.trim();
@@ -424,148 +309,40 @@ button{cursor:pointer;color:inherit}
   prompt.style.height='auto';
   addMessage(text);
  }
-
- function showMenu(id,anchor){
-  menuChatId=id;
-  const r=anchor.getBoundingClientRect(),m=$('contextMenu');
-  m.style.display='block';
-  m.style.left=Math.min(r.left,innerWidth-160)+'px';
-  m.style.top=Math.min(r.bottom+4,innerHeight-135)+'px';
-  const c=chats.find(x=>x.id===id);
-  m.querySelector('[data-action="pin"]').textContent=c?.pinned?'Unpin conversation':'Pin conversation';
- }
-
- function hideMenu(){
-  $('contextMenu').style.display='none';
-  menuChatId=null;
- }
-
- $('contextMenu').addEventListener('click',e=>{
-  const action=e.target.dataset.action;
-  if(!action||!menuChatId)return;
-
-  const c=chats.find(x=>x.id===menuChatId);
-  if(!c)return;
-
-  if(action==='pin'){
-   c.pinned=!c.pinned;
-   toast(c.pinned?'Conversation pinned':'Conversation unpinned');
-  }
-
-  if(action==='rename'){
-   const name=promptTitle(c.title);
-   if(name){c.title=name;c.updatedAt=now()}
-  }
-
-  if(action==='delete'){
-   if(confirm('Delete this conversation? This cannot be undone.')){
-    chats=chats.filter(x=>x.id!==c.id);
-    if(currentId===c.id)currentId=null;
-    toast('Conversation deleted');
-   }
-  }
-
-  save();
-  renderList();
-  renderMessages();
-  hideMenu();
+ function showMenu(id,anchor){menuChatId=id;const r=anchor.getBoundingClientRect(),m=$('contextMenu');m.style.display='block';m.style.left=Math.min(r.left,innerWidth-160)+'px';m.style.top=Math.min(r.bottom+4,innerHeight-135)+'px';const c=chats.find(x=>x.id===id);m.querySelector('[data-action="pin"]').textContent=c?.pinned?'📌 Unpin conversation':'📌 Pin conversation'}
+ function hideMenu(){$('contextMenu').style.display='none';menuChatId=null}
+ $('contextMenu').addEventListener('click',e=>{const action=e.target.dataset.action;if(!action||!menuChatId)return;const c=chats.find(x=>x.id===menuChatId);if(!c)return;
+  if(action==='pin'){c.pinned=!c.pinned;toast(c.pinned?'Conversation pinned':'Conversation unpinned')}
+  if(action==='rename'){const name=promptTitle(c.title);if(name){c.title=name;c.updatedAt=now()}}
+  if(action==='delete'){if(confirm('Delete this conversation? This cannot be undone.')){chats=chats.filter(x=>x.id!==c.id);if(currentId===c.id)currentId=null;toast('Conversation deleted')}}
+  save();renderList();renderMessages();hideMenu()
  });
-
- function promptTitle(old){
-  return window.prompt('Rename conversation:',old)?.trim().slice(0,60)||'';
- }
-
- function openSide(){
-  sidebar.classList.add('open');
-  overlay.classList.add('show');
- }
-
- function closeSide(){
-  sidebar.classList.remove('open');
-  overlay.classList.remove('show');
- }
-
- $('newChat').onclick=createChat;
- $('openSidebar').onclick=openSide;
- $('closeSidebar').onclick=closeSide;
- overlay.onclick=closeSide;
+ function promptTitle(old){return window.prompt('Rename conversation:',old)?.trim().slice(0,60)||''}
+ function openSide(){sidebar.classList.add('open');overlay.classList.add('show')}
+ function closeSide(){sidebar.classList.remove('open');overlay.classList.remove('show')}
+ $('newChat').onclick=createChat;$('openSidebar').onclick=openSide;$('closeSidebar').onclick=closeSide;overlay.onclick=closeSide;
  $('sendButton').onclick=send;
-
- prompt.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&!e.shiftKey){
-   e.preventDefault();
-   send();
-  }
- });
-
- prompt.addEventListener('input',()=>{
-  prompt.style.height='auto';
-  prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
- });
-
- document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{
-  prompt.value=b.textContent;
-  send();
- });
-
- function toggleTheme(){
-  document.body.classList.toggle('dark');
-  const dark=document.body.classList.contains('dark');
-  localStorage.setItem(THEME,dark?'dark':'light');
-  document.querySelector('meta[name="theme-color"]').content=dark?'#111111':'#ffffff';
- }
-
+ prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+ prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
+ document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
+ function toggleTheme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem(THEME,dark?'dark':'light');document.querySelector('meta[name="theme-color"]').content=dark?'#111111':'#ffffff'}
  if(localStorage.getItem(THEME)==='dark')document.body.classList.add('dark');
-
- $('themeTop').onclick=toggleTheme;
- $('themeSide').onclick=toggleTheme;
-
+ $('themeTop').onclick=toggleTheme;$('themeSide').onclick=toggleTheme;
  $('attachButton').onclick=()=>$('fileInput').click();
-
- $('fileInput').onchange=()=>{
-  $('fileName').textContent=$('fileInput').files[0]?.name||'';
-  if($('fileInput').files.length)toast('File selected. File analysis is not connected yet.');
- };
-
+ $('fileInput').onchange=()=>{$('fileName').textContent=$('fileInput').files[0]?.name||'';if($('fileInput').files.length)toast('File selected. Upload and file analysis are not connected yet.')};
  $('accountButton').onclick=()=>$('modalBackdrop').classList.add('show');
  $('closeModal').onclick=()=>$('modalBackdrop').classList.remove('show');
  $('accountDemo').onclick=()=>toast('Secure account registration is not connected yet.');
-
- $('modalBackdrop').onclick=e=>{
-  if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show');
- };
-
- document.addEventListener('click',e=>{
-  if(!$('contextMenu').contains(e.target)&&!e.target.closest('.chat-menu'))hideMenu();
- });
-
- document.addEventListener('touchstart',e=>{
-  const t=e.touches[0];
-  touchStartX=t.clientX;
-  touchStartY=t.clientY;
- },{passive:true});
-
- document.addEventListener('touchend',e=>{
-  const t=e.changedTouches[0],dx=t.clientX-touchStartX,dy=t.clientY-touchStartY;
-
-  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
-
+ $('modalBackdrop').onclick=e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')};
+ document.addEventListener('click',e=>{if(!$('contextMenu').contains(e.target)&&!e.target.closest('.chat-menu'))hideMenu()});
+ // Mobile swipe: open from the left edge; close by swiping left anywhere over the open sidebar.
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];touchStartX=t.clientX;touchStartY=t.clientY},{passive:true});
+ document.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-touchStartX,dy=t.clientY-touchStartY;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
   if(!sidebar.classList.contains('open')&&touchStartX<35&&dx>0)openSide();
   else if(sidebar.classList.contains('open')&&touchStartX<310&&dx<0)closeSide();
  },{passive:true});
-
- document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){
-   closeSide();
-   hideMenu();
-   $('modalBackdrop').classList.remove('show');
-  }
- });
-
- load();
- renderList();
- renderMessages();
-
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSide();hideMenu();$('modalBackdrop').classList.remove('show')}});
+ load();renderList();renderMessages();
 })();
 </script>
 </body>
