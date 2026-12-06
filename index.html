@@ -134,7 +134,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
     <div class="image-preview" id="imagePreview"><img id="previewImage" alt="Image ready to send"><span id="fileName">Image attached</span><button type="button" id="removeImage" aria-label="Remove attached image">Remove</button></div>
     <textarea id="prompt" rows="1" placeholder="Message UNITY AI..." aria-label="Message UNITY AI"></textarea>
     <div class="composer-bottom">
-     <div class="composer-tools"><button class="tool-btn" id="attachButton" title="Attach or take a photo" aria-label="Attach image">＋</button><input type="file" id="fileInput" accept="image/*" capture="environment" hidden><button class="tool-btn" id="voiceButton" title="Speak your message" aria-label="Speak your message">🎙</button><select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select></div>
+     <div class="composer-tools"><button class="tool-btn" id="galleryButton" type="button" title="Choose a photo from Gallery" aria-label="Choose from Gallery">▧</button><input type="file" id="galleryInput" accept="image/*" hidden><button class="tool-btn" id="cameraButton" type="button" title="Take a photo" aria-label="Take a photo">📷</button><input type="file" id="cameraInput" accept="image/*" capture="environment" hidden><button class="tool-btn" id="voiceButton" title="Speak your message" aria-label="Speak your message">🎙</button><select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select></div>
      <button class="send-btn" id="sendButton">Send ↑</button>
     </div>
    </div>
@@ -227,25 +227,8 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
   });
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
  }
- function resetComposer(){
-  // Never carry an unsent draft, image, or edit session into another conversation.
-  if(listening&&recognition){try{recognition.stop()}catch{}}
-  stopSpeaking();
-  editTarget=null;
-  prompt.value='';prompt.style.height='auto';
-  $('editNotice').hidden=true;
-  $('sendButton').textContent='Send ↑';
-  clearImagePreview();
- }
- function createChat(){
-  resetComposer();
-  const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};
-  chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide();prompt.focus();
- }
- function openChat(id){
-  resetComposer();
-  currentId=id;renderList();renderMessages();closeSide();
- }
+ function createChat(){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide();prompt.focus()}
+ function openChat(id){currentId=id;renderList();renderMessages();closeSide()}
  async function requestReply(chatId){
   if(busy)return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
@@ -321,8 +304,9 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
  function toggleTheme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem(THEME,dark?'dark':'light');document.querySelector('meta[name="theme-color"]').content=dark?'#111111':'#ffffff'}
  if(localStorage.getItem(THEME)==='dark')document.body.classList.add('dark');
  $('themeTop').onclick=toggleTheme;$('themeSide').onclick=toggleTheme;
- $('attachButton').onclick=()=>$('fileInput').click();
- function clearImagePreview(){pendingImageData=null;$('fileInput').value='';$('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent=''}
+ $('galleryButton').onclick=()=>$('galleryInput').click();
+ $('cameraButton').onclick=()=>$('cameraInput').click();
+ function clearImagePreview(){pendingImageData=null;$('galleryInput').value='';$('cameraInput').value='';$('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent=''}
  $('removeImage').onclick=clearImagePreview;
  async function prepareImage(file){
   if(!file)return;
@@ -338,7 +322,8 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
    pendingImageData=dataUrl;$('previewImage').src=dataUrl;$('fileName').textContent=file.name||'Image attached';$('imagePreview').classList.add('show');toast('Image ready. Add a question or tap Send.');
   }catch(error){toast('Could not read this image. Try a JPG or PNG photo.');console.error(error)}
  }
- $('fileInput').onchange=()=>prepareImage($('fileInput').files[0]);
+ $('galleryInput').onchange=()=>prepareImage($('galleryInput').files[0]);
+ $('cameraInput').onchange=()=>prepareImage($('cameraInput').files[0]);
  function startVoice(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){toast('Voice typing is not supported in this browser. Try Chrome on Android.');return}
