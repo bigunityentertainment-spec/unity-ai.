@@ -144,7 +144,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 }
 
 
-/* Structured answer sections with individual copy controls */
+/* Structured answer sections with minimal copy controls */
 .assistant .bubble{white-space:normal;overflow:visible}
 .message-text{display:flex;flex-direction:column;gap:12px;white-space:normal;overflow-wrap:anywhere}
 .answer-block{position:relative;min-width:0;border-radius:10px}
@@ -163,13 +163,12 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 .answer-block table{border-collapse:collapse;width:100%;font-size:13px;white-space:normal}
 .answer-block th,.answer-block td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .answer-block th{background:var(--panel);font-weight:700}.answer-block tr:last-child td{border-bottom:0}
-.block-copy{position:absolute;right:5px;top:4px;z-index:1;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:7px;padding:4px 7px;font-size:10px;opacity:.78}
-.block-copy:hover{opacity:1;color:var(--text);border-color:var(--gold)}
-.answer-block.has-copy{padding-right:56px}
+.block-copy{position:absolute;right:8px;top:8px;z-index:1;border:1px solid #555;background:#292929;color:#eee;border-radius:7px;padding:5px 8px;font-size:10px;opacity:.9}
+.block-copy:hover{opacity:1;border-color:var(--gold)}
+.answer-block.has-copy{padding-right:0}
 .answer-block.code-block{padding:9px;background:#171717;border:1px solid #333;border-radius:12px}
-.answer-block.code-block .block-copy{top:8px;right:8px;background:#292929;border-color:#555;color:#eee}
-.answer-block.code-block .code-head{padding-right:62px}
-@media(max-width:700px){.answer-block.has-copy{padding-right:52px}.answer-block pre{font-size:12px}.answer-block th,.answer-block td{padding:7px}}
+.answer-block.code-block .code-head{padding-right:78px}
+@media(max-width:700px){.answer-block pre{font-size:12px}.answer-block th,.answer-block td{padding:7px}}
 
 </style>
 </head>
@@ -382,12 +381,12 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
  }
  function addCopyButton(block,text){
   block.classList.add('has-copy');
-  const button=document.createElement('button');button.type='button';button.className='block-copy';button.textContent='Copy';button.setAttribute('aria-label','Copy this section only');
+  const button=document.createElement('button');button.type='button';button.className='block-copy';button.textContent='Copy code';button.setAttribute('aria-label','Copy code block');
   button.onclick=async()=>{
    try{
     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
     else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy unavailable')}
-    button.textContent='Copied';toast('This section was copied.');setTimeout(()=>{if(button.isConnected)button.textContent='Copy'},1400);
+    button.textContent='Copied';toast('Code copied.');setTimeout(()=>{if(button.isConnected)button.textContent='Copy code'},1400);
    }catch(error){toast('Could not copy this section. Please select and copy it manually.')}
   };
   block.append(button);
@@ -419,24 +418,24 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
     const block=document.createElement('section');block.className='answer-block code-block';const head=document.createElement('div');head.className='code-head';const label=document.createElement('span');label.textContent=language;head.append(label);block.append(head);const pre=document.createElement('pre');const codeEl=document.createElement('code');codeEl.textContent=code.join('\n');pre.append(codeEl);block.append(pre);addCopyButton(block,code.join('\n'));container.append(block);continue;
    }
    if(isHeading(line)){
-    const match=line.match(/^\s*(#{1,4})\s+(.*)$/);const block=document.createElement('div');block.className='answer-block heading-block';const h=document.createElement('h'+Math.min(match[1].length+1,4));renderInlineText(h,match[2].replace(/\s+#+\s*$/,''));block.append(h);addCopyButton(block,match[2]);container.append(block);i++;continue;
+    const match=line.match(/^\s*(#{1,4})\s+(.*)$/);const block=document.createElement('div');block.className='answer-block heading-block';const h=document.createElement('h'+Math.min(match[1].length+1,4));renderInlineText(h,match[2].replace(/\s+#+\s*$/,''));block.append(h);container.append(block);i++;continue;
    }
    if(isRule(line)){const hr=document.createElement('hr');hr.style.cssText='border:0;border-top:1px solid var(--line);width:100%;margin:2px 0';container.append(hr);i++;continue}
    if(isQuote(line)){
-    const collected=[];while(i<lines.length&&isQuote(lines[i]))collected.push(lines[i++].replace(/^\s*>\s?/,''));const block=document.createElement('div');block.className='answer-block';const q=document.createElement('blockquote');const p=document.createElement('p');renderInlineText(p,collected.join('\n'));q.append(p);block.append(q);addCopyButton(block,collected.join('\n'));container.append(block);continue;
+    const collected=[];while(i<lines.length&&isQuote(lines[i]))collected.push(lines[i++].replace(/^\s*>\s?/,''));const block=document.createElement('div');block.className='answer-block';const q=document.createElement('blockquote');const p=document.createElement('p');renderInlineText(p,collected.join('\n'));q.append(p);block.append(q);container.append(block);continue;
    }
    if(isList(line)){
     const ordered=/^\s*\d+[.)]\s+/.test(line),list=document.createElement(ordered?'ol':'ul'),collected=[];
     while(i<lines.length&&isList(lines[i])){const item=lines[i++].replace(/^\s*(?:[-*+]\s+|\d+[.)]\s+)/,'');collected.push(item);const li=document.createElement('li');renderInlineText(li,item);list.append(li)}
-    const block=document.createElement('div');block.className='answer-block';block.append(list);addCopyButton(block,collected.map((x,n)=>ordered?(n+1)+'. '+x:'- '+x).join('\n'));container.append(block);continue;
+    const block=document.createElement('div');block.className='answer-block';block.append(list);container.append(block);continue;
    }
    if(isTableLine(line)&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}/.test(lines[i+1])){
     const rows=[];while(i<lines.length&&isTableLine(lines[i])){rows.push(lines[i].split('|').slice(1,-1).map(x=>x.trim()));i++}if(rows.length>1)rows.splice(1,1);
-    const block=document.createElement('div');block.className='answer-block';const wrap=document.createElement('div');wrap.className='answer-table-wrap';const table=document.createElement('table');rows.forEach((cells,ri)=>{const tr=document.createElement('tr');cells.forEach(value=>{const cell=document.createElement(ri===0?'th':'td');renderInlineText(cell,value);tr.append(cell)});table.append(tr)});wrap.append(table);block.append(wrap);addCopyButton(block,rows.map(r=>r.join('\t')).join('\n'));container.append(block);continue;
+    const block=document.createElement('div');block.className='answer-block';const wrap=document.createElement('div');wrap.className='answer-table-wrap';const table=document.createElement('table');rows.forEach((cells,ri)=>{const tr=document.createElement('tr');cells.forEach(value=>{const cell=document.createElement(ri===0?'th':'td');renderInlineText(cell,value);tr.append(cell)});table.append(tr)});wrap.append(table);block.append(wrap);container.append(block);continue;
    }
    const paragraph=[];while(i<lines.length&&lines[i].trim()&&!isFence(lines[i])&&!isHeading(lines[i])&&!isList(lines[i])&&!isQuote(lines[i])&&!isRule(lines[i])){paragraph.push(lines[i]);i++}
    if(!paragraph.length){i++;continue}
-   const text=paragraph.join('\n');const block=document.createElement('div');block.className='answer-block paragraph-block';const p=document.createElement('p');renderInlineText(p,text);block.append(p);addCopyButton(block,text);container.append(block);
+   const text=paragraph.join('\n');const block=document.createElement('div');block.className='answer-block paragraph-block';const p=document.createElement('p');renderInlineText(p,text);block.append(p);container.append(block);
   }
  }
  function renderMessages(){
@@ -460,6 +459,9 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
    }else{
     row.append(bubble);
     const tools=document.createElement('div');tools.className='message-tools';
+    const copy=document.createElement('button');copy.type='button';copy.className='read-aloud-btn response-copy-btn';copy.textContent='Copy';copy.setAttribute('aria-label','Copy entire response');
+    copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m.text||'');else{const area=document.createElement('textarea');area.value=m.text||'';area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy unavailable')}copy.textContent='Copied';toast('Response copied.');setTimeout(()=>{if(copy.isConnected)copy.textContent='Copy'},1400)}catch(error){toast('Could not copy. Please select the response manually.')}};
+    tools.append(copy);
     const speak=document.createElement('button');speak.type='button';speak.className='read-aloud-btn';
     speak.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Read aloud</span>';
     speak.setAttribute('aria-label','Read response aloud');speak.onclick=()=>{if(window.speechSynthesis?.speaking){stopSpeaking()}else{speakText(m.text||'',speak)}};tools.append(speak);
