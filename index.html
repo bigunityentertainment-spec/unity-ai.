@@ -29,9 +29,9 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .chat-menu:hover{background:var(--line)}
 .empty-history{padding:12px 10px;color:var(--muted);font-size:13px;line-height:1.5}
 .side-bottom{border-top:1px solid var(--line);padding:12px}
-.side-action{width:100%;padding:10px;border:0;background:transparent;border-radius:9px;text-align:left;font-size:13px}
-.profile-row{display:flex;align-items:center;gap:10px;padding:10px 4px 2px}
-.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#d9bd72,#8e6a25);display:grid;place-items:center;color:#171717;font-weight:800}
+.side-action{width:100%;padding:10px;border:0;background:transparent;border-radius:10px;text-align:left;font-size:13px;display:flex;align-items:center;gap:11px;transition:background .18s ease}.side-action:hover{background:var(--panel2)}.account-symbol{width:25px;height:25px;flex:0 0 25px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--text);background:var(--bg)}.account-symbol svg,.avatar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.profile-row{display:flex;align-items:center;gap:10px;padding:12px 7px 3px;margin-top:5px;border-top:1px solid var(--line)}
+.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
 .profile-text{font-size:12px}.profile-text small{display:block;color:var(--muted);margin-top:2px}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
 .topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
@@ -89,7 +89,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}.overlay.show{display:block}
 .modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
 .modal{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
-.modal h2{font-size:19px;margin:0 0 8px}.modal p{color:var(--muted);font-size:13px;line-height:1.5}
+.account-modal-heading{display:flex;align-items:center;gap:11px;margin-bottom:8px}.account-modal-heading .avatar{width:40px;height:40px;flex-basis:40px}.account-modal-heading .avatar svg{width:20px;height:20px}.modal h2{font-size:19px;margin:0}.modal p{color:var(--muted);font-size:13px;line-height:1.5}
 .modal input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);margin:6px 0;outline:none}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .secondary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
@@ -185,9 +185,9 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
   <div class="section-label">Your conversations</div>
   <div class="chat-list" id="historyList"><div class="empty-history">Your saved conversations will appear here.</div></div>
   <div class="side-bottom">
-   <button class="side-action" id="themeSide">◐ &nbsp; Switch appearance</button>
-   <button class="side-action" id="accountButton">♙ &nbsp; Account</button>
-   <div class="profile-row"><div class="avatar">U</div><div class="profile-text">UNITY AI <small>Personal workspace</small></div></div>
+   <button class="side-action" id="themeSide"><span class="account-symbol" aria-hidden="true">◐</span><span>Switch appearance</span></button>
+   <button class="side-action" id="accountButton" aria-label="Open account settings"><span class="account-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></span><span>Account</span></button>
+   <div class="profile-row"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><div class="profile-text">UNITY AI <small>Personal workspace</small></div></div>
   </div>
  </aside>
  <div class="overlay" id="overlay"></div>
@@ -243,7 +243,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 </div>
 <div class="modal-backdrop" id="modalBackdrop">
  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <h2 id="modalTitle">UNITY AI Account</h2>
+  <div class="account-modal-heading"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><h2 id="modalTitle">UNITY AI Account</h2></div>
   <p id="modalDescription">Sign in or create your secure account.</p>
   <div id="authForm">
    <input id="accountName" placeholder="Your name" autocomplete="name" hidden>
