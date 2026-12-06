@@ -1,3 +1,4 @@
+
 {
   "id": "./",
   "name": "UNITY AI",
@@ -10,7 +11,17 @@
   "background_color": "#171717",
   "theme_color": "#171717",
   "icons": [
-    { "src": "./icons/unity-ai-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "./icons/unity-ai-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "./unity-ai-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./unity-ai-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
