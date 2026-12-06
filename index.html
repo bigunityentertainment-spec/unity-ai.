@@ -149,24 +149,108 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 </div>
 <div class="modal-backdrop" id="modalBackdrop">
  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <h2 id="modalTitle">Account</h2>
-  <p id="modalDescription">Account sign-in will be connected to a secure authentication service in a later step. This preview does not create a real account.</p>
-  <input id="accountName" placeholder="Your name" autocomplete="name">
-  <input id="accountEmail" type="email" placeholder="Email address" autocomplete="email">
-  <input id="accountPassword" type="password" placeholder="Password" autocomplete="current-password">
-  <div class="modal-actions"><button class="secondary" id="closeModal">Close</button><button class="gold-btn" id="accountDemo">Preview only</button></div>
+  <h2 id="modalTitle">UNITY AI Account</h2>
+  <p id="modalDescription">Sign in or create your secure account.</p>
+  <div id="authForm">
+   <input id="accountName" placeholder="Your name" autocomplete="name" hidden>
+   <input id="accountEmail" type="email" placeholder="Email address" autocomplete="email" required>
+   <input id="accountPassword" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
+   <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
+    <button class="secondary" id="authModeToggle" type="button">Create account</button>
+    <button class="gold-btn" id="authSubmit" type="button">Log in</button>
+   </div>
+   <button class="side-action" id="forgotPassword" type="button" style="margin-top:8px">Forgot password?</button>
+  </div>
+  <div id="signedInPanel" hidden>
+   <p id="signedInEmail"></p>
+   <div class="modal-actions"><button class="secondary" id="closeModal" type="button">Close</button><button class="gold-btn" id="logoutButton" type="button">Log out</button></div>
+  </div>
+  <p id="authMessage" role="status" aria-live="polite"></p>
+  <button class="secondary" id="authClose" type="button" style="margin-top:8px">Close</button>
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
- const STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
+ const BASE_STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
+ const SUPABASE_URL='https://kftfqqswyemqypbzokjc.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_t8_nIdJ1Nn10MBo1nbvt-A_ZbFi27hQ';
+ const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ let STORE=BASE_STORE+'_guest';
+ let authUser=null,authMode='login',authBusy=false,authRequired=true;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
  const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const now=()=>new Date().toISOString();
+ function setAuthMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#c2410c':'var(--muted)'}}
+ function showAuthModal(required=false){
+  authRequired=required;$('modalBackdrop').classList.add('show');
+  $('authForm').hidden=!!authUser;$('signedInPanel').hidden=!authUser;$('authClose').hidden=required;
+  $('closeModal').hidden=required;
+  if(authUser){$('modalTitle').textContent='Your UNITY AI account';$('modalDescription').textContent='You are signed in.';$('signedInEmail').textContent=authUser.email||'Signed in';}
+  else{renderAuthMode();}
+ }
+ function renderAuthMode(){
+  $('authForm').hidden=false;$('signedInPanel').hidden=true;
+  $('modalTitle').textContent=authMode==='signup'?'Create your UNITY AI account':authMode==='reset'?'Reset your password':authMode==='recovery'?'Choose a new password':'Welcome back';
+  $('modalDescription').textContent=authMode==='signup'?'Create an account using your name, email and password.':authMode==='reset'?'Enter your email and we will send a password reset link.':authMode==='recovery'?'Choose a new password for your account.':'Log in to continue to UNITY AI.';
+  $('accountName').hidden=authMode!=='signup';$('accountPassword').hidden=authMode==='reset'&&authMode!=='recovery';
+  $('accountPassword').autocomplete=authMode==='signup'?'new-password':'current-password';
+  $('accountPassword').placeholder=authMode==='signup'?'Password (at least 8 characters)':authMode==='recovery'?'New password (at least 8 characters)':'Password';
+  $('authSubmit').textContent=authMode==='signup'?'Create account':authMode==='reset'?'Send reset link':authMode==='recovery'?'Save new password':'Log in';
+  $('authModeToggle').hidden=authMode==='reset'||authMode==='recovery';$('authModeToggle').textContent=authMode==='signup'?'I already have an account':'Create account';
+  $('forgotPassword').hidden=authMode!=='login';
+  $('accountEmail').hidden=authMode==='recovery';
+  if(authMode==='recovery')$('accountPassword').placeholder='New password (at least 8 characters)';setAuthMessage('');
+ }
+ function setUserStore(user){
+  const previous=STORE;STORE=user?BASE_STORE+'_'+user.id:BASE_STORE+'_guest';
+  if(user){
+   try{if(!localStorage.getItem(STORE)){const old=localStorage.getItem(BASE_STORE);if(old)localStorage.setItem(STORE,old)}}catch{}
+  }
+  const profile=$('.profile-text');if(profile){profile.textContent='UNITY AI';const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Sign in to your account';profile.append(small);}if(previous!==STORE){load();currentId=null;if(chats.length){currentId=sorted(chats)[0]?.id||null}else{const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats=[c];currentId=c.id;save()}renderList();renderMessages()}
+ }
+ async function submitAuth(){
+  if(authBusy)return;
+  if(!supabaseClient){setAuthMessage('Authentication library could not load. Check your internet connection and reload.',true);return}
+  const email=$('accountEmail').value.trim(),password=$('accountPassword').value,name=$('accountName').value.trim();
+  if(authMode!=='recovery'&&!email){setAuthMessage('Enter your email address.',true);return}
+  if(authMode!=='reset'&&password.length<8){setAuthMessage('Password must be at least 8 characters.',true);return}
+  if(authMode==='signup'&&!name){setAuthMessage('Enter your name.',true);return}
+  authBusy=true;$('authSubmit').disabled=true;
+  try{
+   let result;
+   if(authMode==='recovery')result=await supabaseClient.auth.updateUser({password});
+   else if(authMode==='signup')result=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
+   else if(authMode==='reset')result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+   else result=await supabaseClient.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   if(authMode==='signup'&&!result.data.session){setAuthMessage('Account created. Check your email and confirm your address before logging in.');}
+   else if(authMode==='reset'){setAuthMessage('Password reset link sent if that email belongs to an account. Check your inbox.');}
+   else if(authMode==='recovery'){setAuthMessage('Your password has been updated. You can now continue using UNITY AI.');authMode='login';setTimeout(()=>{if(authUser)$('modalBackdrop').classList.remove('show')},900);}
+   else if(result.data.user){authUser=result.data.user;setUserStore(authUser);showAuthModal(false);toast('Welcome to UNITY AI.');}
+  }catch(error){setAuthMessage(error.message||'Authentication failed. Please try again.',true)}
+  finally{authBusy=false;$('authSubmit').disabled=false}
+ }
+ async function signOut(){
+  if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){setAuthMessage(error.message,true);return}
+  authUser=null;setUserStore(null);showAuthModal(true);toast('You have been logged out.');
+ }
+ async function initAuth(){
+  if(!supabaseClient){showAuthModal(true);setAuthMessage('Could not load the authentication service. Reload when you have internet.',true);return}
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error){showAuthModal(true);setAuthMessage(error.message,true);return}
+  authUser=data.session?.user||null;authRequired=!authUser;setUserStore(authUser);
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{
+   const nextUser=session?.user||null;
+   if(nextUser?.id!==authUser?.id){authUser=nextUser;setUserStore(authUser);if(authUser){$('modalBackdrop').classList.remove('show')}else showAuthModal(true)}
+   if(window.location.hash.includes('type=recovery')){authMode='recovery';showAuthModal(true);renderAuthMode();setAuthMessage('Enter your new password below.');}
+  });
+  if(!authUser)showAuthModal(true);
+ }
  function load(){
   try{
    let x=JSON.parse(localStorage.getItem(STORE)||'[]');
@@ -345,10 +429,16 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
   window.speechSynthesis.speak(utterance);
  }
  window.addEventListener('pagehide',stopSpeaking);
- $('accountButton').onclick=()=>$('modalBackdrop').classList.add('show');
- $('closeModal').onclick=()=>$('modalBackdrop').classList.remove('show');
- $('accountDemo').onclick=()=>toast('Secure account registration is not connected yet.');
- $('modalBackdrop').onclick=e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')};
+ $('accountButton').onclick=()=>showAuthModal(false);
+ $('authClose').onclick=()=>{if(!authRequired)$('modalBackdrop').classList.remove('show')};
+ $('closeModal').onclick=()=>{if(!authRequired)$('modalBackdrop').classList.remove('show')};
+ $('authModeToggle').onclick=()=>{authMode=authMode==='signup'?'login':'signup';renderAuthMode()};
+ $('forgotPassword').onclick=()=>{authMode='reset';renderAuthMode()};
+ $('authSubmit').onclick=submitAuth;
+ $('logoutButton').onclick=signOut;
+ $('accountPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+ $('accountEmail').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+ $('modalBackdrop').onclick=e=>{if(e.target===$('modalBackdrop')&&!authRequired)$('modalBackdrop').classList.remove('show')};
  document.addEventListener('click',e=>{if(!$('contextMenu').contains(e.target)&&!e.target.closest('.chat-menu'))hideMenu()});
  // Mobile swipe: open from the left edge; close by swiping left anywhere over the open sidebar.
  document.addEventListener('touchstart',e=>{const t=e.touches[0];touchStartX=t.clientX;touchStartY=t.clientY},{passive:true});
@@ -356,8 +446,8 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
   if(!sidebar.classList.contains('open')&&touchStartX<35&&dx>0)openSide();
   else if(sidebar.classList.contains('open')&&touchStartX<310&&dx<0)closeSide();
  },{passive:true});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSide();hideMenu();$('modalBackdrop').classList.remove('show')}});
- load();renderList();renderMessages();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSide();hideMenu();if(!authRequired)$('modalBackdrop').classList.remove('show')}});
+ load();renderList();renderMessages();initAuth();
 })();
 </script>
 </body>
