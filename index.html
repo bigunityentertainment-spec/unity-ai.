@@ -102,11 +102,6 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .secondary{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 13px}
 .gold-btn{background:var(--gold);color:#171717;border:0;border-radius:9px;padding:9px 13px;font-weight:700}
-.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 13px;margin:10px 0 12px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-weight:650}
-.google-btn:hover{background:var(--panel);border-color:var(--gold)}
-.google-btn svg{width:18px;height:18px;flex:0 0 18px}
-.auth-divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;margin:4px 0 10px}
-.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252525;color:white;padding:10px 15px;border-radius:10px;font-size:12px;z-index:20;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .context-menu{position:fixed;z-index:9;background:var(--bg);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:5px;min-width:145px;display:none}
@@ -190,91 +185,29 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 @media(max-width:700px){.answer-block pre{font-size:12px}.answer-block th,.answer-block td{padding:7px}}
 
 
-/* UNITY AI responsive visual system: mobile-first dark, desktop-clean, Chrome-mobile auth. */
-html.mobile-device { color-scheme: dark; }
-html.desktop-device { color-scheme: light; }
-html.mobile-device body.dark {
-  --bg:#0d121b;
-  --panel:#141c29;
-  --panel2:#1d2939;
-  --text:#eef3fb;
-  --muted:#9aa9bd;
-  --line:#29384c;
-  --user:#1b2a40;
-  --gold:#79adff;
-  --gold2:#a6caff;
-  --shadow:0 12px 34px #0008;
-}
-html.mobile-device body.dark .topbar { background:var(--bg); }
-html.mobile-device body.dark .sidebar { background:#111a27; border-right-color:var(--line); }
-html.mobile-device body.dark .new-chat { background:#152033; border-color:#30425c; }
-html.mobile-device body.dark .suggestion { background:#141e2d; border-color:#2a3a50; }
-html.mobile-device body.dark .suggestion:hover { border-color:#79adff; background:#1b2a40; }
-html.mobile-device body.dark .composer { background:#141d2b; border-color:#304057; box-shadow:0 8px 26px #0005; }
-html.mobile-device body.dark .composer textarea { color:var(--text); }
-html.mobile-device body.dark .send-btn { background:#79adff; color:#07111f; }
-html.mobile-device body.dark .ai-mark { background:transparent; }
-html.mobile-device body.dark .answer-block blockquote { border-left-color:#79adff; }
-html.mobile-device body.dark .edit-notice { border-color:#79adff; }
-html.mobile-device body.dark .google-btn { background:#172233; border-color:#34445b; }
-html.mobile-device body.dark .modal { background:#121b29; border-color:#2d3d53; }
-html.mobile-device body.dark .modal input { background:#0d1521; border-color:#34445b; }
-html.mobile-device body.dark .secondary { background:#1a2637; border-color:#34445b; }
-html.mobile-device body.dark .gold-btn { background:#79adff; color:#07111f; }
-html.desktop-device body:not(.dark) .main { background:#fff; }
-html.desktop-device body:not(.dark) .sidebar { background:#f8fafc; }
-html.desktop-device body:not(.dark) .chat-scroll { padding:34px 28px 16px; }
-html.desktop-device body:not(.dark) .messages { max-width:790px; gap:27px; }
-html.desktop-device body:not(.dark) .assistant .bubble { line-height:1.8; }
-html.desktop-device body:not(.dark) .composer { max-width:790px; }
-html.chrome-mobile .modal-backdrop {
-  align-items:center;
-  padding:18px 14px;
-  background:rgba(3,8,16,.72);
-  backdrop-filter:blur(7px);
-}
-html.chrome-mobile .modal {
-  width:min(440px,100%);
-  max-height:calc(100dvh - 36px);
-  overflow:auto;
-  border-radius:24px;
-  padding:25px 22px 22px;
-  box-shadow:0 22px 70px #0005;
-}
-html.chrome-mobile .account-modal-heading { gap:12px; margin-bottom:10px; }
-html.chrome-mobile .account-modal-heading .avatar {
-  width:44px;height:44px;flex-basis:44px;border-radius:14px;
-}
-html.chrome-mobile .modal h2 { font-size:21px; letter-spacing:-.35px; }
-html.chrome-mobile .modal p { font-size:13px; line-height:1.6; margin:8px 0 15px; }
-html.chrome-mobile .google-btn,
-html.chrome-mobile .modal input,
-html.chrome-mobile .gold-btn,
-html.chrome-mobile .secondary { min-height:47px; border-radius:12px; }
-html.chrome-mobile .google-btn { margin:12px 0 15px; }
-html.chrome-mobile .modal input { padding:13px 14px; margin:7px 0; font-size:16px; }
-html.chrome-mobile .modal-actions { gap:9px; }
-html.chrome-mobile .modal-actions button { min-height:44px; }
-@media (max-width:700px) {
-  .topbar { padding:0 13px; }
-  .chat-scroll { padding:14px 13px 8px; }
-  .messages { gap:23px; }
-  .welcome { padding:7vh 8px 20px; }
-  .welcome h1 { font-size:27px; }
-  .welcome p { font-size:13px; }
-  .suggestion { min-height:54px; display:flex; align-items:center; }
-  .composer-wrap { padding:8px 10px max(12px, env(safe-area-inset-bottom)); }
-  .composer { padding:9px 11px 8px; }
-  .composer textarea { font-size:16px; }
-}
-@media (min-width:701px) {
-  .sidebar { width:270px; flex-basis:270px; }
-  .topbar { height:64px; padding:0 25px; }
-}
+/* UNITY AI opening splash animation */
+.unity-splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;background:#080b14;color:#f5f7ff;opacity:1;visibility:visible}.unity-splash.is-leaving{animation:unitySplashExit .42s ease forwards}
+.unity-splash-logo-wrap{position:relative;width:116px;height:116px;display:grid;place-items:center;animation:unityLogoEnter .95s cubic-bezier(.2,.8,.2,1) both}
+.unity-splash-logo-wrap:before{content:"";position:absolute;inset:-13px;border-radius:32px;background:radial-gradient(circle,#2478df45 0%,#2478df18 48%,transparent 72%);filter:blur(5px);animation:unityHalo 1.5s ease-in-out both}
+.unity-splash-logo{position:relative;width:100%;height:100%;object-fit:contain;border-radius:25px;filter:drop-shadow(0 8px 24px #1677ff35)}
+.unity-splash-name{font-size:21px;font-weight:800;letter-spacing:4px;opacity:0;transform:translateY(9px);animation:unityNameEnter .55s ease .48s forwards}.unity-splash-welcome{font-size:16px;font-weight:600;letter-spacing:1.5px;color:#dceaff;opacity:0;transform:translateY(8px);animation:unityNameEnter .55s ease .82s forwards}
+.unity-splash-line{width:42px;height:2px;border-radius:4px;background:#4b9bff;transform:scaleX(0);transform-origin:center;animation:unityLineEnter .45s ease .78s forwards}
+@keyframes unityLogoEnter{0%{opacity:0;transform:scale(.72) rotate(-5deg)}65%{opacity:1;transform:scale(1.06) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes unityHalo{0%{opacity:0;transform:scale(.72)}45%{opacity:1;transform:scale(1.12)}100%{opacity:.72;transform:scale(1)}}
+@keyframes unityNameEnter{to{opacity:1;transform:translateY(0)}}
+@keyframes unityLineEnter{to{transform:scaleX(1)}}
+@keyframes unitySplashExit{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){.unity-splash,.unity-splash.is-leaving,.unity-splash-logo-wrap,.unity-splash-logo-wrap:before,.unity-splash-name,.unity-splash-welcome,.unity-splash-line{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
 </style>
 </head>
 <body>
+<div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
+ <div class="unity-splash-logo-wrap"><img class="unity-splash-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI"></div>
+ <div class="unity-splash-name">UNITY AI</div>
+ <div class="unity-splash-welcome">Welcome</div>
+ <div class="unity-splash-line" aria-hidden="true"></div>
+</div>
 <div class="app">
  <aside class="sidebar" id="sidebar">
   <div class="side-top">
@@ -349,10 +282,8 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
   <div class="account-modal-heading"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><h2 id="modalTitle">UNITY AI Account</h2></div>
   <p id="modalDescription">Sign in or create your secure account.</p>
   <div id="authForm">
-   <button class="google-btn" id="googleSignInButton" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.66 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.25 5.47-4.73 7.16l7.65 5.94c4.47-4.13 7.16-10.2 7.16-17.57Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.88l-7.65-5.94c-2.13 1.43-4.86 2.28-8.25 2.28-6.34 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Continue with Google</span></button>
-   <div class="auth-divider" id="authDivider">or continue with email</div>
    <input id="accountName" placeholder="Your name" autocomplete="name" hidden>
-   <input id="accountEmail" type="email" placeholder="Email address (Yahoo, Gmail, Outlook, work)" autocomplete="email" required>
+   <input id="accountEmail" type="email" placeholder="Email address" autocomplete="email" required>
    <input id="accountPassword" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
    <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap">
     <button class="secondary" id="authModeToggle" type="button">Create account</button>
@@ -372,8 +303,21 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
+ const splash=document.getElementById('unitySplash');
+ const splashMarkup=splash?splash.outerHTML:'';
+ let splashTimer=null;
+ function playWelcomeSplash(){
+  if(!splashMarkup)return;
+  const old=document.getElementById('unitySplash');if(old)old.remove();
+  document.body.insertAdjacentHTML('afterbegin',splashMarkup);
+  const active=document.getElementById('unitySplash');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(splashTimer)window.clearTimeout(splashTimer);
+  splashTimer=window.setTimeout(()=>{if(active){active.classList.add('is-leaving');window.setTimeout(()=>active.remove(),450)}},reduced?100:1850);
+ }
+ playWelcomeSplash();
  const $=id=>document.getElementById(id);
- const BASE_STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1',LEGACY_OWNER='unity_ai_legacy_history_owner_v1';
+ const BASE_STORE='unity_ai_conversations_v2',THEME='unity_ai_theme_v1';
  const SUPABASE_URL='https://kftfqqswyemqypbzokjc.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_t8_nIdJ1Nn10MBo1nbvt-A_ZbFi27hQ';
  const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -408,42 +352,14 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
   $('authModeToggle').hidden=authMode==='reset'||authMode==='recovery';$('authModeToggle').textContent=authMode==='signup'?'I already have an account':'Create account';
   $('forgotPassword').hidden=authMode!=='login';
   $('accountEmail').hidden=authMode==='recovery';
-  $('googleSignInButton').hidden=authMode==='reset'||authMode==='recovery';
-  $('authDivider').hidden=authMode==='reset'||authMode==='recovery';
   if(authMode==='recovery')$('accountPassword').placeholder='New password (at least 8 characters)';setAuthMessage('');
  }
  function setUserStore(user){
-  const previous=STORE;
+  const previous=STORE;STORE=user?BASE_STORE+'_'+user.id:BASE_STORE+'_guest';
   if(user){
-   STORE=BASE_STORE+'_'+user.id;
-   // Migrate the old shared history to the FIRST account only. Never copy it to later accounts.
-   try{
-    const legacyOwner=localStorage.getItem(LEGACY_OWNER);
-    if(!legacyOwner){
-     if(!localStorage.getItem(STORE)){
-      const legacy=localStorage.getItem(BASE_STORE)||localStorage.getItem('UNITY_AI_CHATS_V1');
-      if(legacy){
-       const parsed=JSON.parse(legacy);
-       if(Array.isArray(parsed)&&parsed.length)localStorage.setItem(STORE,JSON.stringify(parsed));
-      }
-     }
-     // Claim and remove the shared legacy keys even if this account already has its own store.
-     localStorage.setItem(LEGACY_OWNER,user.id);
-     localStorage.removeItem(BASE_STORE);
-     localStorage.removeItem('UNITY_AI_CHATS_V1');
-    }
-   }catch(error){console.warn('UNITY AI legacy chat migration could not be completed:',error)}
-  }else{
-   STORE=BASE_STORE+'_guest';
+   try{if(!localStorage.getItem(STORE)){const old=localStorage.getItem(BASE_STORE);if(old)localStorage.setItem(STORE,old)}}catch{}
   }
-  const profile=$('.profile-text');
-  if(profile){profile.textContent='UNITY AI';const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Sign in to your account';profile.append(small)}
-  if(previous!==STORE||!user){
-   // Never leave the previous account's conversations in memory or on screen after a switch/logout.
-   chats=[];currentId=null;editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='Send ↑';
-   if(user){load();if(chats.length)currentId=sorted(chats)[0]?.id||null}
-   renderList();renderMessages();
-  }
+  const profile=document.querySelector('.profile-text');if(profile){profile.textContent='UNITY AI';const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Sign in to your account';profile.append(small);}if(previous!==STORE){load();currentId=null;if(chats.length){currentId=sorted(chats)[0]?.id||null}else{const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats=[c];currentId=c.id;save()}renderList();renderMessages()}
  }
  async function submitAuth(){
   if(authBusy)return;
@@ -463,21 +379,9 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
    if(authMode==='signup'&&!result.data.session){setAuthMessage('Account created. Check your email and confirm your address before logging in.');}
    else if(authMode==='reset'){setAuthMessage('Password reset link sent if that email belongs to an account. Check your inbox.');}
    else if(authMode==='recovery'){setAuthMessage('Your password has been updated. You can now continue using UNITY AI.');authMode='login';setTimeout(()=>{if(authUser)$('modalBackdrop').classList.remove('show')},900);}
-   else if(result.data.user){authUser=result.data.user;setUserStore(authUser);showAuthModal(false);toast('Welcome to UNITY AI.');}
+   else if(result.data.user){authUser=result.data.user;setUserStore(authUser);showAuthModal(false);playWelcomeSplash();toast('Welcome to UNITY AI.');}
   }catch(error){setAuthMessage(error.message||'Authentication failed. Please try again.',true)}
   finally{authBusy=false;$('authSubmit').disabled=false}
- }
- async function signInWithGoogle(){
-  if(authBusy)return;
-  if(!supabaseClient){setAuthMessage('Authentication library could not load. Check your internet connection and reload.',true);return}
-  authBusy=true;$('googleSignInButton').disabled=true;$('googleSignInButton').textContent='Connecting to Google…';
-  try{
-   const {error}=await supabaseClient.auth.signInWithOAuth({
-    provider:'google',
-    options:{redirectTo:location.origin+location.pathname}
-   });
-   if(error)throw error;
-  }catch(error){setAuthMessage(error.message||'Google sign-in could not start. Please try again.',true);authBusy=false;$('googleSignInButton').disabled=false;$('googleSignInButton').innerHTML='<span>Continue with Google</span>';}
  }
  async function signOut(){
   if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){setAuthMessage(error.message,true);return}
@@ -490,22 +394,23 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
   authUser=data.session?.user||null;authRequired=!authUser;setUserStore(authUser);
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    const nextUser=session?.user||null;
-   if(nextUser?.id!==authUser?.id){authUser=nextUser;setUserStore(authUser);if(authUser){$('modalBackdrop').classList.remove('show')}else showAuthModal(true)}
+   if(nextUser?.id!==authUser?.id){authUser=nextUser;setUserStore(authUser);if(authUser){$('modalBackdrop').classList.remove('show');playWelcomeSplash()}else showAuthModal(true)}
    if(window.location.hash.includes('type=recovery')){authMode='recovery';showAuthModal(true);renderAuthMode();setAuthMessage('Enter your new password below.');}
   });
   if(!authUser)showAuthModal(true);
  }
  function load(){
-  // Signed-out visitors must never see a previous account's local conversations.
-  if(!authUser){chats=[];return}
   try{
-   const x=JSON.parse(localStorage.getItem(STORE)||'[]');
-   chats=Array.isArray(x)?x:[];
+   let x=JSON.parse(localStorage.getItem(STORE)||'[]');
+   if(!Array.isArray(x))x=[];
+   if(!x.length){
+    const old=JSON.parse(localStorage.getItem('UNITY_AI_CHATS_V1')||'[]');
+    if(Array.isArray(old)&&old.length)x=old;
+   }
+   chats=x;
   }catch{chats=[]}
  }
  function save(){
-  if(!authUser)return;
-
   try{localStorage.setItem(STORE,JSON.stringify(chats))}
   catch{
    // If device storage is nearly full, remove older saved image payloads but keep chat text.
@@ -692,17 +597,8 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
  prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
- // Detect the display context once so each device gets its intended presentation.
- const mobileDevice=window.matchMedia('(max-width: 700px)').matches||/Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
- const chromeMobile=mobileDevice&&/(Chrome|CriOS)/i.test(navigator.userAgent)&&!/(EdgA|OPR|SamsungBrowser|DuckDuckGo)/i.test(navigator.userAgent);
- document.documentElement.classList.add(mobileDevice?'mobile-device':'desktop-device');
- if(chromeMobile)document.documentElement.classList.add('chrome-mobile');
- const savedTheme=localStorage.getItem(THEME);
- // Phones start in the refined dark theme; desktops start with the clean light chat.
- if(savedTheme==='dark'||(!savedTheme&&mobileDevice))document.body.classList.add('dark');
- function syncThemeColor(){const dark=document.body.classList.contains('dark');document.querySelector('meta[name="theme-color"]').content=dark?'#0d121b':'#ffffff'}
- syncThemeColor();
- function toggleTheme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem(THEME,dark?'dark':'light');syncThemeColor()}
+ function toggleTheme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem(THEME,dark?'dark':'light');document.querySelector('meta[name="theme-color"]').content=dark?'#111111':'#ffffff'}
+ if(localStorage.getItem(THEME)==='dark')document.body.classList.add('dark');
  $('themeTop').onclick=toggleTheme;$('themeSide').onclick=toggleTheme;
  $('attachmentButton').onclick=()=>{
   const menu=$('attachmentMenu');
@@ -771,7 +667,6 @@ html.chrome-mobile .modal-actions button { min-height:44px; }
  $('authModeToggle').onclick=()=>{authMode=authMode==='signup'?'login':'signup';renderAuthMode()};
  $('forgotPassword').onclick=()=>{authMode='reset';renderAuthMode()};
  $('authSubmit').onclick=submitAuth;
- $('googleSignInButton').onclick=signInWithGoogle;
  $('logoutButton').onclick=signOut;
  $('accountPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
  $('accountEmail').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
