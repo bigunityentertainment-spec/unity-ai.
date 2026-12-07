@@ -586,11 +586,53 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
   .unity-splash-logo { animation:none !important; }
 }
 
+
+/* Restore the animated UNITY AI welcome screen on a pure-black background. */
+.unity-splash {
+  flex-direction:column !important; gap:17px !important;
+  align-items:center !important; justify-content:center !important;
+  background:#000000 !important; color:#ffffff !important;
+  opacity:1; visibility:visible;
+}
+.unity-splash.is-leaving { animation:unitySplashExit .48s ease forwards !important; }
+.unity-splash-logo-wrap {
+  position:relative; width:112px; height:112px; display:grid !important;
+  place-items:center; animation:unityLogoEnter .95s cubic-bezier(.2,.8,.2,1) both;
+}
+.unity-splash-logo-wrap:before {
+  content:""; position:absolute; inset:-16px; border-radius:50%;
+  background:radial-gradient(circle,#246bce35 0%,#246bce12 52%,transparent 72%);
+  filter:blur(7px); animation:unityHalo 1.5s ease-in-out both;
+}
+.unity-splash-logo {
+  position:relative; display:block; width:100%; height:100%;
+  object-fit:contain; background:transparent !important;
+  border:0 !important; border-radius:0 !important; box-shadow:none !important;
+}
+.unity-splash-name {
+  display:block !important; font-size:21px; font-weight:800; letter-spacing:4px;
+  opacity:0; transform:translateY(9px);
+  animation:unityNameEnter .55s ease .48s forwards;
+}
+.unity-splash-welcome {
+  display:block !important; font-size:16px; font-weight:600; letter-spacing:1.5px;
+  color:#e8e8e8; opacity:0; transform:translateY(8px);
+  animation:unityNameEnter .55s ease .82s forwards;
+}
+.unity-splash-line {
+  display:block !important; width:42px; height:2px; border-radius:4px;
+  background:#2f80ed; transform:scaleX(0); transform-origin:center;
+  animation:unityLineEnter .45s ease .78s forwards;
+}
+
 </style>
 </head>
 <body>
 <div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
- <img class="unity-splash-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI blue and white U logo">
+ <div class="unity-splash-logo-wrap"><img class="unity-splash-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI blue and white U logo"></div>
+ <div class="unity-splash-name">UNITY AI</div>
+ <div class="unity-splash-welcome">Welcome</div>
+ <div class="unity-splash-line" aria-hidden="true"></div>
 </div>
 <div class="app">
  <aside class="sidebar" id="sidebar">
