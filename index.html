@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171717">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="UNITY AI — your intelligent assistant by BIG UNITY ENTERTAINMENT.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -186,12 +186,13 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 
 
 /* UNITY AI opening splash animation */
-.unity-splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;background:#080b14;color:#f5f7ff;opacity:1;visibility:visible}.unity-splash.is-leaving{animation:unitySplashExit .42s ease forwards}
-.unity-splash-logo-wrap{position:relative;width:116px;height:116px;display:grid;place-items:center;animation:unityLogoEnter .95s cubic-bezier(.2,.8,.2,1) both}
-.unity-splash-logo-wrap:before{content:"";position:absolute;inset:-13px;border-radius:32px;background:radial-gradient(circle,#2478df45 0%,#2478df18 48%,transparent 72%);filter:blur(5px);animation:unityHalo 1.5s ease-in-out both}
-.unity-splash-logo{position:relative;width:100%;height:100%;object-fit:contain;border-radius:25px;filter:drop-shadow(0 8px 24px #1677ff35)}
-.unity-splash-name{font-size:21px;font-weight:800;letter-spacing:4px;opacity:0;transform:translateY(9px);animation:unityNameEnter .55s ease .48s forwards}.unity-splash-welcome{font-size:16px;font-weight:600;letter-spacing:1.5px;color:#dceaff;opacity:0;transform:translateY(8px);animation:unityNameEnter .55s ease .82s forwards}
-.unity-splash-line{width:42px;height:2px;border-radius:4px;background:#4b9bff;transform:scaleX(0);transform-origin:center;animation:unityLineEnter .45s ease .78s forwards}
+.unity-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;background:#000;color:#fff;opacity:1;visibility:visible;}
+.unity-splash.is-leaving{animation:unitySplashExit .48s ease forwards}
+.unity-splash-logo-wrap{position:relative;width:112px;height:112px;display:grid;place-items:center;animation:unityLogoEnter .95s cubic-bezier(.2,.8,.2,1) both}
+.unity-splash-logo-wrap:before{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,#246bce35 0%,#246bce12 52%,transparent 72%);filter:blur(7px);animation:unityHalo 1.5s ease-in-out both}
+.unity-splash-logo{position:relative;width:100%;height:100%;display:block;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:transparent}
+.unity-splash-name{font-size:21px;font-weight:800;letter-spacing:4px;opacity:0;transform:translateY(9px);animation:unityNameEnter .55s ease .48s forwards}.unity-splash-welcome{font-size:16px;font-weight:600;letter-spacing:1.5px;color:#e8e8e8;opacity:0;transform:translateY(8px);animation:unityNameEnter .55s ease .82s forwards}
+.unity-splash-line{width:42px;height:2px;border-radius:4px;background:#2f80ed;transform:scaleX(0);transform-origin:center;animation:unityLineEnter .45s ease .78s forwards}
 @keyframes unityLogoEnter{0%{opacity:0;transform:scale(.72) rotate(-5deg)}65%{opacity:1;transform:scale(1.06) rotate(1deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes unityHalo{0%{opacity:0;transform:scale(.72)}45%{opacity:1;transform:scale(1.12)}100%{opacity:.72;transform:scale(1)}}
 @keyframes unityNameEnter{to{opacity:1;transform:translateY(0)}}
@@ -199,11 +200,63 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 @keyframes unitySplashExit{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.unity-splash,.unity-splash.is-leaving,.unity-splash-logo-wrap,.unity-splash-logo-wrap:before,.unity-splash-name,.unity-splash-welcome,.unity-splash-line{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
+
+
+/* UNITY AI — native-feeling mobile app presentation */
+html{background:#000;overscroll-behavior:none}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
+@media(max-width:700px){
+ html,body{width:100%;height:100%;height:100dvh;background:var(--bg)}
+ body{position:fixed;inset:0;overflow:hidden}
+ .app{height:100%;height:100dvh;width:100%;min-height:0;border-radius:0;background:var(--bg)}
+ .main{height:100%;height:100dvh;min-height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+ .topbar{height:56px;flex:0 0 56px;padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+ .top-left{gap:12px}.top-title{font-size:16px;font-weight:700;letter-spacing:-.2px}
+ #openSidebar{width:40px;height:40px;border-radius:13px;background:var(--panel);font-size:19px}
+ .top-actions{gap:4px}.top-actions .icon-btn{width:40px;height:40px;border-radius:13px;background:var(--panel)}
+ .chat-scroll{min-height:0;flex:1;padding:14px 15px 12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .welcome{width:100%;max-width:520px;padding:9vh 5px 24px;margin:auto}
+ .welcome-logo{width:64px;height:64px;border-radius:20px;margin-bottom:19px}
+ .welcome h1{font-size:27px;line-height:1.2;letter-spacing:-.9px;margin-bottom:9px}
+ .welcome p{font-size:13px;margin-bottom:24px}
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .suggestion{min-height:72px;padding:12px;border-radius:16px;text-align:left;font-size:12px;line-height:1.4;background:var(--panel);border:1px solid var(--line)}
+ .messages{gap:20px;padding-bottom:16px}
+ .assistant .bubble{font-size:15px;line-height:1.65}
+ .user .bubble{max-width:86vw;font-size:14px}
+ .composer-wrap{flex:0 0 auto;padding:8px 12px calc(9px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+ .composer{width:100%;max-width:820px;margin:0 auto;border:1px solid var(--line);border-radius:25px;background:var(--panel);padding:8px 10px 8px;box-shadow:0 4px 18px #00000012}
+ .composer textarea{min-height:42px;max-height:130px;padding:10px 7px;font-size:15px;line-height:1.45;background:transparent}
+ .composer-bottom{align-items:center;min-height:42px}
+ .composer-tools{gap:2px}.tool-btn{width:40px;height:40px}
+ .send-btn{width:43px;min-width:43px;height:43px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center}
+ .send-btn:after{content:"↑";font-size:22px;font-weight:700;line-height:1}
+ .disclaimer{font-size:9px;margin-top:6px;line-height:1.2}
+ .sidebar{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);width:min(320px,88vw);border-radius:0 20px 20px 0;box-shadow:12px 0 40px #0005}
+ .side-top{padding:17px 15px 12px}.new-chat{min-height:48px;border-radius:14px}
+ .side-action{min-height:44px;border-radius:12px}
+ .overlay{z-index:4}
+ .modal-backdrop{padding:16px;align-items:flex-end}
+ .modal{width:100%;max-width:480px;border-radius:24px 24px 18px 18px;padding:22px 18px calc(20px + env(safe-area-inset-bottom))}
+ .context-menu{max-width:calc(100vw - 24px)}
+}
+@media(max-width:380px){
+ .suggestions{grid-template-columns:1fr}
+ .suggestion{min-height:54px}
+ .welcome{padding-top:5vh}
+ .voice-select{max-width:84px}
+}
+@media(display-mode:standalone){
+ body{user-select:none;-webkit-user-select:none}
+ textarea,input{user-select:text;-webkit-user-select:text}
+ .install-app-action{display:none!important}
+}
 </style>
 </head>
 <body>
 <div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
- <div class="unity-splash-logo-wrap"><img class="unity-splash-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI"></div>
+ <div class="unity-splash-logo-wrap" aria-label="UNITY AI"><img class="unity-splash-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI blue and white U logo"></div>
  <div class="unity-splash-name">UNITY AI</div>
  <div class="unity-splash-welcome">Welcome</div>
  <div class="unity-splash-line" aria-hidden="true"></div>
@@ -313,7 +366,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
   const active=document.getElementById('unitySplash');
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(splashTimer)window.clearTimeout(splashTimer);
-  splashTimer=window.setTimeout(()=>{if(active){active.classList.add('is-leaving');window.setTimeout(()=>active.remove(),450)}},reduced?100:1850);
+  splashTimer=window.setTimeout(()=>{if(active){active.classList.add('is-leaving');window.setTimeout(()=>active.remove(),450)}},reduced?100:2350);
  }
  playWelcomeSplash();
  const $=id=>document.getElementById(id);
