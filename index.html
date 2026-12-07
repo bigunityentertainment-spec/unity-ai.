@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="UNITY AI — your intelligent assistant by BIG UNITY ENTERTAINMENT.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -626,6 +626,41 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
 }
 
 </style>
+
+<style id="unity-mobile-keyboard-and-fullscreen-fix">
+/* Full-viewport phone layout and keyboard-aware chat composer. */
+:root { --unity-visible-height: 100dvh; --unity-visible-top: 0px; }
+@media (max-width: 700px) {
+  html, body { width:100%; height:var(--unity-visible-height); min-height:0; }
+  body { position:fixed; inset:0 auto auto 0; width:100%; overflow:hidden; }
+  .app, .main { width:100%; height:var(--unity-visible-height); min-height:0; max-height:var(--unity-visible-height); }
+  .app { position:relative; overflow:hidden; }
+  .main { display:flex; flex:1 1 auto; min-width:0; min-height:0; overflow:hidden; }
+  .chat-scroll { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; }
+  .composer-wrap { position:relative; flex:0 0 auto; width:100%; margin-top:auto; padding-bottom:calc(9px + env(safe-area-inset-bottom, 0px)); }
+  .composer { width:100%; }
+  .composer textarea { font-size:16px; line-height:1.5; max-height:min(130px, 22vh); }
+  .topbar { background:#000 !important; border-bottom:1px solid #202a38 !important; }
+  #openSidebar, .top-actions .icon-btn { background:#070b11 !important; border:1px solid #26364a !important; color:#f5f8ff !important; }
+  .welcome { max-width:560px; padding:clamp(28px,8vh,76px) 8px 24px; }
+  .welcome-logo { width:76px; height:76px; border:0 !important; border-radius:0 !important; background:transparent !important; object-fit:contain; }
+  .welcome h1 { font-size:clamp(26px,7vw,32px); font-weight:750; letter-spacing:-1px; }
+  .welcome p { color:#aab5c4 !important; font-size:14px; }
+  .suggestion { min-height:76px; background:#080d15 !important; color:#f4f7fc !important; border:1px solid #26364a !important; border-radius:16px !important; font-size:13px; }
+  .suggestion:active { border-color:#438bd6 !important; background:#0b1421 !important; }
+  .user .bubble { background:#0b111a !important; border:1px solid #26364a !important; border-radius:19px 19px 5px 19px; }
+  .composer-wrap { border-top:1px solid #202a38 !important; }
+  .composer { background:#05080d !important; border:1px solid #30445d !important; border-radius:25px !important; box-shadow:0 6px 24px #0008 !important; }
+  .composer .tool-btn { color:#c5d2e2 !important; }
+  .attachment-plus { background:#0a111b !important; border:1px solid #30445d !important; }
+  .send-btn { background:#eaf3ff !important; color:#07111d !important; }
+  .disclaimer { color:#78879a !important; }
+}
+@media (display-mode: standalone) and (max-width:700px) {
+  html, body, .app, .main { width:100vw; }
+}
+</style>
+
 </head>
 <body>
 <div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
@@ -1008,7 +1043,7 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
   });
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
  }
- function createChat(){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide();prompt.focus()}
+ function createChat(){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();closeSide()}
  function openChat(id){currentId=id;renderList();renderMessages();closeSide()}
  async function requestReply(chatId){
   if(busy)return;
@@ -1205,5 +1240,41 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<script id="unity-mobile-viewport-controller">
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var promptField = document.getElementById('prompt');
+  var viewport = window.visualViewport;
+  var frame = 0;
+  function updateVisibleViewport() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(function () {
+      var height = viewport && viewport.height ? viewport.height : window.innerHeight;
+      var top = viewport && Number.isFinite(viewport.offsetTop) ? viewport.offsetTop : 0;
+      if (height > 0) root.style.setProperty('--unity-visible-height', Math.round(height) + 'px');
+      root.style.setProperty('--unity-visible-top', Math.max(0, Math.round(top)) + 'px');
+    });
+  }
+  updateVisibleViewport();
+  window.addEventListener('resize', updateVisibleViewport, { passive: true });
+  window.addEventListener('orientationchange', updateVisibleViewport, { passive: true });
+  if (viewport) {
+    viewport.addEventListener('resize', updateVisibleViewport, { passive: true });
+    viewport.addEventListener('scroll', updateVisibleViewport, { passive: true });
+  }
+  /* Do not summon the Android keyboard merely because the app was opened or restored. */
+  function closeUnexpectedStartupFocus() {
+    if (promptField && document.activeElement === promptField) promptField.blur();
+  }
+  window.addEventListener('pageshow', closeUnexpectedStartupFocus);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') updateVisibleViewport();
+  });
+  setTimeout(updateVisibleViewport, 180);
+})();
+</script>
+
 </body>
 </html>
