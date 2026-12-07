@@ -12,13 +12,13 @@
   "theme_color": "#171717",
   "icons": [
     {
-      "src": "./icons/unity-ai-192.png",
+      "src": "./icons/unity-ai-192-new.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/unity-ai-512.png",
+      "src": "./icons/unity-ai-512-new.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
