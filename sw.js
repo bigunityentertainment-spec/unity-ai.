@@ -1,12 +1,12 @@
 
-const CACHE_NAME = 'unity-ai-shell-v3';
+const CACHE_NAME = 'unity-ai-shell-v4';
 
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icons/unity-ai-192.png',
-  './icons/unity-ai-512.png'
+  './icons/unity-ai-192-new.png',
+  './icons/unity-ai-512-new.png'
 ];
 
 self.addEventListener('install', event => {
