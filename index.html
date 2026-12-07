@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="UNITY AI">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192-new.png">
-<link rel="apple-touch-icon" href="./icons/unity-ai-192-new.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192-splash.png">
+<link rel="apple-touch-icon" href="./icons/unity-ai-192-splash.png">
 <title>UNITY AI</title>
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
@@ -252,19 +252,29 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
  textarea,input{user-select:text;-webkit-user-select:text}
  .install-app-action{display:none!important}
 }
+
+/* UNITY AI logo assets: transparent blue-and-white U, never a square picture tile. */
+.logo,.welcome-logo,.ai-mark,.ai-mark img{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:contain!important}
+.logo{width:38px;height:38px;display:block;flex:0 0 38px}
+.welcome-logo{width:76px;height:76px;display:block;margin:0 auto 20px}
+.ai-mark{width:32px;height:32px;display:grid;place-items:center;overflow:visible}
+.ai-mark img{width:100%;height:100%;display:block}
+/* Native-looking launch view: edge-to-edge pure black with only the U emblem. */
+.unity-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#000!important;color:#fff;opacity:1;visibility:visible}
+.unity-splash-logo{display:block;width:min(46vw,190px);height:min(46vw,190px);object-fit:contain;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;animation:unityLogoEnter .9s cubic-bezier(.2,.8,.2,1) both}
+.unity-splash-logo-wrap:before,.unity-splash-name,.unity-splash-welcome,.unity-splash-line{display:none!important}
+@media(prefers-reduced-motion:reduce){.unity-splash-logo{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
- <div class="unity-splash-logo-wrap" aria-label="UNITY AI"><img class="unity-splash-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI blue and white U logo"></div>
- <div class="unity-splash-name">UNITY AI</div>
- <div class="unity-splash-welcome">Welcome</div>
- <div class="unity-splash-line" aria-hidden="true"></div>
+ <img class="unity-splash-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI blue and white U logo">
 </div>
 <div class="app">
  <aside class="sidebar" id="sidebar">
   <div class="side-top">
-   <div class="brand"><img class="logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI logo"><span>UNITY AI</span></div>
+   <div class="brand"><img class="logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo"><span>UNITY AI</span></div>
    <button class="icon-btn" id="closeSidebar" aria-label="Close sidebar">‹</button>
   </div>
   <button class="new-chat" id="newChat"><span>＋</span><span>New chat</span></button>
@@ -287,7 +297,7 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
   </header>
   <section class="chat-scroll" id="chatScroll">
    <div class="welcome" id="welcome">
-    <img class="welcome-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI logo">
+    <img class="welcome-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo">
     <h1>What can I help you with?</h1>
     <p>Your ideas. Your conversations. Your UNITY.</p>
     <div class="suggestions">
@@ -382,7 +392,7 @@ button,.tool-btn,.side-action,.suggestion{touch-action:manipulation}
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
  function createAiMark(){
   const mark=document.createElement('div');mark.className='ai-mark';
-  const image=document.createElement('img');image.src='./icons/unity-ai-512-new.png';image.alt='UNITY AI';
+  const image=document.createElement('img');image.src='./icons/unity-ai-512-splash.png';image.alt='UNITY AI';
   mark.append(image);return mark;
  }
  const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
