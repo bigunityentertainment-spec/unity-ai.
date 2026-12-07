@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192-splash.png">
 <link rel="apple-touch-icon" href="./icons/unity-ai-192-splash.png">
 <title>UNITY AI</title>
-<meta name="unity-ai-build" content="settings-trash-profile-30day-v1">
+<meta name="unity-ai-build" content="settings-trash-profile-30day-light-redesign-v2">
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
 body.dark{--bg:#111;--panel:#191919;--panel2:#242424;--text:#f4f4f4;--muted:#aaa;--line:#303030;--user:#262626;--shadow:0 12px 40px #0008}
@@ -745,6 +745,320 @@ body.theme-light{color-scheme:light}body.dark{color-scheme:dark}
 @media(max-width:700px){.feature-backdrop{align-items:flex-end;padding:0}.feature-panel{width:100%;max-width:none;max-height:92dvh;padding:21px 17px calc(18px + env(safe-area-inset-bottom));border-radius:23px 23px 0 0}.theme-choice{min-height:58px}.trash-entry{align-items:flex-start}.trash-entry-actions{flex-direction:column}.profile-large{width:58px;height:58px;flex-basis:58px}}
 /* Light appearance overrides for the mobile layout; system mode resolves to this class when the phone is in light mode. */
 @media(max-width:700px){body.theme-light{--bg:#fff;--panel:#f7f8fa;--panel2:#edf0f4;--text:#17191d;--muted:#69717c;--line:#e0e4e9;--user:#eef1f5;--gold:#2879c7;--gold2:#4d96df;--shadow:0 12px 34px #0002;color-scheme:light;background:#fff!important;color:#17191d!important}body.theme-light .app,body.theme-light .main,body.theme-light .topbar,body.theme-light .chat-scroll,body.theme-light .composer-wrap,body.theme-light .sidebar,body.theme-light .side-top,body.theme-light .side-bottom,body.theme-light .chat-list{background:var(--bg)!important;color:var(--text)!important}body.theme-light .topbar,body.theme-light .composer-wrap{border-color:var(--line)!important}body.theme-light .top-title,body.theme-light .brand,body.theme-light .side-action,body.theme-light .chat-open,body.theme-light .section-label,body.theme-light .empty-history,body.theme-light .profile-text,body.theme-light .welcome h1{color:var(--text)!important}body.theme-light #openSidebar,body.theme-light .top-actions .icon-btn,body.theme-light .new-chat,body.theme-light .side-action,body.theme-light .suggestion,body.theme-light .composer,body.theme-light .attachment-plus{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}body.theme-light .assistant .bubble,body.theme-light .assistant .message-text,body.theme-light .assistant .answer-block,body.theme-light .assistant .answer-block h1,body.theme-light .assistant .answer-block h2,body.theme-light .assistant .answer-block h3,body.theme-light .assistant .answer-block h4{color:var(--text)!important}body.theme-light .assistant .answer-block pre,body.theme-light .assistant .answer-block blockquote,body.theme-light .assistant .answer-block code.inline-code{background:#f1f3f6!important;color:#222!important;border-color:#dce1e7!important}body.theme-light .user .bubble{background:#edf1f6!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .welcome,body.theme-light .welcome p{color:var(--muted)!important}body.theme-light .composer textarea{color:var(--text)!important}body.theme-light .composer textarea::placeholder{color:#7b8490!important}body.theme-light .send-btn{background:#202832!important;color:#fff!important}body.theme-light .modal,body.theme-light .feature-panel{background:#fff!important;color:#17191d!important}body.theme-light .modal input,body.theme-light .setting-input{background:#f7f8fa!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .context-menu,body.theme-light .attachment-menu{background:#fff!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .context-menu button,body.theme-light .attachment-menu button{color:#17191d!important}body.theme-light .toast{background:#fff!important;color:#17191d!important;border-color:#dce1e7!important}}
+
+
+/* UNITY AI — complete Light-mode surface redesign.
+   Scoped to the resolved light theme so Dark mode and the existing logo artwork stay unchanged. */
+body.theme-light {
+  --bg:#ffffff;
+  --panel:#f7f7f8;
+  --panel2:#eeeeef;
+  --text:#202123;
+  --muted:#6b7280;
+  --line:#e5e7eb;
+  --user:#f4f4f5;
+  --gold:#2563eb;
+  --gold2:#3b82f6;
+  --shadow:0 4px 18px rgba(0,0,0,.07);
+  color-scheme:light !important;
+  background:#ffffff !important;
+  color:#202123 !important;
+}
+body.theme-light,
+body.theme-light .app,
+body.theme-light .main,
+body.theme-light .topbar,
+body.theme-light .chat-scroll,
+body.theme-light .composer-wrap,
+body.theme-light .welcome,
+body.theme-light .sidebar,
+body.theme-light .side-top,
+body.theme-light .side-bottom,
+body.theme-light .chat-list {
+  background:#ffffff !important;
+  color:#202123 !important;
+}
+html:has(body.theme-light) { background:#ffffff !important; color-scheme:light !important; }
+body.theme-light .app,
+body.theme-light .main { border-radius:0 !important; }
+body.theme-light .topbar {
+  border-bottom:1px solid #eceef0 !important;
+}
+body.theme-light .top-title,
+body.theme-light .brand,
+body.theme-light .section-label,
+body.theme-light .chat-open,
+body.theme-light .side-action,
+body.theme-light .empty-history,
+body.theme-light .profile-text,
+body.theme-light .welcome h1,
+body.theme-light .assistant .bubble,
+body.theme-light .assistant .message-text,
+body.theme-light .assistant .answer-block,
+body.theme-light .assistant .answer-block h1,
+body.theme-light .assistant .answer-block h2,
+body.theme-light .assistant .answer-block h3,
+body.theme-light .assistant .answer-block h4,
+body.theme-light .assistant .answer-block strong {
+  color:#202123 !important;
+}
+body.theme-light .section-label,
+body.theme-light .empty-history,
+body.theme-light .profile-text small,
+body.theme-light .welcome p,
+body.theme-light .disclaimer,
+body.theme-light .status,
+body.theme-light .feature-header p,
+body.theme-light .setting-help,
+body.theme-light .settings-note {
+  color:#6b7280 !important;
+}
+body.theme-light #openSidebar,
+body.theme-light .top-actions .icon-btn,
+body.theme-light .new-chat,
+body.theme-light .side-action,
+body.theme-light .account-symbol,
+body.theme-light .chat-item,
+body.theme-light .chat-item.active,
+body.theme-light .suggestion,
+body.theme-light .composer,
+body.theme-light .attachment-plus,
+body.theme-light .tool-btn,
+body.theme-light .feature-close {
+  background:#ffffff !important;
+  color:#202123 !important;
+  border-color:#e5e7eb !important;
+}
+body.theme-light #openSidebar:hover,
+body.theme-light .top-actions .icon-btn:hover,
+body.theme-light .new-chat:hover,
+body.theme-light .side-action:hover,
+body.theme-light .chat-item:hover,
+body.theme-light .chat-item.active,
+body.theme-light .suggestion:hover,
+body.theme-light .tool-btn:hover {
+  background:#f5f5f5 !important;
+}
+body.theme-light .welcome {
+  width:100% !important;
+  max-width:700px !important;
+  margin:auto !important;
+  padding:8vh 10px 24px !important;
+  background:transparent !important;
+  color:#202123 !important;
+  text-align:center !important;
+}
+body.theme-light .welcome p {
+  color:#6b7280 !important;
+}
+body.theme-light .suggestions {
+  gap:10px !important;
+}
+body.theme-light .suggestion {
+  min-height:70px;
+  padding:15px !important;
+  border:1px solid #e5e7eb !important;
+  border-radius:16px !important;
+  background:#ffffff !important;
+  color:#34383e !important;
+  box-shadow:0 1px 2px rgba(0,0,0,.025);
+  font-size:14px !important;
+  line-height:1.5 !important;
+  text-align:left !important;
+}
+body.theme-light .suggestion:hover,
+body.theme-light .suggestion:focus-visible {
+  background:#f8f9fa !important;
+  border-color:#cbd5e1 !important;
+}
+body.theme-light .assistant .bubble {
+  background:transparent !important;
+  border:0 !important;
+}
+body.theme-light .user .bubble {
+  background:#f4f4f5 !important;
+  color:#202123 !important;
+  border:1px solid #eceef0 !important;
+}
+body.theme-light .composer-wrap {
+  border-top:1px solid #eceef0 !important;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom)) !important;
+}
+body.theme-light .composer {
+  background:#ffffff !important;
+  border:1px solid #d9dde3 !important;
+  border-radius:25px !important;
+  box-shadow:0 2px 10px rgba(0,0,0,.045) !important;
+}
+body.theme-light .composer textarea {
+  background:transparent !important;
+  color:#202123 !important;
+}
+body.theme-light .composer textarea::placeholder {
+  color:#8a9099 !important;
+}
+body.theme-light .composer .tool-btn,
+body.theme-light .composer-tools .tool-btn {
+  color:#616873 !important;
+  background:transparent !important;
+}
+body.theme-light .attachment-plus {
+  background:#f7f8fa !important;
+  border:1px solid #e5e7eb !important;
+  color:#252a31 !important;
+}
+body.theme-light .send-btn {
+  background:#202123 !important;
+  color:#ffffff !important;
+}
+body.theme-light .disclaimer {
+  color:#777f89 !important;
+}
+body.theme-light .sidebar {
+  background:#ffffff !important;
+  border-right:1px solid #e5e7eb !important;
+  box-shadow:12px 0 40px rgba(0,0,0,.10) !important;
+}
+body.theme-light .side-top,
+body.theme-light .side-bottom,
+body.theme-light .chat-list,
+body.theme-light .profile-row {
+  background:#ffffff !important;
+  border-color:#e5e7eb !important;
+}
+body.theme-light .new-chat {
+  background:#ffffff !important;
+}
+body.theme-light .chat-item.active,
+body.theme-light .chat-item:hover,
+body.theme-light .side-action:hover {
+  background:#f3f4f6 !important;
+}
+body.theme-light .account-symbol {
+  background:#f7f8fa !important;
+  border-color:#e5e7eb !important;
+  color:#4b5563 !important;
+}
+body.theme-light .modal,
+body.theme-light .feature-panel,
+body.theme-light .context-menu,
+body.theme-light .attachment-menu,
+body.theme-light .unity-confirm-dialog {
+  background:#ffffff !important;
+  color:#202123 !important;
+  border-color:#e5e7eb !important;
+  box-shadow:0 16px 50px rgba(0,0,0,.14) !important;
+}
+body.theme-light .feature-header,
+body.theme-light .setting-section,
+body.theme-light .profile-row {
+  border-color:#e5e7eb !important;
+}
+body.theme-light .feature-header h2,
+body.theme-light .setting-section h3,
+body.theme-light .unity-confirm-dialog h2,
+body.theme-light .unity-confirm-brand {
+  color:#202123 !important;
+}
+body.theme-light .unity-confirm-dialog p {
+  color:#606975 !important;
+}
+body.theme-light .unity-confirm-mark {
+  background:#eff6ff !important;
+  color:#2563eb !important;
+  border-color:#bfdbfe !important;
+}
+body.theme-light .unity-confirm-cancel {
+  background:#f3f4f6 !important;
+  color:#202123 !important;
+  border-color:#e5e7eb !important;
+}
+body.theme-light .modal input,
+body.theme-light .modal textarea,
+body.theme-light .modal select,
+body.theme-light .setting-input {
+  background:#f7f8fa !important;
+  color:#202123 !important;
+  border-color:#dfe3e8 !important;
+}
+body.theme-light .context-menu button,
+body.theme-light .attachment-menu button {
+  color:#202123 !important;
+}
+body.theme-light .context-menu button:hover,
+body.theme-light .attachment-menu button:hover {
+  background:#f3f4f6 !important;
+}
+body.theme-light .toast {
+  background:#ffffff !important;
+  color:#202123 !important;
+  border:1px solid #e5e7eb !important;
+  box-shadow:0 8px 28px rgba(0,0,0,.12) !important;
+}
+body.theme-light .assistant .answer-block pre,
+body.theme-light .assistant .answer-block.code-block {
+  background:#171717 !important;
+  color:#f5f5f5 !important;
+  border-color:#303030 !important;
+}
+body.theme-light .assistant .answer-block pre code,
+body.theme-light .assistant .answer-block.code-block code {
+  color:#f5f5f5 !important;
+}
+body.theme-light .assistant .answer-block blockquote,
+body.theme-light .assistant .answer-block code.inline-code {
+  background:#f3f4f6 !important;
+  color:#34383e !important;
+  border-color:#e5e7eb !important;
+}
+@media (max-width:700px) {
+  body.theme-light .chat-scroll {
+    padding:16px 16px 12px !important;
+    background:#ffffff !important;
+  }
+  body.theme-light .welcome {
+    max-width:520px !important;
+    padding:7vh 5px 24px !important;
+  }
+  body.theme-light .welcome h1 {
+    color:#202123 !important;
+    font-size:28px !important;
+    line-height:1.25 !important;
+  }
+  body.theme-light .welcome p {
+    color:#6b7280 !important;
+    font-size:14px !important;
+  }
+  body.theme-light .suggestions {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    gap:9px !important;
+  }
+  body.theme-light .suggestion {
+    min-height:74px !important;
+    padding:13px !important;
+    border-radius:17px !important;
+    font-size:13px !important;
+  }
+  body.theme-light .composer-wrap {
+    background:#ffffff !important;
+    border-top:1px solid #eceef0 !important;
+  }
+  body.theme-light .composer {
+    background:#ffffff !important;
+    border-color:#d9dde3 !important;
+    box-shadow:0 2px 10px rgba(0,0,0,.045) !important;
+  }
+  body.theme-light .topbar {
+    background:#ffffff !important;
+  }
+  body.theme-light .sidebar {
+    background:#ffffff !important;
+  }
+}
+@media (max-width:380px) {
+  body.theme-light .suggestions { grid-template-columns:1fr !important; }
+  body.theme-light .suggestion { min-height:56px !important; }
+}
 
 </style>
 </head>
