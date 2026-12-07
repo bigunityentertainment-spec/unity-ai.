@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="UNITY AI">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192.png">
-<link rel="apple-touch-icon" href="./icons/unity-ai-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192-new.png">
+<link rel="apple-touch-icon" href="./icons/unity-ai-192-new.png">
 <title>UNITY AI</title>
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
@@ -173,19 +173,24 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 .answer-block th{background:var(--panel);font-weight:700}.answer-block tr:last-child td{border-bottom:0}
 .block-copy{position:absolute;right:8px;top:8px;z-index:1;border:1px solid #555;background:#292929;color:#eee;border-radius:7px;padding:5px 8px;font-size:10px;opacity:.9}
 .block-copy:hover{opacity:1;border-color:var(--gold)}
+/* Approved UNITY AI brand artwork */
+.logo{width:38px;height:38px;flex:0 0 38px;display:block;object-fit:cover;border:0;border-radius:10px;background:#080b14}
+.welcome-logo{width:76px;height:76px;display:block;object-fit:cover;border:0;border-radius:18px;background:#080b14;margin:0 auto 20px}
+.ai-mark{width:32px;height:32px;flex:0 0 32px;margin-top:3px;border:0;border-radius:9px;background:transparent;display:grid;place-items:center;overflow:hidden}
+.ai-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.install-app-action[hidden]{display:none}
 .answer-block.has-copy{padding-right:0}
 .answer-block.code-block{padding:9px;background:#171717;border:1px solid #333;border-radius:12px}
 .answer-block.code-block .code-head{padding-right:78px}
 @media(max-width:700px){.answer-block pre{font-size:12px}.answer-block th,.answer-block td{padding:7px}}
 
-.install-app-action[hidden]{display:none}
 </style>
 </head>
 <body>
 <div class="app">
  <aside class="sidebar" id="sidebar">
   <div class="side-top">
-   <div class="brand"><div class="logo">U</div><span>UNITY AI</span></div>
+   <div class="brand"><img class="logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI logo"><span>UNITY AI</span></div>
    <button class="icon-btn" id="closeSidebar" aria-label="Close sidebar">‹</button>
   </div>
   <button class="new-chat" id="newChat"><span>＋</span><span>New chat</span></button>
@@ -208,7 +213,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
   </header>
   <section class="chat-scroll" id="chatScroll">
    <div class="welcome" id="welcome">
-    <div class="welcome-logo">U</div>
+    <img class="welcome-logo" src="./icons/unity-ai-512-new.png" alt="UNITY AI logo">
     <h1>What can I help you with?</h1>
     <p>Your ideas. Your conversations. Your UNITY.</p>
     <div class="suggestions">
@@ -287,6 +292,11 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
+ function createAiMark(){
+  const mark=document.createElement('div');mark.className='ai-mark';
+  const image=document.createElement('img');image.src='./icons/unity-ai-512-new.png';image.alt='UNITY AI';
+  mark.append(image);return mark;
+ }
  const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
  const now=()=>new Date().toISOString();
  function setAuthMessage(message,isError=false){const el=$('authMessage');if(el){el.textContent=message;el.style.color=isError?'#c2410c':'var(--muted)'}}
@@ -453,7 +463,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
   $('topTitle').textContent=c?.title||'New chat';
   if(!c)return;
   c.messages.forEach((m,index)=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');
-   if(m.role!=='user'){const mark=document.createElement('div');mark.className='ai-mark';mark.textContent='U';row.append(mark)}
+   if(m.role!=='user'){row.append(createAiMark())}
    const bubble=document.createElement('div');bubble.className='bubble';
    if(m.imageData){const image=document.createElement('img');image.className='message-image';image.src=m.imageData;image.alt='Image attached by user';bubble.append(image)}
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
@@ -487,9 +497,8 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
   const c=chats.find(x=>x.id===chatId);if(!c)return;
   busy=true;$('sendButton').disabled=true;$('sendButton').textContent='...';
   const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
-  const mark=document.createElement('div');mark.className='ai-mark';mark.textContent='U';
   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='UNITY AI is thinking...';
-  waiting.append(mark,bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
+  waiting.append(createAiMark(),bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
   try{
    const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageData:m.imageData||undefined}));
    const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by BIG UNITY ENTERTAINMENT. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
@@ -639,6 +648,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
  load();renderList();renderMessages();initAuth();
 })();
 </script>
+
 <script>
 // PWA installation and service-worker support.
 let unityInstallPrompt = null;
