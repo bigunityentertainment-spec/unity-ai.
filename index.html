@@ -13,6 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/unity-ai-192-splash.png">
 <link rel="apple-touch-icon" href="./icons/unity-ai-192-splash.png">
 <title>UNITY AI</title>
+<meta name="unity-ai-build" content="settings-trash-profile-30day-v1">
 <style>
 :root{--bg:#fff;--panel:#f7f7f7;--panel2:#ededed;--text:#171717;--muted:#777;--line:#e5e5e5;--gold:#c9a34a;--gold2:#e3c477;--user:#f1f1f1;--shadow:0 12px 40px #0002}
 body.dark{--bg:#111;--panel:#191919;--panel2:#242424;--text:#f4f4f4;--muted:#aaa;--line:#303030;--user:#262626;--shadow:0 12px 40px #0008}
@@ -730,6 +731,21 @@ body.dark { color-scheme: dark; }
 }
 @media (prefers-reduced-motion:reduce) { .unity-confirm-dialog { animation:none; } }
 
+
+/* UNITY AI settings, account profile and 30-day trash */
+.trash-count{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:4px;padding:0 5px;border-radius:20px;background:var(--panel2);color:var(--muted);font-size:10px;font-weight:700}
+.feature-backdrop[hidden]{display:none!important}.feature-backdrop{position:fixed;inset:0;z-index:10030;display:flex;align-items:center;justify-content:center;padding:18px;background:#000a;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.feature-panel{width:min(100%,520px);max-height:min(88dvh,780px);overflow:auto;padding:22px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.feature-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:17px;border-bottom:1px solid var(--line)}.feature-header h2{margin:0;font-size:22px;letter-spacing:-.4px}.feature-header p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.feature-close{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:23px;line-height:1}
+.setting-section{padding:18px 0;border-bottom:1px solid var(--line)}.setting-section h3{margin:0 0 4px;font-size:15px}.setting-help,.settings-note{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
+.theme-options{display:grid;grid-template-columns:1fr;gap:8px}.theme-choice{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text)}.theme-choice.active{border-color:#438bd2;box-shadow:0 0 0 1px #438bd233}.theme-choice>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.theme-choice b{font-size:13px}.theme-choice small{font-size:11px;color:var(--muted)}.theme-preview{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;font-size:18px}.theme-preview-system{background:linear-gradient(90deg,#111 50%,#fff 50%);color:#7eacdd;border:1px solid var(--line)}.theme-preview-dark{background:#101318;color:#fff}.theme-preview-light{background:#fff;color:#222;border:1px solid #ddd}.theme-check{width:18px;height:18px;border:1px solid var(--line);border-radius:50%;position:relative}.theme-choice.active .theme-check{border-color:#438bd2;background:#438bd2}.theme-choice.active .theme-check:after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
+.profile-editor{display:flex;align-items:center;gap:13px;margin:13px 0 16px}.profile-large{width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden}.profile-large img,.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.profile-edit-actions{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}.profile-edit-actions b{font-size:13px;overflow-wrap:anywhere}.profile-edit-actions small{font-size:11px;color:var(--muted)}.profile-edit-actions .secondary{padding:7px 10px;font-size:11px}.setting-label{display:block;margin:10px 0 6px;font-size:12px;font-weight:650}.setting-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);outline:none}.setting-input:focus{border-color:#438bd2}.setting-save{margin-top:12px;padding:10px 16px}.settings-note{margin:13px 0 0}
+.trash-panel{width:min(100%,600px)}.trash-list{display:flex;flex-direction:column;gap:9px;padding-top:15px}.trash-entry{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.trash-entry-main{flex:1;min-width:0}.trash-entry-title{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trash-entry-meta{margin-top:4px;color:var(--muted);font-size:11px}.trash-entry-actions{display:flex;gap:6px;flex-shrink:0}.trash-entry-actions button{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font-size:11px;font-weight:650}.trash-entry-actions .restore-trash{border-color:#438bd2;color:#438bd2}.trash-empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:13px}
+body.theme-light{color-scheme:light}body.dark{color-scheme:dark}
+@media(max-width:700px){.feature-backdrop{align-items:flex-end;padding:0}.feature-panel{width:100%;max-width:none;max-height:92dvh;padding:21px 17px calc(18px + env(safe-area-inset-bottom));border-radius:23px 23px 0 0}.theme-choice{min-height:58px}.trash-entry{align-items:flex-start}.trash-entry-actions{flex-direction:column}.profile-large{width:58px;height:58px;flex-basis:58px}}
+/* Light appearance overrides for the mobile layout; system mode resolves to this class when the phone is in light mode. */
+@media(max-width:700px){body.theme-light{--bg:#fff;--panel:#f7f8fa;--panel2:#edf0f4;--text:#17191d;--muted:#69717c;--line:#e0e4e9;--user:#eef1f5;--gold:#2879c7;--gold2:#4d96df;--shadow:0 12px 34px #0002;color-scheme:light;background:#fff!important;color:#17191d!important}body.theme-light .app,body.theme-light .main,body.theme-light .topbar,body.theme-light .chat-scroll,body.theme-light .composer-wrap,body.theme-light .sidebar,body.theme-light .side-top,body.theme-light .side-bottom,body.theme-light .chat-list{background:var(--bg)!important;color:var(--text)!important}body.theme-light .topbar,body.theme-light .composer-wrap{border-color:var(--line)!important}body.theme-light .top-title,body.theme-light .brand,body.theme-light .side-action,body.theme-light .chat-open,body.theme-light .section-label,body.theme-light .empty-history,body.theme-light .profile-text,body.theme-light .welcome h1{color:var(--text)!important}body.theme-light #openSidebar,body.theme-light .top-actions .icon-btn,body.theme-light .new-chat,body.theme-light .side-action,body.theme-light .suggestion,body.theme-light .composer,body.theme-light .attachment-plus{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}body.theme-light .assistant .bubble,body.theme-light .assistant .message-text,body.theme-light .assistant .answer-block,body.theme-light .assistant .answer-block h1,body.theme-light .assistant .answer-block h2,body.theme-light .assistant .answer-block h3,body.theme-light .assistant .answer-block h4{color:var(--text)!important}body.theme-light .assistant .answer-block pre,body.theme-light .assistant .answer-block blockquote,body.theme-light .assistant .answer-block code.inline-code{background:#f1f3f6!important;color:#222!important;border-color:#dce1e7!important}body.theme-light .user .bubble{background:#edf1f6!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .welcome,body.theme-light .welcome p{color:var(--muted)!important}body.theme-light .composer textarea{color:var(--text)!important}body.theme-light .composer textarea::placeholder{color:#7b8490!important}body.theme-light .send-btn{background:#202832!important;color:#fff!important}body.theme-light .modal,body.theme-light .feature-panel{background:#fff!important;color:#17191d!important}body.theme-light .modal input,body.theme-light .setting-input{background:#f7f8fa!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .context-menu,body.theme-light .attachment-menu{background:#fff!important;color:#17191d!important;border-color:#dce1e7!important}body.theme-light .context-menu button,body.theme-light .attachment-menu button{color:#17191d!important}body.theme-light .toast{background:#fff!important;color:#17191d!important;border-color:#dce1e7!important}}
+
 </style>
 </head>
 <body>
@@ -752,9 +768,10 @@ body.dark { color-scheme: dark; }
   <div class="section-label">Your conversations</div>
   <div class="chat-list" id="historyList"><div class="empty-history">Your saved conversations will appear here.</div></div>
   <div class="side-bottom">
-   <button class="side-action" id="themeSide"><span class="account-symbol" aria-hidden="true">◐</span><span>Switch appearance</span></button>
+   <button class="side-action" id="settingsButton" type="button"><span class="account-symbol" aria-hidden="true">⚙</span><span>Settings</span></button>
+   <button class="side-action" id="trashButton" type="button"><span class="account-symbol" aria-hidden="true">▤</span><span>Trash <span id="trashCount" class="trash-count"></span></span></button>
    <button class="side-action" id="accountButton" aria-label="Open account settings"><span class="account-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></span><span>Account</span></button>
-   <div class="profile-row"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><div class="profile-text">UNITY AI <small>Personal workspace</small></div></div>
+   <div class="profile-row"><div class="avatar" id="sidebarAvatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><div class="profile-text">UNITY AI <small>Personal workspace</small></div></div>
   </div>
  </aside>
  <div class="overlay" id="overlay"></div>
@@ -841,6 +858,30 @@ body.dark { color-scheme: dark; }
   <button class="secondary" id="authClose" type="button" style="margin-top:8px">Close</button>
  </div>
 </div>
+<div class="feature-backdrop" id="settingsBackdrop" hidden>
+ <section class="feature-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <header class="feature-header"><div><h2 id="settingsTitle">Settings</h2><p>Make UNITY AI work the way you prefer.</p></div><button class="feature-close" id="closeSettings" type="button" aria-label="Close settings">×</button></header>
+  <section class="setting-section"><h3>Appearance</h3><p class="setting-help">Choose how UNITY AI looks on this device.</p>
+   <div class="theme-options" role="group" aria-label="Appearance preference">
+    <button type="button" data-theme-choice="system" class="theme-choice"><span class="theme-preview theme-preview-system">◐</span><span><b>System</b><small>Follow your phone setting</small></span><span class="theme-check"></span></button>
+    <button type="button" data-theme-choice="dark" class="theme-choice"><span class="theme-preview theme-preview-dark">☾</span><span><b>Dark</b><small>Always use dark theme</small></span><span class="theme-check"></span></button>
+    <button type="button" data-theme-choice="light" class="theme-choice"><span class="theme-preview theme-preview-light">☀</span><span><b>Light</b><small>Always use light theme</small></span><span class="theme-check"></span></button>
+   </div>
+  </section>
+  <section class="setting-section"><h3>Profile</h3><p class="setting-help">Your profile is connected to your UNITY AI account.</p>
+   <div class="profile-editor"><div class="avatar profile-large" id="settingsAvatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg></div><div class="profile-edit-actions"><b id="settingsProfileEmail">Not signed in</b><small>PNG, JPG or WEBP · up to 2 MB</small><button type="button" class="secondary" id="chooseAvatar">Change profile picture</button><input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+   <label class="setting-label" for="profileNameInput">Display name</label><input class="setting-input" id="profileNameInput" maxlength="60" placeholder="Your name" autocomplete="name">
+   <button type="button" class="gold-btn setting-save" id="saveProfile">Save profile</button>
+  </section>
+  <p class="settings-note" id="settingsMessage">Your appearance preference is saved to your account when you're signed in.</p>
+ </section>
+</div>
+<div class="feature-backdrop" id="trashBackdrop" hidden>
+ <section class="feature-panel trash-panel" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+  <header class="feature-header"><div><h2 id="trashTitle">Trash</h2><p>Deleted conversations stay here for 30 days, then are permanently deleted.</p></div><button class="feature-close" id="closeTrash" type="button" aria-label="Close trash">×</button></header>
+  <div class="trash-list" id="trashList"><div class="empty-history">Your trash is empty.</div></div>
+ </section>
+</div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -859,7 +900,7 @@ body.dark { color-scheme: dark; }
  }
  playWelcomeSplash();
  const $=id=>document.getElementById(id);
- const BASE_STORE='unity_ai_cloud_conversations_v1',THEME='unity_ai_theme_v1';
+ const BASE_STORE='unity_ai_cloud_conversations_v1',THEME='unity_ai_theme_v1',TRASH_BASE='unity_ai_trash_v1';
  const SUPABASE_URL='https://kftfqqswyemqypbzokjc.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_t8_nIdJ1Nn10MBo1nbvt-A_ZbFi27hQ';
  const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -867,7 +908,7 @@ body.dark { color-scheme: dark; }
  let authUser=null,authMode='login',authBusy=false,authRequired=true;
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
- let chats=[],currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
+ let chats=[],trashItems=[],themeMode='system',currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
  function updateVisibleAppHeight(){
   if(!window.matchMedia('(max-width:700px)').matches)return;
@@ -905,11 +946,17 @@ body.dark { color-scheme: dark; }
   $('accountEmail').hidden=authMode==='recovery';
   if(authMode==='recovery')$('accountPassword').placeholder='New password (at least 8 characters)';setAuthMessage('');
  }
+ function trashStoreKey(){return TRASH_BASE+'_'+(authUser?.id||'guest')}
+ function loadTrash(){try{const value=JSON.parse(localStorage.getItem(trashStoreKey())||'[]');trashItems=Array.isArray(value)?value:[]}catch{trashItems=[]}purgeExpiredLocalTrash();renderTrashCount()}
+ function saveTrash(){try{localStorage.setItem(trashStoreKey(),JSON.stringify(trashItems))}catch{toast('Could not save Trash on this device.');}renderTrashCount()}
+ function purgeExpiredLocalTrash(){const cutoff=Date.now();trashItems=trashItems.filter(item=>Date.parse(item.expires_at||item.expiresAt||0)>cutoff);saveTrash()}
+ function renderAvatar(el,url){if(!el)return;el.innerHTML='';if(url){const img=document.createElement('img');img.src=url;img.alt='Profile picture';el.append(img)}else{el.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.8-3.4 3.2-5.2 7.2-5.2s6.4 1.8 7.2 5.2"></path></svg>'}}
+ function updateProfileUI(user=authUser){const meta=user?.user_metadata||{},name=meta.full_name||user?.email||'UNITY AI',avatar=meta.avatar_url||'';renderAvatar($('sidebarAvatar'),avatar);renderAvatar($('settingsAvatar'),avatar);const profile=document.querySelector('.profile-text');if(profile){profile.textContent=name;const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Personal workspace';profile.append(small)}if($('settingsProfileEmail'))$('settingsProfileEmail').textContent=user?.email||'Sign in to upload a profile picture';if($('profileNameInput'))$('profileNameInput').value=meta.full_name||'';}
  function setUserStore(user){
   STORE=user?BASE_STORE+'_'+user.id:BASE_STORE+'_guest';
-  load();currentId=sorted(chats)[0]?.id||null;
-  const profile=document.querySelector('.profile-text');
-  if(profile){profile.textContent='UNITY AI';const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Sign in to your account';profile.append(small);}
+  load();loadTrash();currentId=sorted(chats)[0]?.id||null;
+  const savedTheme=localStorage.getItem(THEME+(user?'_'+user.id:''));
+  themeMode=savedTheme||user?.user_metadata?.theme_preference||'system';applyTheme(themeMode,false);updateProfileUI(user);
   renderList();renderMessages();
  }
  function cloudChatRow(chat,userId){
@@ -955,14 +1002,31 @@ body.dark { color-scheme: dark; }
   renderList();renderMessages();
   if(chats.length)await pushCloudChats(userId);
  }
+ function trashRowFromChat(chat,userId){const deletedAt=now();return {user_id:userId,conversation_id:String(chat.id),title:String(chat.title||'New chat'),messages:Array.isArray(chat.messages)?chat.messages:[],pinned:!!chat.pinned,created_at:chat.createdAt||deletedAt,updated_at:chat.updatedAt||deletedAt,deleted_at:deletedAt,expires_at:new Date(Date.now()+30*24*60*60*1000).toISOString()}}
+ async function syncCloudTrash(){if(!authUser||!supabaseClient)return;const userId=authUser.id;const {data,error}=await supabaseClient.from('unity_ai_trash').select('conversation_id,title,messages,pinned,created_at,updated_at,deleted_at,expires_at').eq('user_id',userId).order('deleted_at',{ascending:false});if(error)throw error;const merged=new Map();for(const row of data||[]){if(Date.parse(row.expires_at)>Date.now())merged.set(String(row.conversation_id),row)}for(const item of trashItems){const key=String(item.conversation_id||item.id);if(Date.parse(item.expires_at||item.expiresAt||0)>Date.now()&&!merged.has(key))merged.set(key,item)}trashItems=[...merged.values()];const trashedIds=[...merged.keys()];const staleChats=chats.filter(chat=>trashedIds.includes(String(chat.id)));if(staleChats.length){await supabaseClient.from('unity_ai_conversations').delete().eq('user_id',userId).in('id',staleChats.map(chat=>String(chat.id)));chats=chats.filter(chat=>!trashedIds.includes(String(chat.id)));if(currentId&&trashedIds.includes(String(currentId)))currentId=null;try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}renderList();renderMessages()}saveTrash();renderTrash()}
+ async function moveConversationToTrash(chat){const row=trashRowFromChat(chat,authUser?.id||null);if(authUser&&supabaseClient){const {error:insertError}=await supabaseClient.from('unity_ai_trash').insert(row);if(insertError)throw insertError;const {error:deleteError}=await supabaseClient.from('unity_ai_conversations').delete().eq('user_id',authUser.id).eq('id',String(chat.id));if(deleteError){await supabaseClient.from('unity_ai_trash').delete().eq('user_id',authUser.id).eq('conversation_id',String(chat.id));throw deleteError}}
+  trashItems.unshift({...row,id:String(chat.id)});saveTrash();chats=chats.filter(x=>String(x.id)!==String(chat.id));if(currentId===chat.id)currentId=null;save();renderList();renderMessages();renderTrash();toast('Conversation moved to Trash. It will be deleted after 30 days.');}
+ async function restoreTrashConversation(id){const item=trashItems.find(x=>String(x.conversation_id||x.id)===String(id));if(!item)return;const restored={id:String(item.conversation_id||item.id),title:item.title||'New chat',messages:Array.isArray(item.messages)?item.messages:[],pinned:!!item.pinned,createdAt:item.created_at||now(),updatedAt:item.updated_at||now()};if(authUser&&supabaseClient){const {error}=await supabaseClient.from('unity_ai_conversations').upsert(cloudChatRow(restored,authUser.id),{onConflict:'user_id,id'});if(error){toast('Could not restore this conversation: '+error.message);return}const {error:removeError}=await supabaseClient.from('unity_ai_trash').delete().eq('user_id',authUser.id).eq('conversation_id',String(id));if(removeError){await supabaseClient.from('unity_ai_conversations').delete().eq('user_id',authUser.id).eq('id',String(id));toast('Could not finish restoring this conversation. It remains in Trash.');return}}
+  trashItems=trashItems.filter(x=>String(x.conversation_id||x.id)!==String(id));saveTrash();chats=chats.filter(x=>String(x.id)!==String(restored.id));chats.push(restored);currentId=restored.id;save();renderList();renderMessages();renderTrash();$('trashBackdrop').hidden=true;toast('Conversation restored.');}
+ async function permanentlyDeleteTrash(id){if(authUser&&supabaseClient){const {error}=await supabaseClient.from('unity_ai_trash').delete().eq('user_id',authUser.id).eq('conversation_id',String(id));if(error){toast('Could not permanently delete this conversation.');return}}trashItems=trashItems.filter(x=>String(x.conversation_id||x.id)!==String(id));saveTrash();renderTrash();toast('Conversation permanently deleted.');}
+ function renderTrash(){const list=$('trashList');if(!list)return;list.innerHTML='';purgeExpiredLocalTrash();if(!trashItems.length){const empty=document.createElement('div');empty.className='trash-empty';empty.textContent='Your trash is empty.';list.append(empty);return}trashItems.sort((a,b)=>Date.parse(b.deleted_at||b.deletedAt||0)-Date.parse(a.deleted_at||a.deletedAt||0)).forEach(item=>{const id=String(item.conversation_id||item.id),row=document.createElement('div');row.className='trash-entry';const main=document.createElement('div');main.className='trash-entry-main';const title=document.createElement('div');title.className='trash-entry-title';title.textContent=item.title||'New chat';const meta=document.createElement('div');meta.className='trash-entry-meta';const days=Math.max(0,Math.ceil((Date.parse(item.expires_at||item.expiresAt||0)-Date.now())/86400000));meta.textContent=days+' day'+(days===1?'':'s')+' remaining';main.append(title,meta);const actions=document.createElement('div');actions.className='trash-entry-actions';const restore=document.createElement('button');restore.className='restore-trash';restore.type='button';restore.textContent='Restore';restore.onclick=()=>restoreTrashConversation(id);const remove=document.createElement('button');remove.type='button';remove.textContent='Delete forever';remove.onclick=()=>{pendingPermanentDeleteId=id;showPermanentDeleteConfirmation()};actions.append(restore,remove);row.append(main,actions);list.append(row)})}
+ function renderTrashCount(){const count=$('trashCount');if(count)count.textContent=trashItems.length?'('+trashItems.length+')':''}
+ function showTrash(){renderTrash();$('trashBackdrop').hidden=false;closeSide()}
+ let pendingPermanentDeleteId=null;
+ function showPermanentDeleteConfirmation(){const back=$('deleteConfirmBackdrop');$('deleteConfirmTitle').textContent='Delete permanently?';$('deleteConfirmDescription').textContent='This conversation will be removed forever and cannot be restored.';$('confirmDeleteConversation').textContent='Delete forever';$('cancelDeleteConversation').focus({preventScroll:true});back.hidden=false;}
+ function resetDeleteConfirmationCopy(){$('deleteConfirmTitle').textContent='Move to Trash?';$('deleteConfirmDescription').textContent='This conversation will stay in Trash for 30 days before permanent deletion.';$('confirmDeleteConversation').textContent='Move to Trash'}
+ async function saveProfile(){if(!authUser||!supabaseClient){toast('Please sign in to save your profile.');return}const name=$('profileNameInput').value.trim();if(!name){toast('Enter a display name.');return}const {data,error}=await supabaseClient.auth.updateUser({data:{...(authUser.user_metadata||{}),full_name:name}});if(error){toast('Could not save profile: '+error.message);return}authUser=data.user||authUser;updateProfileUI(authUser);toast('Profile updated.')}
+ async function uploadAvatar(file){if(!file)return;if(!authUser||!supabaseClient){toast('Please sign in before uploading a profile picture.');return}if(!['image/jpeg','image/png','image/webp'].includes(file.type)){toast('Choose a JPG, PNG or WEBP image.');return}if(file.size>2*1024*1024){toast('Choose an image smaller than 2 MB.');return}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=authUser.id+'/avatar-'+Date.now()+'.'+ext;toast('Uploading profile picture…');const {error:uploadError}=await supabaseClient.storage.from('unity-ai-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});if(uploadError){toast('Profile upload failed: '+uploadError.message);return}const {data}=supabaseClient.storage.from('unity-ai-avatars').getPublicUrl(path);const {data:updateData,error:updateError}=await supabaseClient.auth.updateUser({data:{...(authUser.user_metadata||{}),avatar_url:data.publicUrl}});if(updateError){toast('Picture uploaded but profile could not be updated: '+updateError.message);return}authUser=updateData.user||authUser;updateProfileUI(authUser);toast('Profile picture updated.')}
+ function applyTheme(mode,persist=true){themeMode=['system','dark','light'].includes(mode)?mode:'system';const systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;const dark=themeMode==='dark'||(themeMode==='system'&&systemDark);document.body.classList.toggle('dark',dark);document.body.classList.toggle('theme-light',!dark);document.body.dataset.themePreference=themeMode;document.documentElement.style.backgroundColor=dark?'#000':'#fff';const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?'#000000':'#ffffff';document.querySelectorAll('[data-theme-choice]').forEach(button=>button.classList.toggle('active',button.dataset.themeChoice===themeMode));if(persist){const key=THEME+(authUser?'_'+authUser.id:'');localStorage.setItem(key,themeMode);if(authUser&&supabaseClient)supabaseClient.auth.updateUser({data:{...(authUser.user_metadata||{}),theme_preference:themeMode}}).then(({data,error})=>{if(!error&&data.user)authUser=data.user});}}
+ if(window.matchMedia){const themeMedia=window.matchMedia('(prefers-color-scheme: dark)');const onSystemThemeChange=()=>{if(themeMode==='system')applyTheme('system',false)};if(themeMedia.addEventListener)themeMedia.addEventListener('change',onSystemThemeChange);else themeMedia.addListener(onSystemThemeChange)}
  async function activateAccount(user){
   const nextId=user?.id||null;
   if(activeAccountId===nextId&&authUser?.id===nextId)return;
   if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null;}
   authUser=user;activeAccountId=nextId;setUserStore(user);
   if(user){
-   try{await syncCloudChats();}
-   catch(error){toast('Could not sync cloud history: '+(error.message||'Check the database setup.'))}
+   try{await syncCloudChats();await syncCloudTrash();}
+   catch(error){toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
    if(authUser?.id===nextId&&!chats.length){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats=[c];currentId=c.id;save();renderList();renderMessages();}
   }
  }
@@ -1202,28 +1266,24 @@ body.dark { color-scheme: dark; }
  });
  let pendingDeleteId=null;
  function showDeleteConfirmation(){
+  resetDeleteConfirmationCopy();pendingPermanentDeleteId=null;
   const backdrop=$('deleteConfirmBackdrop');
   backdrop.hidden=false;
   $('cancelDeleteConversation').focus({preventScroll:true});
  }
  function closeDeleteConfirmation(){
   $('deleteConfirmBackdrop').hidden=true;
-  pendingDeleteId=null;
+  pendingDeleteId=null;pendingPermanentDeleteId=null;resetDeleteConfirmationCopy();
  }
  $('cancelDeleteConversation').addEventListener('click',closeDeleteConfirmation);
  $('deleteConfirmBackdrop').addEventListener('click',e=>{if(e.target===$('deleteConfirmBackdrop'))closeDeleteConfirmation()});
- $('confirmDeleteConversation').addEventListener('click',()=>{
-  const deletedId=pendingDeleteId;
-  if(!deletedId){closeDeleteConfirmation();return}
-  chats=chats.filter(x=>x.id!==deletedId);
-  if(currentId===deletedId)currentId=null;
-  save();renderList();renderMessages();closeDeleteConfirmation();
-  if(authUser&&supabaseClient){
-   supabaseClient.from('unity_ai_conversations').delete().eq('user_id',authUser.id).eq('id',deletedId).then(({error})=>{
-    if(error)toast('Could not remove the cloud copy. Please try again.');
-   });
-  }
-  toast('Conversation deleted');
+ $('confirmDeleteConversation').addEventListener('click',async()=>{
+  if(pendingPermanentDeleteId){const id=pendingPermanentDeleteId;pendingPermanentDeleteId=null;closeDeleteConfirmation();resetDeleteConfirmationCopy();await permanentlyDeleteTrash(id);return}
+  const deletedId=pendingDeleteId;if(!deletedId){closeDeleteConfirmation();return}const chat=chats.find(x=>String(x.id)===String(deletedId));if(!chat){closeDeleteConfirmation();return}
+  $('confirmDeleteConversation').disabled=true;
+  try{await moveConversationToTrash(chat);closeDeleteConfirmation();}
+  catch(error){toast('Could not move this conversation to Trash: '+(error.message||'Please try again.'));}
+  finally{$('confirmDeleteConversation').disabled=false;}
  });
  function promptTitle(old){return window.prompt('Rename conversation:',old)?.trim().slice(0,60)||''}
  function openSide(){sidebar.classList.add('open');overlay.classList.add('show')}
@@ -1233,9 +1293,14 @@ body.dark { color-scheme: dark; }
  prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
- function toggleTheme(){document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');localStorage.setItem(THEME,dark?'dark':'light');const mobileView=window.matchMedia('(max-width:700px)').matches;document.querySelector('meta[name="theme-color"]').content=mobileView?'#000000':(dark?'#111111':'#ffffff')}
- if(localStorage.getItem(THEME)==='dark')document.body.classList.add('dark');
- $('themeTop').onclick=toggleTheme;$('themeSide').onclick=toggleTheme;
+ $('themeTop').onclick=()=>{const next=themeMode==='dark'?'light':themeMode==='light'?'system':'dark';applyTheme(next)};
+ $('settingsButton').onclick=()=>{$('settingsBackdrop').hidden=false;closeSide()};
+ $('closeSettings').onclick=()=>{$('settingsBackdrop').hidden=true};
+ $('settingsBackdrop').addEventListener('click',e=>{if(e.target===$('settingsBackdrop'))$('settingsBackdrop').hidden=true});
+ $('trashButton').onclick=showTrash;$('closeTrash').onclick=()=>{$('trashBackdrop').hidden=true};
+ $('trashBackdrop').addEventListener('click',e=>{if(e.target===$('trashBackdrop'))$('trashBackdrop').hidden=true});
+ document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>applyTheme(button.dataset.themeChoice)));
+ $('chooseAvatar').onclick=()=>$('avatarFile').click();$('avatarFile').addEventListener('change',e=>uploadAvatar(e.target.files?.[0]));$('saveProfile').onclick=saveProfile;
  $('attachmentButton').onclick=()=>{
   const menu=$('attachmentMenu');
   menu.hidden=!menu.hidden;
@@ -1314,8 +1379,8 @@ body.dark { color-scheme: dark; }
   if(!sidebar.classList.contains('open')&&touchStartX<35&&dx>0)openSide();
   else if(sidebar.classList.contains('open')&&touchStartX<310&&dx<0)closeSide();
  },{passive:true});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSide();hideMenu();if(!$('deleteConfirmBackdrop').hidden)closeDeleteConfirmation();if(!authRequired)$('modalBackdrop').classList.remove('show')}});
- load();renderList();renderMessages();initAuth();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSide();hideMenu();if(!$('deleteConfirmBackdrop').hidden)closeDeleteConfirmation();$('settingsBackdrop').hidden=true;$('trashBackdrop').hidden=true;if(!authRequired)$('modalBackdrop').classList.remove('show')}});
+ load();loadTrash();applyTheme(localStorage.getItem(THEME)||'system',false);renderList();renderMessages();initAuth();
 })();
 </script>
 
