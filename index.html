@@ -2389,20 +2389,20 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function cleanTextForReadAloud(value){
   return String(value||'')
-   .replace(/```[\\s\\S]*?```/g,' ')
-   .replace(/![([^]]*)]([^)]+)/g,'$1')
-   .replace(/[([^]]+)]([^)]+)/g,'$1')
+   .replace(/\x60{3}[\s\S]*?\x60{3}/g,' ')
+   .replace(/!\[([^\]]*)\]\([^)]+\)/g,'$1')
+   .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
    .replace(/https?:\/\/\S+/gi,' ')
    .replace(/<[^>]*>/g,' ')
-   .replace(/^\\s{0,3}#{1,6}\\s*/gm,'')
-   .replace(/^\\s*[-*+]\\s+/gm,'')
-   .replace(/^\\s*\\d+[.)]\\s+/gm,'')
-   .replace(/[*_`~]/g,'')
-   .replace(/[|<>={}\\[\\]\\\\]/g,' ')
+   .replace(/^\s{0,3}#{1,6}\s*/gm,'')
+   .replace(/^\s*[-*+]\s+/gm,'')
+   .replace(/^\s*\d+[.)]\s+/gm,'')
+   .replace(/[*_\x60~]/g,'')
+   .replace(/[|<>={}[\]\\]/g,' ')
    .replace(/[:;]+/g,', ')
-   .replace(/\\s+([,.!?])/g,'$1')
-   .replace(/([,.!?])(?=\\S)/g,'$1 ')
-   .replace(/\\s{2,}/g,' ')
+   .replace(/\s+([,.!?])/g,'$1')
+   .replace(/([,.!?])(?=\S)/g,'$1 ')
+   .replace(/\s{2,}/g,' ')
    .trim();
  }
  function speakText(text,button){
