@@ -2367,11 +2367,40 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(activeSpeakButton)setSpeakButton(activeSpeakButton,false);
   activeSpeakButton=null;
  }
+ function chooseNaturalReadAloudVoice(voices,language){
+  const prefix=language.split('-')[0].toLowerCase();
+  const matching=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(prefix));
+  if(!matching.length)return null;
+  if(prefix==='en'){
+   const preferred=matching.filter(v=>/en[-_]?(us|gb)/i.test(v.lang));
+   const pool=preferred.length?preferred:matching;
+   const score=v=>{
+    const n=(v.name||'').toLowerCase();let points=0;
+    if(/google/.test(n))points+=100;
+    if(/microsoft/.test(n))points+=70;
+    if(/natural|neural|online|premium/.test(n))points+=35;
+    if(/us|united states|uk|united kingdom|aria|jenny/.test(n))points+=15;
+    if(/robot|compact|espeak/.test(n))points-=50;
+    return points;
+   };
+   return [...pool].sort((a,b)=>score(b)-score(a))[0];
+  }
+  return matching.find(v=>v.lang.toLowerCase()===language.toLowerCase())||matching[0];
+ }
  function speakText(text,button){
   if(!text)return;
   if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){toast('Read-aloud is not supported in this browser.');return}
-  stopSpeaking();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=$('voiceLanguage').value;activeSpeakButton=button;setSpeakButton(button,true);
-  const voices=window.speechSynthesis.getVoices();const prefix=utterance.lang.split('-')[0];const chosen=voices.find(v=>v.lang.toLowerCase()===utterance.lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(prefix));if(chosen)utterance.voice=chosen;
+  stopSpeaking();
+  const language=$('voiceLanguage').value;
+  const utterance=new SpeechSynthesisUtterance(text);
+  const voices=window.speechSynthesis.getVoices();
+  const chosen=chooseNaturalReadAloudVoice(voices,language);
+  utterance.lang=chosen?.lang||language;
+  if(chosen)utterance.voice=chosen;
+  utterance.rate=0.96;
+  utterance.pitch=1.04;
+  utterance.volume=1;
+  activeSpeakButton=button;setSpeakButton(button,true);
   utterance.onend=()=>{if(activeSpeakButton===button){setSpeakButton(button,false);activeSpeakButton=null}};
   utterance.onerror=()=>{if(activeSpeakButton===button){setSpeakButton(button,false);activeSpeakButton=null}};
   window.speechSynthesis.speak(utterance);
