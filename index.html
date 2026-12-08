@@ -2228,12 +2228,17 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const text=prompt.value.trim();
   if(editTarget){if(!text)return;saveEditedMessage(text);return}
   if(!text&&!pendingImageData)return;
-  const imageData=pendingImageData;
+  let imageData=pendingImageData;
   const messageText=text||(imageData?'Please describe this image.':'');
+  if(!imageData&&text&&isImageEditRequest(text)){
+   const activeChat=chats.find(c=>c.id===currentId);
+   const previousImage=[...(activeChat?.messages||[])].reverse().find(m=>m.imageData);
+   if(previousImage)imageData=previousImage.imageData;
+  }
   pendingImageData=null;clearImagePreview();prompt.value='';prompt.style.height='auto';
   if(imageData&&text&&isImageEditRequest(text)){addImageActionMessage(messageText,imageData,'edit');return}
   if(!imageData&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
-  if(!imageData&&text&&/\b(edit|change|modify|replace|remove|erase|retouch|recolor|recolour)\b/i.test(text)&&/\b(image|picture|photo|this|that|it)\b/i.test(text)){toast('Please attach the photo you want UNITY AI to edit, then describe the change.');return}
+  if(!imageData&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
   addMessage(messageText,imageData);
  }
  function showMenu(id,anchor){
