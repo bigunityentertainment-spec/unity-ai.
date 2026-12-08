@@ -1724,6 +1724,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  let authUser=null,authMode='login',authBusy=false,authRequired=true;
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
+ const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
  let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
  let pendingRenameId=null;
@@ -2089,7 +2090,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   c.messages.forEach((m,index)=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');row.dataset.messageIndex=String(index);row.dataset.chatId=String(c.id);
    if(m.role!=='user'){row.append(createAiMark())}
    const bubble=document.createElement('div');bubble.className='bubble';
-   if(m.imageData){const image=document.createElement('img');image.className='message-image';image.src=m.imageData;image.alt='Image attached by user';bubble.append(image)}
+   if(m.imageData){const image=document.createElement('img');image.className='message-image';image.src=m.imageData;image.alt=m.role==='user'?'Image attached by user':'Image created or edited by UNITY AI';bubble.append(image)}
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
    if(m.role==='user'){
     const wrap=document.createElement('div');wrap.className='user-message-wrap';wrap.append(bubble);
@@ -2127,7 +2128,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(!authUser||!supabaseClient)throw new Error('Please sign in to use UNITY AI.');
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
-   const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageData:m.imageData||undefined}));
+   const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageData:m.role==='user'?(m.imageData||undefined):undefined}));
    const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
    const responseText=await result.text();let data;
    try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.')}
@@ -2165,6 +2166,57 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='...';save();renderList();if(currentId===target.chatId)renderMessages();
   toast('Message updated. Getting a new response...');await requestReply(target.chatId);
  }
+ function isImageEditRequest(text){
+  return /\b(change|edit|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|redesign|recolor|recolour|crop|blur|sharpen|background|outfit|clothes|hairstyle)\b/i.test(text) ||
+   /\b(create|generate|draw|design|make)\b.{0,55}\b(new|another|different|version|style|look|image|picture|photo|poster|logo|artwork)\b/i.test(text);
+ }
+ function isImageGenerationRequest(text){
+  return /\b(generate|create|draw|design|make|produce|illustrate)\b.{0,65}\b(image|picture|photo|poster|logo|artwork|illustration|banner|thumbnail|cover)\b/i.test(text) ||
+   /\b(image|picture|photo|poster|logo|artwork|illustration|banner|thumbnail|cover)\b.{0,65}\b(generate|create|draw|design|make|produce)\b/i.test(text);
+ }
+ async function resizeImageForEdit(dataUrl){
+  const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
+  const scale=Math.min(1,500/bitmap.width,500/bitmap.height);
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  return canvas.toDataURL('image/jpeg',0.86);
+ }
+ async function requestImageAction(chatId,text,imageData,action){
+  if(busy)return;
+  const c=chats.find(x=>x.id===chatId);if(!c)return;
+  busy=true;$('sendButton').disabled=true;$('sendButton').textContent='Creating image...';
+  const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
+  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=action==='edit'?'UNITY AI is editing your image...':'UNITY AI is creating your image...';
+  waiting.append(createAiMark(),bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
+  try{
+   if(!authUser||!supabaseClient)throw new Error('Please sign in to create or edit images.');
+   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+   if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
+   const editImage=action==='edit'?await resizeImageForEdit(imageData):undefined;
+   const response=await fetch(IMAGE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({action,prompt:text,steps:4,imageData:editImage})});
+   const responseText=await response.text();let data;
+   try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The image service returned an invalid response. Please try again.')}
+   if(!response.ok||!data.success){
+    let message=data.error||('Image service error '+response.status);
+    if(data.limitReached&&data.resetAtEAT)message+=' Your image quota resets at '+data.resetAtEAT+'.';
+    throw new Error(message);
+   }
+   if(typeof data.imageData!=='string'||!data.imageData.startsWith('data:image/'))throw new Error('The image service returned no usable image.');
+   const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:action==='edit'?'Here is your edited image.':'Here is your generated image.',imageData:data.imageData,at:now()});live.updatedAt=now();save()}
+  }catch(error){
+   let message=error.message||'Please try again.';
+   if(error instanceof TypeError)message='Network connection failed while contacting the image service. Check your internet connection.';
+   const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:'I could not '+(action==='edit'?'edit':'create')+' that image: '+message,at:now()});live.updatedAt=now();save()}
+  }
+  busy=false;$('sendButton').disabled=false;$('sendButton').textContent=editTarget?'Save & Resend':'Send ↑';
+  renderList();if(currentId===chatId)renderMessages();
+ }
+ async function addImageActionMessage(text,imageData,action){
+  let c=current();if(!c){createChat();c=current()}
+  const chatId=c.id;c.messages.push({role:'user',text,imageData:imageData||undefined,at:now()});
+  if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
+  c.updatedAt=now();save();renderList();renderMessages();await requestImageAction(chatId,text,imageData,action);
+ }
  function send(){
   if(busy)return;
   const text=prompt.value.trim();
@@ -2172,7 +2224,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(!text&&!pendingImageData)return;
   const imageData=pendingImageData;
   const messageText=text||(imageData?'Please describe this image.':'');
-  pendingImageData=null;clearImagePreview();prompt.value='';prompt.style.height='auto';addMessage(messageText,imageData);
+  pendingImageData=null;clearImagePreview();prompt.value='';prompt.style.height='auto';
+  if(imageData&&text&&isImageEditRequest(text)){addImageActionMessage(messageText,imageData,'edit');return}
+  if(!imageData&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
+  if(!imageData&&text&&/\b(edit|change|modify|replace|remove|erase|retouch|recolor|recolour)\b/i.test(text)&&/\b(image|picture|photo|this|that|it)\b/i.test(text)){toast('Please attach the photo you want UNITY AI to edit, then describe the change.');return}
+  addMessage(messageText,imageData);
  }
  function showMenu(id,anchor){
   menuChatId=id;const r=anchor.getBoundingClientRect(),m=$('contextMenu'),c=chats.find(x=>x.id===id),meta=chatMetaFor(id);
