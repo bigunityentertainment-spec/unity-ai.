@@ -2125,7 +2125,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const c=chats.find(x=>x.id===chatId);if(!c)return;
   busy=true;$('sendButton').disabled=true;$('sendButton').textContent='...';
   const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
-  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='UNITY AI is thinking...';
+  const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Thinking…';
   waiting.append(createAiMark(),bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
   try{
    if(!authUser||!supabaseClient)throw new Error('Please sign in to use UNITY AI.');
