@@ -90,7 +90,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
 .composer-tools{display:flex;gap:5px}.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
 .tool-btn:hover{background:var(--panel)}
-.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px}.image-preview.show{display:flex}.image-preview img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.image-preview span{font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}
+.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px}.image-preview.show{display:flex}.image-preview img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.image-preview span{font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}.voice-select#voiceStyle{max-width:100px}
 .voice-listening{color:#b45309!important;background:#fff7ed!important}
 .send-btn{border:0;background:var(--gold);color:#171717;border-radius:10px;padding:8px 15px;font-weight:750}
 .send-btn:disabled{opacity:.5;cursor:wait}
@@ -1451,7 +1451,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
       <input type="file" id="galleryInput" accept="image/*" hidden>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
       <button class="tool-btn voice-button" id="voiceButton" type="button" title="Speak your message" aria-label="Speak your message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg></button>
-      <select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select>
+      <select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select><select class="voice-select" id="voiceStyle" aria-label="Read aloud voice style" title="Read aloud voice style"><option value="breeze">Breeze</option><option value="cove">Cove</option><option value="arbor">Arbor</option><option value="ember">Ember</option><option value="juniper">Juniper</option><option value="maple">Maple</option><option value="sol">Sol</option><option value="spruce">Spruce</option><option value="vale">Vale</option><option value="quartz">Quartz</option><option value="ripple">Ripple</option><option value="vesper">Vesper</option><option value="willow">Willow</option><option value="stone">Stone</option><option value="gleam">Gleam</option><option value="meridian">Meridian</option><option value="bossa">Bossa</option><option value="tempo">Tempo</option><option value="beacon">Beacon</option><option value="delta">Delta</option><option value="cinder">Cinder</option></select>
      </div>
      <button class="send-btn" id="sendButton">Send ↑</button>
     </div>
@@ -2355,6 +2355,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   try{recognition.start()}catch(error){toast('Could not start the microphone. Try again.')}
  }
  $('voiceButton').onclick=startVoice;
+ const savedVoiceStyle=localStorage.getItem('unity_ai_voice_style_v1');
+ if(savedVoiceStyle&&$('voiceStyle')?.querySelector('option[value="'+savedVoiceStyle+'"]'))$('voiceStyle').value=savedVoiceStyle;
+ $('voiceStyle')?.addEventListener('change',e=>{localStorage.setItem('unity_ai_voice_style_v1',e.target.value);if(window.speechSynthesis?.speaking)stopSpeaking();toast('Read-aloud style updated.')});
  let activeSpeakButton=null;
  function setSpeakButton(button,playing){
   if(!button)return;
@@ -2413,11 +2416,21 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const language=$('voiceLanguage').value;
   const utterance=new SpeechSynthesisUtterance(cleanText);
   const voices=window.speechSynthesis.getVoices();
+  const voiceStyles={
+   breeze:{rate:1.04,pitch:1.13},cove:{rate:0.91,pitch:0.91},arbor:{rate:0.98,pitch:1.02},
+   ember:{rate:0.94,pitch:0.88},juniper:{rate:1.02,pitch:1.09},maple:{rate:0.97,pitch:1.07},
+   sol:{rate:1.06,pitch:1.16},spruce:{rate:0.99,pitch:0.94},vale:{rate:0.92,pitch:1.00},
+   quartz:{rate:1.00,pitch:1.00},ripple:{rate:1.08,pitch:1.10},vesper:{rate:0.90,pitch:0.96},
+   willow:{rate:0.96,pitch:1.08},stone:{rate:0.89,pitch:0.86},gleam:{rate:1.09,pitch:1.18},
+   meridian:{rate:0.98,pitch:0.98},bossa:{rate:1.03,pitch:1.04},tempo:{rate:1.12,pitch:1.02},
+   beacon:{rate:1.01,pitch:1.12},delta:{rate:0.95,pitch:0.95},cinder:{rate:0.93,pitch:0.91}
+  };
+  const selectedStyle=voiceStyles[$('voiceStyle')?.value||'arbor']||voiceStyles.arbor;
   const chosen=chooseNaturalReadAloudVoice(voices,language);
   utterance.lang=chosen?.lang||language;
   if(chosen)utterance.voice=chosen;
-  utterance.rate=0.96;
-  utterance.pitch=1.04;
+  utterance.rate=selectedStyle.rate;
+  utterance.pitch=selectedStyle.pitch;
   utterance.volume=1;
   activeSpeakButton=button;setSpeakButton(button,true);
   utterance.onend=()=>{if(activeSpeakButton===button){setSpeakButton(button,false);activeSpeakButton=null}};
