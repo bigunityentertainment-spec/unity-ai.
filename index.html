@@ -2485,7 +2485,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const active=Boolean(data&&data.status==='active'&&data.expires_at&&Date.parse(data.expires_at)>Date.now());
    const plan=active?String(data.plan||'free'):'free';
    const label=plan==='free'?'Free':plan.charAt(0).toUpperCase()+plan.slice(1);
-   box.innerHTML='<strong>Current plan: '+label+'</strong>';
+   const heading=document.createElement('strong');heading.textContent='Current plan: '+label;box.replaceChildren(heading);
    const detail=document.createElement('small');
    detail.textContent=active?'Active until '+new Date(data.expires_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'Free access is active. Paid features require a confirmed subscription.';
    box.append(detail);
