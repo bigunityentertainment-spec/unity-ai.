@@ -2051,19 +2051,30 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   block.append(button);
  }
  function renderInlineText(parent,text){
-  // Safe inline Markdown: links, bold, italic, and inline code.
+  // Safe inline Markdown with official brand icons for recognized social platforms.
   const pattern=/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/g;let last=0,match;
+  const socialBrands=[
+   {name:'Facebook',hosts:['facebook.com','fb.com'],color:'#1877F2',path:'M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.019 4.388 11.02 10.125 11.888v-8.408H7.078v-3.48h3.047V9.42c0-3.017 1.792-4.687 4.533-4.687 1.312 0 2.686.236 2.686.236v2.973h-1.513c-1.49 0-1.955.93-1.955 1.886v2.265h3.328l-.532 3.48h-2.796v8.408C19.612 23.093 24 18.092 24 12.073z'},
+   {name:'Instagram',hosts:['instagram.com'],color:'#E4405F',path:'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z'},
+   {name:'TikTok',hosts:['tiktok.com'],color:'#111111',path:'M19.6 7.2a5.6 5.6 0 0 1-3.5-1.2v8.1a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3.4a2.8 2.8 0 1 0 1.8 2.6V2h3.4c.2 2 1.5 3.6 3.2 4.2v1z'},
+   {name:'YouTube',hosts:['youtube.com','youtu.be'],color:'#FF0033',path:'M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z'},
+   {name:'X',hosts:['x.com','twitter.com'],color:'currentColor',path:'M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.9 2h6.5l4.5 6.7L18.9 2zm-1.1 18h1.7L7.4 3.9H5.6L17.8 20z'},
+   {name:'WhatsApp',hosts:['whatsapp.com','wa.me'],color:'#25D366',path:'M12 2a9.8 9.8 0 0 0-8.4 14.8L2.3 22l5.4-1.4A10 10 0 1 0 12 2zm0 2a7.8 7.8 0 0 1 0 15.6 7.7 7.7 0 0 1-3.9-1l-.4-.2-3.2.8.9-3.1-.3-.5A7.8 7.8 0 0 1 12 4zm-3 3.8c-.2 0-.5.1-.7.4-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.9 4.4 3.9 2.2.9 2.7.7 3.2.6.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.1.1-1.2-.1-.1-.3-.2-.6-.3l-1.8-.9c-.2-.1-.4-.1-.6.2l-.8 1c-.1.2-.3.2-.6.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.4-.5-.7-.5z'},
+   {name:'LinkedIn',hosts:['linkedin.com'],color:'#0A66C2',path:'M20.4 2H3.6A1.6 1.6 0 0 0 2 3.6v16.8A1.6 1.6 0 0 0 3.6 22h16.8a1.6 1.6 0 0 0 1.6-1.6V3.6A1.6 1.6 0 0 0 20.4 2zM8 18H5V9h3v9zM6.5 7.8a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zM19 18h-3v-4.4c0-1.1 0-2.5-1.5-2.5S13 12.3 13 13.5V18h-3V9h2.9v1.2h.1A3.2 3.2 0 0 1 16 8.7c3 0 3 2 3 4.5V18z'}
+  ];
   while((match=pattern.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
    const token=match[0];let node;
    const link=token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
    if(link){
-    const label=link[1],url=link[2],isFacebook=/^(https?:\/\/)?([a-z0-9-]+\.)?facebook\.com\//i.test(url);
+    const label=link[1],url=link[2];let host='';
+    try{host=new URL(url).hostname.toLowerCase().replace(/^www\./,'')}catch{}
+    const brand=socialBrands.find(item=>item.hosts.some(domain=>host===domain||host.endsWith('.'+domain)));
     node=document.createElement('a');node.href=url;node.target='_blank';node.rel='noopener noreferrer';
-    node.className=isFacebook?'social-link-pill':'website-link';node.setAttribute('aria-label',isFacebook?'Open UNITY AI on Facebook':('Open '+label));
-    if(isFacebook){
-     const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('social-link-icon');
-     const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','currentColor');path.setAttribute('d','M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.019 4.388 11.02 10.125 11.888v-8.408H7.078v-3.48h3.047V9.42c0-3.017 1.792-4.687 4.533-4.687 1.312 0 2.686.236 2.686.236v2.973h-1.513c-1.49 0-1.955.93-1.955 1.886v2.265h3.328l-.532 3.48h-2.796v8.408C19.612 23.093 24 18.092 24 12.073z');icon.append(path);node.append(icon);
-     const caption=document.createElement('span');caption.textContent='Facebook';node.append(caption);
+    node.className=brand?'social-link-pill':'website-link';node.setAttribute('aria-label',brand?('Open '+brand.name):('Open '+label));
+    if(brand){
+     const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('social-link-icon');icon.style.color=brand.color;
+     const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','currentColor');path.setAttribute('d',brand.path);icon.append(path);node.append(icon);
+     const caption=document.createElement('span');caption.textContent=brand.name;node.append(caption);
     }else{
      const caption=document.createElement('span');caption.textContent=label;node.append(caption);
      const arrow=document.createElement('span');arrow.className='website-link-arrow';arrow.textContent='↗';node.append(arrow);
