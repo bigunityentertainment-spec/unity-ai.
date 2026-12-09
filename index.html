@@ -2283,6 +2283,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(activeRequests.has(chatId))return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
   activeRequests.add(chatId);syncSendButton();
+  const requestStartedAt=Date.now();
   if(currentId===chatId){renderMessages();$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
   try{
    if(!authUser||!supabaseClient)throw new Error('Please sign in to use UNITY AI.');
@@ -2335,7 +2336,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     else live.messages.push({role:'assistant',text:replyText,at:now()});
     live.updatedAt=now();save();
    }
-   await notifyTaskCompletion(chatId);
+   const latestUserMessage=[...(chats.find(x=>x.id===chatId)?.messages||[])].reverse().find(message=>message.role==='user')?.text||'';
+   const isSubstantialTask=/\\b(research|investigate|analyse|analyze|compare|prepare|build|create|generate|design|find out|check|study|summari[sz]e|report|plan|calculate|search|review|debug|develop|write)\\b/i.test(latestUserMessage);
+   if(isSubstantialTask||Date.now()-requestStartedAt>=8000)await notifyTaskCompletion(chatId);
   }catch(error){
    let errorMessage=error.message||'Please try again.';
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
