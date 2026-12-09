@@ -2126,6 +2126,30 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const text=paragraph.join('\n');const block=document.createElement('div');block.className='answer-block paragraph-block';const p=document.createElement('p');renderInlineText(p,text);block.append(p);container.append(block);
   }
  }
+ function downloadImageToDevice(dataUrl){
+  try{
+   const link=document.createElement('a');link.href=dataUrl;link.download='UNITY-AI-image-'+Date.now()+'.png';link.style.display='none';
+   document.body.append(link);link.click();link.remove();toast('Image download started. Check your Downloads folder.');
+  }catch(error){toast('Could not download this image on this device.')}
+ }
+ async function saveImageToPhone(dataUrl){
+  try{
+   const response=await fetch(dataUrl);const blob=await response.blob();
+   const type=blob.type||'image/png';const extension=type.includes('jpeg')?'jpg':type.includes('webp')?'webp':'png';
+   const file=new File([blob],'UNITY-AI-image.'+extension,{type});
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:'UNITY AI image'});
+    toast('Choose Photos or Gallery in your phone share menu to save the image.');
+    return;
+   }
+   downloadImageToDevice(dataUrl);
+   toast('This browser cannot save directly to Gallery. The image was downloaded; open it and choose Save to Photos or Gallery.');
+  }catch(error){
+   if(error?.name==='AbortError')return;
+   downloadImageToDevice(dataUrl);
+   toast('The phone share option was unavailable, so the image was downloaded.');
+  }
+ }
  function renderMessages(){
   const c=current();messages.innerHTML='';welcome.style.display=c&&c.messages.length?'none':'block';
   $('topTitle').textContent=c?.title||'New chat';
@@ -2151,6 +2175,16 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     const copy=document.createElement('button');copy.type='button';copy.className='read-aloud-btn response-copy-btn';copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';copy.setAttribute('aria-label','Copy entire response');copy.title='Copy';
     copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m.text||'');else{const area=document.createElement('textarea');area.value=m.text||'';area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy unavailable')}toast('Response copied.')}catch(error){toast('Could not copy. Please select the response manually.')}};
     tools.append(copy);
+    if(m.imageData){
+     const downloadImage=document.createElement('button');downloadImage.type='button';downloadImage.className='image-action-btn';downloadImage.title='Download image';downloadImage.setAttribute('aria-label','Download image');
+     downloadImage.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Download</span>';
+     downloadImage.onclick=()=>downloadImageToDevice(m.imageData);
+     tools.append(downloadImage);
+     const savePhone=document.createElement('button');savePhone.type='button';savePhone.className='image-action-btn';savePhone.title='Save image to phone';savePhone.setAttribute('aria-label','Save image to phone');
+     savePhone.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>Save to phone</span>';
+     savePhone.onclick=()=>saveImageToPhone(m.imageData);
+     tools.append(savePhone);
+    }
     const feedback=(kind,svg,title)=>{const button=document.createElement('button');button.type='button';button.className='message-feedback-btn';button.innerHTML=svg;button.title=title;button.setAttribute('aria-label',title);button.addEventListener('click',()=>{const active=button.classList.toggle('selected');tools.querySelectorAll('.message-feedback-btn').forEach(other=>{if(other!==button)other.classList.remove('selected')});toast(active?(kind==='like'?'Thanks for the feedback.':'Thanks for letting us know.'):'Feedback cleared.');});tools.append(button)};
     feedback('like','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Z"/><path d="M7 10 12 3a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7"/></svg>','Good response');
     feedback('dislike','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Z"/><path d="m7 14 5 7a2 2 0 0 0 2-2v-4h5a2 2 0 0 0 2-2l-2-8a2 2 0 0 0-2-2H7"/></svg>','Poor response');
@@ -2262,9 +2296,17 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   toast('Message updated. Getting a new response...');await requestReply(target.chatId);
  }
  function isImageEditRequest(text){
-  return /\b(change|edit|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|redesign|recolor|recolour|crop|blur|sharpen|background|outfit|clothes|hairstyle)\b/i.test(text) ||
-   /\b(create|generate|draw|design|make|give)\b.{0,80}\b(new|another|different|version|style|look|image|picture|photo|poster|logo|artwork|professional|cinematic|cinema|film|movie|polished)\b/i.test(text) ||
-   /\b(professional|cinematic|cinema|film|movie|polished)\b.{0,60}\b(look|style|effect|finish|lighting|colour|color|edit)\b/i.test(text);
+  const value=String(text||'').trim();
+  const action=/\b(edit|change|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|improve|beautify|polish|fix|adjust|brighten|lighten|darken|crop|blur|sharpen|redesign|recolor|recolour|clean\s*up|make|give|create|apply|upgrade|restore|repair|smooth|whiten|remove|background|outfit|clothes|hairstyle)\b/i;
+  const visualCue=/\b(it|this|that|me|my|photo|picture|image|face|skin|hair|background|lighting|colour|color|look|style|portrait|selfie|outfit|clothes|professional|beautiful|better|nicer|smart|cinematic|cinema|film|movie|polished|quality)\b/i;
+  return (action.test(value)&&visualCue.test(value)) ||
+   /\b(make|give|turn)\b.{0,70}\b(better|nicer|beautiful|professional|smart|cleaner|brighter|sharper|cinematic|polished|attractive|handsome|pretty)\b/i.test(value);
+ }
+ function isImageAnalysisRequest(text){
+  return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many)\b/i.test(String(text||''));
+ }
+ function isCasualImageMessage(text){
+  return /^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|mambo|sasa|habari|thanks|thank you|okay|ok|alright|cool)[!.\s]*$/i.test(String(text||'').trim());
  }
  function isImageGenerationRequest(text){
   const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text);
@@ -2323,13 +2365,15 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(!text&&!pendingImageData)return;
   let imageData=pendingImageData;
   const messageText=text||(imageData?'Please describe this image.':'');
-  if(!imageData&&text&&isImageEditRequest(text)){
+  if(!imageData&&text&&(isImageEditRequest(text)||isImageAnalysisRequest(text))){
    const activeChat=chats.find(c=>c.id===currentId);
    const previousImage=[...(activeChat?.messages||[])].reverse().find(m=>m.imageData);
    if(previousImage)imageData=previousImage.imageData;
   }
   pendingImageData=null;clearImagePreview();prompt.value='';prompt.style.height='auto';
-  if(imageData&&text&&isImageEditRequest(text)){addImageActionMessage(messageText,imageData,'edit');return}
+  if(imageData&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
+   addImageActionMessage(messageText,imageData,'edit');return
+  }
   if(!imageData&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
   if(!imageData&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
   addMessage(messageText,imageData);
@@ -3041,6 +3085,11 @@ body.theme-light .attachment-menu button{
 #waitingMessage .bubble::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8;animation:unityThinkingPulse 1s ease-in-out infinite alternate;box-shadow:10px 0 0 currentColor,20px 0 0 currentColor;margin-right:20px}
 @keyframes unityThinkingPulse{from{opacity:.2;transform:translateY(0)}to{opacity:1;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){#waitingMessage .bubble::after{animation:none;opacity:.7}}
+
+/* Image output actions: visible and easy to use on phones and desktop. */
+.message-tools .image-action-btn{width:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:12px}
+.message-tools .image-action-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.message-tools .image-action-btn{width:auto;display:inline-flex;min-height:34px;padding:6px 8px;font-size:11px;gap:5px}.message-tools .image-action-btn svg{width:17px;height:17px}}
 </style>
 </body>
 </html>
