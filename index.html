@@ -60,6 +60,11 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .bubble{max-width:min(82%,680px);padding:12px 15px;border-radius:17px;background:var(--panel);font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .user .bubble{background:var(--user)}
 .user-message-wrap{display:flex;flex-direction:column;align-items:flex-end;max-width:100%;gap:4px}
+.message-edit-trigger{width:36px;height:36px;display:grid;place-items:center;position:absolute;right:8px;top:8px;z-index:3;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--text);box-shadow:0 4px 16px #0002;padding:8px}
+.message-edit-trigger[hidden]{display:none}
+.message-edit-trigger svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.message.user{position:relative}
+
 .edit-message-btn{border:0;background:transparent;color:var(--muted);font-size:11px;padding:3px 7px;border-radius:6px}
 .edit-message-btn{display:none;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12px;padding:6px 11px;border-radius:999px;box-shadow:0 3px 12px #0001}
 .user-message-wrap.edit-ready .edit-message-btn{display:inline-flex;align-items:center;gap:5px}
@@ -2164,11 +2169,17 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
    if(m.role==='user'){
     row.append(bubble);
+    const editTrigger=document.createElement('button');
+    editTrigger.type='button';editTrigger.className='message-edit-trigger';editTrigger.hidden=true;
+    editTrigger.setAttribute('aria-label','Edit message');editTrigger.title='Edit message';
+    editTrigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+    editTrigger.addEventListener('click',()=>beginEdit(c.id,index));
+    row.append(editTrigger);
     let holdTimer=null;
-    const openMessageEditor=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}beginEdit(c.id,index)};
-    bubble.addEventListener('touchstart',()=>{holdTimer=setTimeout(openMessageEditor,600)},{passive:true});
+    const revealEditTrigger=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}editTrigger.hidden=false};
+    bubble.addEventListener('touchstart',()=>{holdTimer=setTimeout(revealEditTrigger,600)},{passive:true});
     ['touchend','touchmove','touchcancel'].forEach(type=>bubble.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}},{passive:true}));
-    bubble.addEventListener('contextmenu',event=>{event.preventDefault();openMessageEditor()});
+    bubble.addEventListener('contextmenu',event=>{event.preventDefault();revealEditTrigger()});
     messages.append(row);
    }else{
     row.append(bubble);
@@ -2332,10 +2343,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function resizeImageForEdit(dataUrl){
   const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
-  const scale=Math.min(1,500/bitmap.width,500/bitmap.height);
+  const scale=Math.min(1,1024/bitmap.width,1024/bitmap.height);
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-  return canvas.toDataURL('image/jpeg',0.86);
+  return canvas.toDataURL('image/jpeg',0.92);
  }
  async function requestImageAction(chatId,text,imageData,action){
   if(busy)return;
