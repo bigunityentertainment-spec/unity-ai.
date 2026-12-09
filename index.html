@@ -3033,5 +3033,13 @@ body.theme-light .attachment-menu button{
 .website-favicon{display:block;width:25px;height:25px;object-fit:contain;border-radius:5px}
 .website-favicon-fallback{display:block;width:25px;height:25px;color:var(--muted);flex:0 0 25px}
 </style>
+
+<style id="unity-live-generation-status">
+/* Keep the immediate waiting state visibly alive while text or images are being generated. */
+#waitingMessage .bubble{display:inline-flex;align-items:center;gap:8px}
+#waitingMessage .bubble::after{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8;animation:unityThinkingPulse 1s ease-in-out infinite alternate;box-shadow:10px 0 0 currentColor,20px 0 0 currentColor;margin-right:20px}
+@keyframes unityThinkingPulse{from{opacity:.2;transform:translateY(0)}to{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#waitingMessage .bubble::after{animation:none;opacity:.7}}
+</style>
 </body>
 </html>
