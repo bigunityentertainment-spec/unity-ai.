@@ -2263,7 +2263,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageEditRequest(text){
   return /\b(change|edit|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|redesign|recolor|recolour|crop|blur|sharpen|background|outfit|clothes|hairstyle)\b/i.test(text) ||
-   /\b(create|generate|draw|design|make)\b.{0,55}\b(new|another|different|version|style|look|image|picture|photo|poster|logo|artwork)\b/i.test(text);
+   /\b(create|generate|draw|design|make|give)\b.{0,80}\b(new|another|different|version|style|look|image|picture|photo|poster|logo|artwork|professional|cinematic|cinema|film|movie|polished)\b/i.test(text) ||
+   /\b(professional|cinematic|cinema|film|movie|polished)\b.{0,60}\b(look|style|effect|finish|lighting|colour|color|edit)\b/i.test(text);
  }
  function isImageGenerationRequest(text){
   const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text);
