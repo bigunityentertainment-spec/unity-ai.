@@ -2070,14 +2070,16 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     try{host=new URL(url).hostname.toLowerCase().replace(/^www\./,'')}catch{}
     const brand=socialBrands.find(item=>item.hosts.some(domain=>host===domain||host.endsWith('.'+domain)));
     node=document.createElement('a');node.href=url;node.target='_blank';node.rel='noopener noreferrer';
-    node.className=brand?'social-link-pill':'website-link';node.setAttribute('aria-label',brand?('Open '+brand.name):('Open '+label));
+    const linkName=brand?brand.name:(host||label);
+    node.className='brand-icon-link';node.setAttribute('aria-label','Open '+linkName);node.title=linkName;
     if(brand){
      const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.classList.add('social-link-icon');icon.style.color=brand.color;
      const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','currentColor');path.setAttribute('d',brand.path);icon.append(path);node.append(icon);
-     const caption=document.createElement('span');caption.textContent=brand.name;node.append(caption);
     }else{
-     const caption=document.createElement('span');caption.textContent=label;node.append(caption);
-     const arrow=document.createElement('span');arrow.className='website-link-arrow';arrow.textContent='↗';node.append(arrow);
+     const favicon=document.createElement('img');favicon.className='website-favicon';favicon.alt='';favicon.loading='lazy';favicon.referrerPolicy='no-referrer';
+     favicon.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(host)+'&sz=64';
+     favicon.onerror=()=>{const fallback=document.createElementNS('http://www.w3.org/2000/svg','svg');fallback.setAttribute('viewBox','0 0 24 24');fallback.setAttribute('aria-hidden','true');fallback.classList.add('website-favicon-fallback');const globe=document.createElementNS('http://www.w3.org/2000/svg','path');globe.setAttribute('d','M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M3.5 9h17 M3.5 15h17 M12 3c2.4 2.5 3.5 5.5 3.5 9s-1.1 6.5-3.5 9c-2.4-2.5-3.5-5.5-3.5-9S9.6 5.5 12 3z');globe.setAttribute('fill','none');globe.setAttribute('stroke','currentColor');globe.setAttribute('stroke-width','1.5');fallback.append(globe);favicon.replaceWith(fallback)};
+     node.append(favicon);
     }
    }
    else if(token.startsWith(String.fromCharCode(96))){node=document.createElement('code');node.className='inline-code';node.textContent=token.slice(1,-1)}
@@ -2981,12 +2983,12 @@ body.theme-light .attachment-menu button{
 .composer .send-btn svg{display:block!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;opacity:1!important;visibility:visible!important;stroke:currentColor!important;stroke-width:2.2!important}
 .composer .send-btn:disabled{opacity:.55!important}
 
-/* Branded social and website links inside assistant answers */
-.answer-block a.social-link-pill{display:inline-flex;align-items:center;gap:9px;vertical-align:middle;margin:3px 0;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text);font-weight:650;text-decoration:none;line-height:1.2;transition:border-color .15s,background .15s}
-.answer-block a.social-link-pill:hover{border-color:#1877f2;background:var(--panel2)}
-.social-link-icon{width:22px;height:22px;flex:0 0 22px;color:#1877f2}
-.answer-block a.website-link{display:inline-flex;align-items:center;gap:5px;color:var(--gold);font-weight:650;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.website-link-arrow{font-size:.9em;text-decoration:none}
+/* Every external destination is represented by its platform/site logo, not a text URL. */
+.answer-block a.brand-icon-link{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:3px 7px 3px 0;padding:9px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-decoration:none;transition:transform .15s,border-color .15s,background .15s}
+.answer-block a.brand-icon-link:hover{border-color:var(--gold);background:var(--panel2);transform:translateY(-1px)}
+.social-link-icon{display:block;width:25px;height:25px;flex:0 0 25px}
+.website-favicon{display:block;width:25px;height:25px;object-fit:contain;border-radius:5px}
+.website-favicon-fallback{display:block;width:25px;height:25px;color:var(--muted);flex:0 0 25px}
 </style>
 </body>
 </html>
