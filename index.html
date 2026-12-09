@@ -2177,12 +2177,53 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
    const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageData:m.role==='user'?(m.imageData||undefined):undefined}));
-   const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
-   const responseText=await result.text();let data;
-   try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.')}
-   if(!result.ok)throw new Error(data.error||data.message||('Server error '+result.status));
-   if(!data.reply)throw new Error('The AI returned an empty response.');
-   const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:data.reply,at:now()});live.updatedAt=now();save()}
+   const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({stream:true,messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
+   if(!result.ok){const errorData=await result.json().catch(()=>({}));throw new Error(errorData.error||errorData.message||('Server error '+result.status))}
+   let replyText='';
+   const contentType=result.headers.get('content-type')||'';
+   if(contentType.includes('text/event-stream')&&result.body){
+    const reader=result.body.getReader(),decoder=new TextDecoder();let buffer='',sources=[];
+    const consumeEvent=(raw)=>{
+     const dataLine=raw.split('\\n').find(line=>line.startsWith('data:'));
+     if(!dataLine)return;
+     let event;try{event=JSON.parse(dataLine.slice(5).trim())}catch{return}
+     if(event.error)throw new Error(event.error);
+     if(typeof event.delta==='string'){
+      replyText+=event.delta;
+      const live=chats.find(x=>x.id===chatId);
+      if(live){
+       let assistant=live.messages.find(m=>m.role==='assistant'&&m.streaming);
+       if(!assistant){assistant={role:'assistant',text:'',streaming:true,at:now()};live.messages.push(assistant)}
+       assistant.text=replyText;live.updatedAt=now();save();
+      }
+      bubble.textContent=replyText;
+      if(currentId===chatId)$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+     }
+     if(event.done&&Array.isArray(event.sources))sources=event.sources;
+    };
+    try{
+     while(true){
+      const {value,done}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const events=buffer.split(/\\r?\\n\\r?\\n/);buffer=events.pop()||'';
+      for(const event of events)consumeEvent(event);
+     }
+     buffer+=decoder.decode();if(buffer.trim())consumeEvent(buffer);
+    }finally{reader.releaseLock()}
+    if(!replyText)throw new Error('The AI returned an empty response.');
+    if(sources.length)replyText+='\\n\\n**Sources**\\n'+sources.slice(0,6).map(source=>'- ['+source.title+']('+source.url+')').join('\\n');
+   }else{
+    const responseText=await result.text();let data;
+    try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.')}
+    if(!data.reply)throw new Error('The AI returned an empty response.');
+    replyText=data.reply;
+   }
+   const live=chats.find(x=>x.id===chatId);if(live){
+    const assistant=live.messages.find(m=>m.role==='assistant'&&m.streaming);
+    if(assistant){assistant.text=replyText;delete assistant.streaming}
+    else live.messages.push({role:'assistant',text:replyText,at:now()});
+    live.updatedAt=now();save();
+   }
   }catch(error){
    let errorMessage=error.message||'Please try again.';
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
