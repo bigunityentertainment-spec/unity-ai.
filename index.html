@@ -96,7 +96,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .send-btn:disabled{opacity:.5;cursor:wait}
 .disclaimer{text-align:center;color:var(--muted);font-size:10px;margin:8px auto 0;max-width:780px}
 .overlay{display:none;position:fixed;inset:0;background:#0007;z-index:4}.overlay.show{display:block}
-.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
+.modal-backdrop{position:fixed;inset:0;background:#0008;z-index:10001;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
 .modal{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
 .account-modal-heading{display:flex;align-items:center;gap:11px;margin-bottom:8px}.account-modal-heading .avatar{width:40px;height:40px;flex-basis:40px}.account-modal-heading .avatar svg{width:20px;height:20px}.modal h2{font-size:19px;margin:0}.modal p{color:var(--muted);font-size:13px;line-height:1.5}
 .modal input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);margin:6px 0;outline:none}
@@ -1432,6 +1432,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     <div class="welcome-actions">
      <button type="button" class="welcome-start" id="welcomeStartChat">＋ Start a new conversation</button>
      <button type="button" class="welcome-history" id="welcomeOpenHistory">☰ Previous chats</button>
+     <button type="button" class="welcome-start" id="welcomeAccount">Sign in / Create account</button>
     </div>
     <div class="suggestions">
      <button class="suggestion">Help me plan a small business</button>
@@ -2315,6 +2316,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('newChatTop').onclick=()=>{hideTopMore();createChat()};
  $('welcomeStartChat').onclick=createChat;
  $('welcomeOpenHistory').onclick=openSide;
+ $('welcomeAccount').onclick=()=>{authMode='login';showAuthModal(false)};
  function hideTopMore(){$('topMoreMenu').hidden=true;$('topMore').setAttribute('aria-expanded','false')}
  $('topMore').onclick=()=>{const opening=$('topMoreMenu').hidden;$('topMoreMenu').hidden=!opening;$('topMore').setAttribute('aria-expanded',String(opening))};
  $('topMoreMenu').addEventListener('click',e=>{const action=e.target.closest('[data-top-action]')?.dataset.topAction;if(!action)return;hideTopMore();if(action==='theme')$('themeTop').click();if(action==='settings')$('settingsButton').click();if(action==='upgrade')$('subscriptionButton').click()});
