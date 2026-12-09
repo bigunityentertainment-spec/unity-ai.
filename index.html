@@ -1410,6 +1410,27 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 @media(max-width:700px){.context-menu.unity-chat-actions-menu{max-height:min(68dvh,560px);border-radius:21px}.context-menu.unity-chat-actions-menu button{min-height:46px}.action-feature-panel{max-height:92dvh}.action-panel-header{grid-template-columns:48px 1fr 48px}.action-panel-header .settings-back{width:46px;height:46px}.action-panel-list{max-height:54dvh}.project-create-row input{min-width:0}.file-gallery-row img{width:66px;height:66px}}
 </style>
 
+<style id="unity-notifications-ui">
+.notification-bell{position:relative!important}
+.notification-badge{position:absolute;top:3px;right:1px;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#315fe8;color:#fff;font-size:10px;font-weight:750;line-height:17px;text-align:center}
+.notification-badge[hidden]{display:none!important}
+.notifications-panel{width:min(100%,620px);max-height:min(90dvh,820px);display:flex;flex-direction:column;gap:0}
+.notification-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;color:var(--muted);font-size:12px}
+.notification-toolbar button{font-size:11px;padding:7px 10px}
+.notification-list{display:flex;flex-direction:column;gap:8px;max-height:44dvh;overflow:auto;padding:0 1px 8px}
+.notification-item{position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:13px 34px 13px 13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--text);text-align:left}
+.notification-item.unread{border-color:var(--gold);background:var(--panel2)}
+.notification-item strong{font-size:13px}.notification-item span:not(.notification-unread-dot){font-size:12px;line-height:1.5;color:var(--muted);white-space:pre-wrap}.notification-item small{font-size:10px;color:var(--muted)}
+.notification-unread-dot{position:absolute;right:14px;top:17px;width:8px;height:8px;border-radius:50%;background:#315fe8}
+.notification-item:not(.unread) .notification-unread-dot{display:none}
+.notification-empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px}
+.notification-admin{margin-top:12px;overflow:auto;max-height:36dvh;border-top:1px solid var(--line)}
+.notification-admin[hidden]{display:none!important}
+.notification-admin .setting-help{margin-top:8px}
+.notification-admin textarea{resize:vertical;min-height:90px}
+.notification-admin .setting-save{width:100%}
+@media(max-width:700px){.notifications-panel{max-height:92dvh;overflow:auto}.notification-list{max-height:34dvh}.notification-admin{max-height:none}}
+</style>
 </head>
 <body>
 <div class="unity-splash" id="unitySplash" role="status" aria-label="Opening UNITY AI">
@@ -1448,6 +1469,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   <header class="topbar">
    <div class="top-left"><button class="icon-btn" id="openSidebar" aria-label="Open sidebar">☰</button><span class="top-title" id="topTitle">New chat</span></div>
    <div class="top-actions"><span class="status">AI connected</span>
+<button class="icon-btn notification-bell" id="notificationsButton" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notification-badge" id="notificationCount" hidden>0</span></button>
 <button class="icon-btn top-new-chat" id="newChatTop" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
 <button class="icon-btn top-more-button" id="topMore" type="button" aria-label="More options" aria-expanded="false" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
 <div class="top-more-menu" id="topMoreMenu" hidden><button type="button" data-top-action="theme">Appearance</button><button type="button" data-top-action="settings">Settings</button><button type="button" data-top-action="upgrade">Upgrade plan</button></div>
@@ -1525,6 +1547,28 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 <div id="authForm"><input id="accountName" placeholder="Your name" autocomplete="name" hidden><input id="accountEmail" type="email" placeholder="Email address" autocomplete="email" inputmode="email" required><p class="auth-provider-note">Use any email address: iCloud, Yahoo, Outlook, Gmail, or another provider.</p><input id="accountPassword" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
 <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap"><button class="secondary" id="authModeToggle" type="button">Create account</button><button class="gold-btn" id="authSubmit" type="button">Log in</button></div><button class="side-action" id="forgotPassword" type="button" style="margin-top:8px">Forgot password?</button></div>
 <div id="signedInPanel" hidden><p id="signedInEmail"></p><div class="modal-actions"><button class="secondary" id="closeModal" type="button">Close</button><button class="gold-btn" id="logoutButton" type="button">Log out</button></div></div><p id="authMessage" role="status" aria-live="polite"></p></section></div></div>
+<div class="feature-backdrop" id="notificationsBackdrop" hidden>
+ <section class="feature-panel notifications-panel" role="dialog" aria-modal="true" aria-labelledby="notificationsTitle">
+  <header class="feature-header">
+   <div><h2 id="notificationsTitle">Notifications</h2><p>Updates and important information from UNITY AI.</p></div>
+   <button class="feature-close" id="closeNotifications" type="button" aria-label="Close notifications">×</button>
+  </header>
+  <div class="notification-toolbar"><span id="notificationSummary">Your latest updates</span><button class="secondary" id="markAllNotificationsRead" type="button">Mark all read</button></div>
+  <div class="notification-list" id="notificationList"><div class="notification-empty">Your notifications will appear here.</div></div>
+  <section class="setting-section notification-admin" id="announcementAdminPanel" hidden>
+   <h3>Publish an announcement</h3>
+   <p class="setting-help">Send an in-app update to users and email it to users who opted in.</p>
+   <label class="setting-label" for="announcementKind">Announcement type</label>
+   <select class="setting-input" id="announcementKind"><option value="announcement">Announcement</option><option value="update">New feature or update</option><option value="maintenance">Maintenance notice</option></select>
+   <label class="setting-label" for="announcementTitle">Title</label>
+   <input class="setting-input" id="announcementTitle" maxlength="140" placeholder="What's new in UNITY AI?">
+   <label class="setting-label" for="announcementMessage">Message</label>
+   <textarea class="setting-input" id="announcementMessage" rows="4" maxlength="2000" placeholder="Write your update for users..."></textarea>
+   <button class="gold-btn setting-save" id="publishAnnouncement" type="button">Publish announcement</button>
+   <p class="setting-help" id="announcementStatus" role="status" aria-live="polite"></p>
+  </section>
+ </section>
+</div>
 <div class="feature-backdrop" id="settingsBackdrop" hidden>
  <section class="settings-screen" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <header class="settings-topbar">
@@ -1587,6 +1631,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
      </div>
     </div>
     <p class="settings-explainer">Show suggested prompts on the UNITY AI home screen.</p>
+
+    <div class="settings-card settings-card-single">
+     <div class="settings-row settings-toggle-row">
+      <div><label for="emailUpdatesToggle">Product updates by email</label><small>Optional feature announcements and service news.</small></div>
+      <label class="settings-switch"><input id="emailUpdatesToggle" type="checkbox"><span class="settings-switch-track" aria-hidden="true"></span></label>
+     </div>
+    </div>
+    <p class="settings-explainer">You can turn these emails off here or unsubscribe directly from an update email.</p>
 
     <div class="settings-card settings-card-stacked">
      <div class="settings-row settings-toggle-row unavailable-row">
@@ -1748,6 +1800,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
+ let notificationItems=[],notificationAdmin=false;
  let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,activeRequests=new Set(),editTarget=null,pendingImageData=[],recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
  let pendingRenameId=null;
@@ -1912,6 +1965,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    catch(error){toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
   }
   currentId=null;renderList();renderMessages();
+  if(user)loadNotificationData();else{notificationItems=[];renderNotificationBell()}
  }
  async function submitAuth(){
   if(authBusy)return;
@@ -2477,9 +2531,90 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
  $('themeTop').onclick=()=>{const next=themeMode==='dark'?'light':themeMode==='light'?'system':'dark';applyTheme(next)};
- function openSettingsScreen(){$('settingsBackdrop').hidden=false;pushUnityNav('settings');closeSide()}
+
+ async function loadNotificationData(){
+  if(!authUser||!supabaseClient){notificationItems=[];notificationAdmin=false;renderNotificationBell();return}
+  const [noticeResult,prefResult,adminResult]=await Promise.all([
+   supabaseClient.from('unity_ai_notifications').select('id,title,body,kind,created_at,read_at').order('created_at',{ascending:false}).limit(50),
+   supabaseClient.from('unity_ai_notification_preferences').select('email_updates').eq('user_id',authUser.id).maybeSingle(),
+   supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-status'}})
+  ]);
+  if(noticeResult.error){console.warn('UNITY AI notifications could not be loaded:',noticeResult.error.message);return}
+  notificationItems=noticeResult.data||[];
+  if($('emailUpdatesToggle'))$('emailUpdatesToggle').checked=!!prefResult.data?.email_updates;
+  notificationAdmin=adminResult?.data?.isAdmin===true;
+  $('announcementAdminPanel').hidden=!notificationAdmin;
+  renderNotificationBell();renderNotificationList();
+ }
+ function renderNotificationBell(){
+  const count=$('notificationCount');if(!count)return;
+  const unread=notificationItems.filter(item=>!item.read_at).length;
+  count.textContent=unread>9?'9+':String(unread);count.hidden=unread===0;
+ }
+ function renderNotificationList(){
+  const list=$('notificationList');if(!list)return;list.innerHTML='';
+  const unread=notificationItems.filter(item=>!item.read_at).length;
+  $('notificationSummary').textContent=unread?unread+' unread update'+(unread===1?'':'s'):'You are all caught up';
+  $('markAllNotificationsRead').disabled=unread===0;
+  if(!notificationItems.length){const empty=document.createElement('div');empty.className='notification-empty';empty.textContent='Your notifications will appear here.';list.append(empty);return}
+  notificationItems.forEach(item=>{
+   const button=document.createElement('button');button.type='button';button.className='notification-item'+(item.read_at?'':' unread');
+   const heading=document.createElement('strong');heading.textContent=item.title||'UNITY AI update';
+   const body=document.createElement('span');body.textContent=item.body||'';
+   const meta=document.createElement('small');meta.textContent=new Date(item.created_at).toLocaleString();
+   const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
+   button.append(heading,body,meta,dot);button.onclick=()=>markNotificationRead(item.id);list.append(button);
+  });
+ }
+ async function markNotificationRead(id){
+  if(!authUser)return;
+  const {error}=await supabaseClient.from('unity_ai_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',authUser.id);
+  if(error){toast('Could not update this notification.');return}
+  const item=notificationItems.find(entry=>entry.id===id);if(item)item.read_at=new Date().toISOString();
+  renderNotificationBell();renderNotificationList();
+ }
+ async function markAllNotificationsRead(){
+  if(!authUser)return;
+  const {error}=await supabaseClient.from('unity_ai_notifications').update({read_at:new Date().toISOString()}).eq('user_id',authUser.id).is('read_at',null);
+  if(error){toast('Could not mark notifications as read.');return}
+  const stamp=new Date().toISOString();notificationItems.forEach(item=>{if(!item.read_at)item.read_at=stamp});
+  renderNotificationBell();renderNotificationList();
+ }
+ async function saveNotificationPreferences(){
+  if(!authUser||!supabaseClient){toast('Please sign in to change notification settings.');return}
+  const enabled=$('emailUpdatesToggle').checked;
+  const {error}=await supabaseClient.from('unity_ai_notification_preferences').upsert({user_id:authUser.id,email_updates:enabled,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error){$('emailUpdatesToggle').checked=!enabled;toast('Could not save your email preference: '+error.message);return}
+  toast(enabled?'Product update emails enabled.':'Product update emails turned off.');
+ }
+ async function openNotifications(){
+  if(!authUser){showAuthModal(true);return}
+  $('notificationsBackdrop').hidden=false;await loadNotificationData();
+ }
+ function closeNotifications(){$('notificationsBackdrop').hidden=true}
+ async function publishAnnouncement(){
+  if(!authUser||!notificationAdmin)return;
+  const title=$('announcementTitle').value.trim(),message=$('announcementMessage').value.trim();
+  if(!title||!message){$('announcementStatus').textContent='Enter both a title and a message.';return}
+  const button=$('publishAnnouncement');button.disabled=true;$('announcementStatus').textContent='Publishing announcement...';
+  try{
+   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'broadcast',title,message,kind:$('announcementKind').value}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   $('announcementStatus').textContent='Published in-app to '+data.notificationsCreated+' verified accounts. '+(data.emailDeliveryConfigured?'Email sent to '+data.emailsSent+' opted-in users.':'Email delivery still needs setup.');
+   $('announcementTitle').value='';$('announcementMessage').value='';await loadNotificationData();
+  }catch(error){$('announcementStatus').textContent=error.message||'The announcement could not be published.'}
+  finally{button.disabled=false}
+ }
+
+ function openSettingsScreen(){$('settingsBackdrop').hidden=false;pushUnityNav('settings');closeSide();loadNotificationData()}
  function closeSettingsScreen(fromPop=false){if(!fromPop)popUnityNav();$('settingsBackdrop').hidden=true}
  $('settingsButton').onclick=openSettingsScreen;
+ $('notificationsButton').onclick=openNotifications;
+ $('closeNotifications').onclick=closeNotifications;
+ $('notificationsBackdrop').addEventListener('click',e=>{if(e.target===$('notificationsBackdrop'))closeNotifications()});
+ $('markAllNotificationsRead').onclick=markAllNotificationsRead;
+ $('emailUpdatesToggle').addEventListener('change',saveNotificationPreferences);
+ $('publishAnnouncement').onclick=publishAnnouncement;
  $('closeSettings').onclick=()=>closeSettingsScreen();
  $('settingsBackdrop').addEventListener('click',e=>{if(e.target===$('settingsBackdrop'))closeSettingsScreen()});
  $('trashButton').onclick=showTrash;$('closeTrash').onclick=()=>closeTrashScreen();$('archiveButton').onclick=showArchive;$('closeArchive').onclick=()=>closeArchive();
