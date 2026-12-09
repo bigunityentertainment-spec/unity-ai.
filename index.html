@@ -1451,17 +1451,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     <img class="welcome-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo">
     <h1>What can I help you with?</h1>
     <p>Your ideas. Your conversations. Your UNITY.</p>
-    <div class="welcome-actions">
-     <button type="button" class="welcome-start" id="welcomeStartChat">＋ Start a new conversation</button>
-     <button type="button" class="welcome-history" id="welcomeOpenHistory">☰ Previous chats</button>
-     <button type="button" class="welcome-start" id="welcomeAccount">Sign in / Create account</button>
-    </div>
-    <div class="suggestions">
-     <button class="suggestion">Help me plan a small business</button>
-     <button class="suggestion">Write a professional social media caption</button>
-     <button class="suggestion">Explain a difficult topic simply</button>
-     <button class="suggestion">Help me develop a new idea</button>
-    </div>
+
    </div>
    <div class="messages" id="messages"></div>
   </section>
@@ -2323,9 +2313,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function closeSide(){sidebar.classList.remove('open');overlay.classList.remove('show')}
  $('newChat').onclick=createChat;
  $('newChatTop').onclick=()=>{hideTopMore();createChat()};
- $('welcomeStartChat').onclick=createChat;
- $('welcomeOpenHistory').onclick=openSide;
- $('welcomeAccount').onclick=()=>{authMode='login';showAuthModal(false)};
+
  function hideTopMore(){$('topMoreMenu').hidden=true;$('topMore').setAttribute('aria-expanded','false')}
  $('topMore').onclick=()=>{const opening=$('topMoreMenu').hidden;$('topMoreMenu').hidden=!opening;$('topMore').setAttribute('aria-expanded',String(opening))};
  $('topMoreMenu').addEventListener('click',e=>{const action=e.target.closest('[data-top-action]')?.dataset.topAction;if(!action)return;hideTopMore();if(action==='theme')$('themeTop').click();if(action==='settings')$('settingsButton').click();if(action==='upgrade')$('subscriptionButton').click()});
