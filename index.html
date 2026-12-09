@@ -2066,7 +2066,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const token=match[0];let node;
    const markdownLink=token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
    const rawUrl=/^https?:\/\//i.test(token)?token.replace(/[.,!?;:]+$/,''):'';
-   const link=markdownLink|| (rawUrl?[rawUrl.slice(0,rawUrl.indexOf('://')+3).length? 'Website':'Website',rawUrl]:null);
+   const link=markdownLink|| (rawUrl?['Website',rawUrl]:null);
    if(link){
     const label=markdownLink?markdownLink[1]:'Website',url=markdownLink?markdownLink[2]:rawUrl;let host='';
     try{host=new URL(url).hostname.toLowerCase().replace(/^www\./,'')}catch{}
