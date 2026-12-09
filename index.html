@@ -1797,7 +1797,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    pinned:!!chat.pinned,created_at:chat.createdAt||now(),updated_at:chat.updatedAt||now()
   };
  }
- async function pushCloudChats(userId){
+ async async function pushCloudChats(userId){
   if(!authUser||authUser.id!==userId||!supabaseClient)return;
   const rows=chats.map(c=>cloudChatRow(c,userId));
   if(!rows.length)return;
