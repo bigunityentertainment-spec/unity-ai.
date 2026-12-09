@@ -2136,7 +2136,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function requestReply(chatId){
   if(busy)return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
-  busy=true;$('sendButton').disabled=true;$('sendButton').textContent='...';
+  busy=true;$('sendButton').disabled=true;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Thinking…';
   waiting.append(createAiMark(),bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
@@ -2156,7 +2156,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
    const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:'UNITY AI connection error: '+errorMessage,at:now()});live.updatedAt=now();save()}
   }
-  busy=false;$('sendButton').disabled=false;$('sendButton').textContent=editTarget?'Save & Resend':'Send ↑';
+  busy=false;$('sendButton').disabled=false;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   renderList();if(currentId===chatId)renderMessages();
  }
  async function addMessage(text,imageData=null){
@@ -2170,16 +2170,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(busy){toast('Please wait for UNITY AI to finish responding.');return}
   const c=chats.find(x=>x.id===chatId),m=c?.messages[index];if(!m||m.role!=='user')return;
   editTarget={chatId,index};prompt.value=m.text;prompt.focus();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
-  $('editNotice').hidden=false;$('sendButton').textContent='Save & Resend';$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
+  $('editNotice').hidden=false;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
   toast('Edit your message, then tap Save & Resend.');
  }
- function cancelEdit(){editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='Send ↑'}
- async function saveEditedMessage(text){
-  if(!editTarget)return;
+ function cancelEdit(){editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   const target=editTarget,c=chats.find(x=>x.id===target.chatId);if(!c){cancelEdit();return}
   if(!text.trim())return;
   c.messages=c.messages.slice(0,target.index+1);c.messages[target.index].text=text.trim();c.messages[target.index].at=now();c.updatedAt=now();
-  editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').textContent='...';save();renderList();if(currentId===target.chatId)renderMessages();
+  editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';save();renderList();if(currentId===target.chatId)renderMessages();
   toast('Message updated. Getting a new response...');await requestReply(target.chatId);
  }
  function isImageEditRequest(text){
@@ -2203,7 +2201,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function requestImageAction(chatId,text,imageData,action){
   if(busy)return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
-  busy=true;$('sendButton').disabled=true;$('sendButton').textContent='Creating image...';
+  busy=true;$('sendButton').disabled=true;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=action==='edit'?'UNITY AI is editing your image...':'UNITY AI is creating your image...';
   waiting.append(createAiMark(),bubble);if(currentId===chatId){messages.append(waiting);$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
@@ -2227,7 +2225,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(error instanceof TypeError)message='Network connection failed while contacting the image service. Check your internet connection.';
    const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:'I could not '+(action==='edit'?'edit':'create')+' that image: '+message,at:now()});live.updatedAt=now();save()}
   }
-  busy=false;$('sendButton').disabled=false;$('sendButton').textContent=editTarget?'Save & Resend':'Send ↑';
+  busy=false;$('sendButton').disabled=false;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   renderList();if(currentId===chatId)renderMessages();
  }
  async function addImageActionMessage(text,imageData,action){
@@ -2892,5 +2890,12 @@ body.theme-light .attachment-menu button{
 }
 </style>
 
+
+<style id="unity-send-control-final-fix">
+/* Compact, consistent send control; keep its arrow visible in every state. */
+.composer .send-btn{width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;display:grid!important;place-items:center!important;flex:0 0 42px!important;overflow:hidden!important;border-radius:50%!important;font-size:0!important;line-height:0!important}
+.composer .send-btn svg{display:block!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;opacity:1!important;visibility:visible!important;stroke:currentColor!important;stroke-width:2.2!important}
+.composer .send-btn:disabled{opacity:.55!important}
+</style>
 </body>
 </html>
