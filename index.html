@@ -1959,7 +1959,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    let saved=false;
    for(const chat of [...chats].reverse()){
     for(const message of chat.messages){
-     if(message.imageData&&!(chat.id===currentId&&message===chat.messages[chat.messages.length-1])){
+     if(message.imageData&&message.role!=='user'){
       delete message.imageData;
       try{localStorage.setItem(STORE,JSON.stringify(chats));toast('Older image attachments were cleared to make room.');saved=true;break}catch{}
      }
