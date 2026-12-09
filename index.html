@@ -1429,6 +1429,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     <img class="welcome-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo">
     <h1>What can I help you with?</h1>
     <p>Your ideas. Your conversations. Your UNITY.</p>
+    <div class="welcome-actions">
+     <button type="button" class="welcome-start" id="welcomeStartChat">＋ Start a new conversation</button>
+     <button type="button" class="welcome-history" id="welcomeOpenHistory">☰ Previous chats</button>
+    </div>
     <div class="suggestions">
      <button class="suggestion">Help me plan a small business</button>
      <button class="suggestion">Write a professional social media caption</button>
@@ -1780,7 +1784,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function updateProfileUI(user=authUser){const meta=user?.user_metadata||{},name=meta.nickname||appPrefs.nickname||meta.full_name||user?.email||'UNITY AI',avatar=meta.avatar_url||'';renderAvatar($('sidebarAvatar'),avatar);renderAvatar($('settingsAvatar'),avatar);const profile=document.querySelector('.profile-text');if(profile){profile.textContent=name;const small=document.createElement('small');small.textContent=user?(user.email||'Signed in'):'Personal workspace';profile.append(small)}if($('settingsProfileEmail'))$('settingsProfileEmail').textContent=user?.email||'Sign in to upload a profile picture';if($('profileNameInput'))$('profileNameInput').value=meta.full_name||'';}
  function setUserStore(user){
   STORE=user?BASE_STORE+'_'+user.id:BASE_STORE+'_guest';
-  load();loadTrash();loadWorkspaceMeta();currentId=sorted(chats.filter(c=>!chatMetaFor(c.id).archived&&!chatMetaFor(c.id).locked))[0]?.id||null;
+  load();loadTrash();loadWorkspaceMeta();currentId=null;
   const savedTheme=localStorage.getItem(THEME+(user?'_'+user.id:''));
   themeMode=savedTheme||user?.user_metadata?.theme_preference||'system';loadAppSettings();applyTheme(themeMode,false);updateProfileUI(user);
   renderList();renderMessages();
@@ -1823,7 +1827,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(!remote||Date.parse(local.updatedAt||0)>=Date.parse(remote.updatedAt||0))merged.set(key,local);
   }
   chats=[...merged.values()].sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
-  currentId=sorted(chats.filter(c=>!chatMetaFor(c.id).archived&&!chatMetaFor(c.id).locked))[0]?.id||null;
+  currentId=null;
   try{localStorage.setItem(STORE,JSON.stringify(chats))}catch{}
   renderList();renderMessages();
   if(chats.length)await pushCloudChats(userId);
@@ -1898,8 +1902,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(user){
    try{await syncCloudChats();await syncCloudTrash();}
    catch(error){toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
-   if(authUser?.id===nextId&&!chats.length){const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats=[c];currentId=c.id;save();renderList();renderMessages();}
   }
+  currentId=null;renderList();renderMessages();
  }
  async function submitAuth(){
   if(authBusy)return;
@@ -2302,6 +2306,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function closeSide(){sidebar.classList.remove('open');overlay.classList.remove('show')}
  $('newChat').onclick=createChat;
  $('newChatTop').onclick=()=>{hideTopMore();createChat()};
+ $('welcomeStartChat').onclick=createChat;
+ $('welcomeOpenHistory').onclick=openSide;
  function hideTopMore(){$('topMoreMenu').hidden=true;$('topMore').setAttribute('aria-expanded','false')}
  $('topMore').onclick=()=>{const opening=$('topMoreMenu').hidden;$('topMoreMenu').hidden=!opening;$('topMore').setAttribute('aria-expanded',String(opening))};
  $('topMoreMenu').addEventListener('click',e=>{const action=e.target.closest('[data-top-action]')?.dataset.topAction;if(!action)return;hideTopMore();if(action==='theme')$('themeTop').click();if(action==='settings')$('settingsButton').click();if(action==='upgrade')$('subscriptionButton').click()});
@@ -2684,6 +2690,15 @@ body{background:var(--bg)}.app,.main{background:var(--bg)}
  .composer .send-btn{width:42px;min-width:42px;height:42px}.welcome{padding-top:7vh}
 }
 @media(min-width:701px){.topbar{height:82px}.chat-scroll{padding-top:26px}.composer-wrap{padding-left:24px;padding-right:24px}}
+</style>
+
+<style id="unity-new-session-home">
+.welcome-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:24px 0 18px}
+.welcome-actions button{min-height:46px;padding:0 18px;border-radius:24px;font-size:14px;font-weight:600;cursor:pointer}
+.welcome-start{background:#315fe8;color:#fff;border:1px solid #315fe8}
+.welcome-history{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.welcome-actions button:active{transform:scale(.98)}
+@media(max-width:700px){.welcome-actions{gap:9px;margin:21px 0 17px}.welcome-actions button{min-height:44px;padding:0 15px;font-size:13px}}
 </style>
 
 </body>
