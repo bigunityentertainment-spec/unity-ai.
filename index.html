@@ -2184,7 +2184,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(contentType.includes('text/event-stream')&&result.body){
     const reader=result.body.getReader(),decoder=new TextDecoder();let buffer='',sources=[];
     const consumeEvent=(raw)=>{
-     const dataLine=raw.split('\\n').find(line=>line.startsWith('data:'));
+     const dataLine=raw.split('\n').find(line=>line.startsWith('data:'));
      if(!dataLine)return;
      let event;try{event=JSON.parse(dataLine.slice(5).trim())}catch{return}
      if(event.error)throw new Error(event.error);
@@ -2205,13 +2205,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
      while(true){
       const {value,done}=await reader.read();if(done)break;
       buffer+=decoder.decode(value,{stream:true});
-      const events=buffer.split(/\\r?\\n\\r?\\n/);buffer=events.pop()||'';
+      const events=buffer.split(/\r?\n\r?\n/);buffer=events.pop()||'';
       for(const event of events)consumeEvent(event);
      }
      buffer+=decoder.decode();if(buffer.trim())consumeEvent(buffer);
     }finally{reader.releaseLock()}
     if(!replyText)throw new Error('The AI returned an empty response.');
-    if(sources.length)replyText+='\\n\\n**Sources**\\n'+sources.slice(0,6).map(source=>'- ['+source.title+']('+source.url+')').join('\\n');
+    if(sources.length)replyText+='\n\n**Sources**\n'+sources.slice(0,6).map(source=>'- ['+source.title+']('+source.url+')').join('\n');
    }else{
     const responseText=await result.text();let data;
     try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The AI server returned an invalid response. Check the Supabase Edge Function.')}
