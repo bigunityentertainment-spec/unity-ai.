@@ -2128,7 +2128,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function downloadImageToDevice(dataUrl){
   try{
-   const link=document.createElement('a');link.href=dataUrl;link.download='UNITY-AI-image-'+Date.now()+'.png';link.style.display='none';
+   const mime=(String(dataUrl).match(/^data:(image\/[^;]+);/i)||[])[1]||'image/png';
+   const extension=mime.toLowerCase().includes('jpeg')?'jpg':mime.toLowerCase().includes('webp')?'webp':'png';
+   const link=document.createElement('a');link.href=dataUrl;link.download='UNITY-AI-image-'+Date.now()+'.'+extension;link.style.display='none';
    document.body.append(link);link.click();link.remove();toast('Image download started. Check your Downloads folder.');
   }catch(error){toast('Could not download this image on this device.')}
  }
