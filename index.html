@@ -2303,19 +2303,21 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(!c){cancelEdit();return}
   if(!text.trim())return;
   const retainedImages=pendingImageData.slice();
+  if(retainedImages.length>4&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
+   toast('The photo editor can currently use up to 4 reference photos. Remove one photo to edit with the others.');
+   return;
+  }
   c.messages=c.messages.slice(0,target.index+1);
   c.messages[target.index].text=text.trim();
   delete c.messages[target.index].imageData;delete c.messages[target.index].imageDataList;
   if(retainedImages.length===1)c.messages[target.index].imageData=retainedImages[0];
   else if(retainedImages.length>1)c.messages[target.index].imageDataList=retainedImages;
   c.messages[target.index].at=now();c.updatedAt=now();
-  editTarget=null;pendingImageData=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
-  $('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent='';$('galleryInput').value='';$('cameraInput').value='';
+  editTarget=null;pendingImageData=[];prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;clearImagePreview();
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   save();renderList();if(currentId===target.chatId)renderMessages();
   toast('Message updated. Getting a new response...');
   if(retainedImages.length&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
-   if(retainedImages.length>4){toast('The photo editor can currently use up to 4 reference photos. Remove one photo to edit with the others.');return}
    await requestImageAction(target.chatId,text,retainedImages,'edit');
   }else{
    await requestReply(target.chatId);
@@ -2329,7 +2331,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    /\b(make|give|turn)\b.{0,70}\b(better|nicer|beautiful|professional|smart|cleaner|brighter|sharper|cinematic|polished|attractive|handsome|pretty)\b/i.test(value);
  }
  function isImageAnalysisRequest(text){
-  return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many)\b/i.test(String(text||''));
+  return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many|compare|comparison|differences?|similarities|which photo|these photos|these images|all photos|all images|between these)\b/i.test(String(text||''));
  }
  function isCasualImageMessage(text){
   return /^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|mambo|sasa|habari|thanks|thank you|okay|ok|alright|cool)[!.\s]*$/i.test(String(text||'').trim());
@@ -2528,12 +2530,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   for(const file of selected.slice(0,available)){
    try{
     const bitmap=await createImageBitmap(file);
-    const maxEdge=1280,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+    const maxEdge=1024,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
     const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
     const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-    let dataUrl=canvas.toDataURL('image/jpeg',0.66);
-    if(dataUrl.length>700000)dataUrl=canvas.toDataURL('image/jpeg',0.48);
-    if(dataUrl.length>900000){toast('One photo is too large after compression. Please choose a smaller photo.');continue}
+    let dataUrl=canvas.toDataURL('image/jpeg',0.5);
+    if(dataUrl.length>450000)dataUrl=canvas.toDataURL('image/jpeg',0.36);
+    if(dataUrl.length>600000){toast('One photo is too large after compression. Please choose a smaller photo.');continue}
     pendingImageData.push(dataUrl);added++;
    }catch(error){toast('Could not read '+(file.name||'one photo')+'. Try a JPG or PNG photo.');console.error(error)}
   }
