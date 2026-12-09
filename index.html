@@ -1195,6 +1195,8 @@ body.dark #unityPickerCancel{border-color:#4a4c52;color:#e6e8eb}
 .subscription-phone-label{display:block;font-size:12px;font-weight:650;margin:12px 0 5px}
 .subscription-status{min-height:20px;font-size:12px;line-height:1.5;color:var(--muted);margin-top:10px;white-space:pre-wrap}
 .subscription-status.error{color:#dc6b58}.subscription-status.success{color:#4baf78}
+.subscription-current{padding:11px 12px;margin:10px 0;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:12px;line-height:1.55;color:var(--text)}
+.subscription-current strong{font-weight:750}.subscription-current small{display:block;color:var(--muted);margin-top:3px}
 .subscription-modal-actions{display:flex;justify-content:space-between;gap:8px;margin-top:15px}
 #subscriptionPhone{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);outline:none}
 @media(max-width:700px){.subscription-plan{padding:12px}.subscription-modal-actions button{flex:1}}
@@ -1679,6 +1681,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <button class="subscription-plan" type="button" data-plan="business"><span><strong>Business</strong><small>Monthly subscription</small></span><span class="plan-price">KSh 1,000</span></button>
   </div>
   <p style="margin:0;font-size:11px;color:var(--muted)">Free plan — KSh 0. You can continue using the free plan without making a payment.</p>
+  <div id="currentSubscriptionInfo" class="subscription-current" aria-live="polite">Checking your current plan…</div>
   <label class="subscription-phone-label" for="subscriptionPhone">M-Pesa phone number</label>
   <input id="subscriptionPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 07XXXXXXXX or 2547XXXXXXXX">
   <div class="subscription-status" id="subscriptionStatus" role="status" aria-live="polite">Select a plan and enter the number registered with M-Pesa.</div>
@@ -2472,10 +2475,53 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function setSubscriptionStatus(message,type=''){
   const el=$('subscriptionStatus');el.textContent=message;el.className='subscription-status'+(type?' '+type:'');
  }
+ async function refreshSubscriptionSummary(){
+  const box=$('currentSubscriptionInfo');if(!box)return;
+  if(!authUser||!supabaseClient){box.textContent='Sign in to view your subscription.';return}
+  box.textContent='Checking your current plan…';
+  try{
+   const {data,error}=await supabaseClient.from('unity_ai_subscriptions').select('plan,status,expires_at').eq('user_id',authUser.id).maybeSingle();
+   if(error)throw error;
+   const active=Boolean(data&&data.status==='active'&&data.expires_at&&Date.parse(data.expires_at)>Date.now());
+   const plan=active?String(data.plan||'free'):'free';
+   const label=plan==='free'?'Free':plan.charAt(0).toUpperCase()+plan.slice(1);
+   box.innerHTML='<strong>Current plan: '+label+'</strong>';
+   const detail=document.createElement('small');
+   detail.textContent=active?'Active until '+new Date(data.expires_at).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'short'}):'Free access is active. Paid features require a confirmed subscription.';
+   box.append(detail);
+  }catch(error){
+   console.warn('UNITY AI subscription status could not be loaded:',error);
+   box.textContent='Your current plan could not be checked right now. Please try again shortly.';
+  }
+ }
+ async function pollMpesaPayment(checkoutRequestId){
+  if(!checkoutRequestId||!authUser||!supabaseClient)return;
+  for(let attempt=0;attempt<20;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   if(!authUser||!supabaseClient)return;
+   try{
+    const {data,error}=await supabaseClient.from('mpesa_payments').select('status,mpesa_receipt_number,subscription_plan,amount').eq('user_id',authUser.id).eq('checkout_request_id',checkoutRequestId).maybeSingle();
+    if(error)throw error;
+    if(data?.status==='paid'){
+     await refreshSubscriptionSummary();
+     setSubscriptionStatus('Payment confirmed. Your '+String(data.subscription_plan||'paid')+' subscription is active. M-Pesa receipt: '+String(data.mpesa_receipt_number||'confirmed')+'.','success');
+     $('startMpesaPayment').textContent='Payment confirmed';
+     return;
+    }
+    if(data?.status==='failed'){
+     setSubscriptionStatus('The payment was not completed. If you cancelled the M-Pesa prompt or had insufficient funds, you can try again when ready.','error');
+     $('startMpesaPayment').textContent='Try again';
+     return;
+    }
+   }catch(error){console.warn('UNITY AI payment status check failed:',error);}
+  }
+  setSubscriptionStatus('The M-Pesa request is still awaiting confirmation. If you completed payment, allow a little more time and reopen this screen to check your plan.','');
+ }
  function openSubscriptionModal(){
   if(!authUser){showAuthModal(true);setAuthMessage('Please sign in before choosing a subscription.');return}
   $('subscriptionBackdrop').classList.add('show');
   setSubscriptionStatus('Select a plan and enter the number registered with M-Pesa.');
+  refreshSubscriptionSummary();
  }
  function closeSubscriptionModal(){
   if(mpesaPaymentBusy)return;
@@ -2512,13 +2558,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     const message=String(result.error||'');
     if(/valid Kenyan mobile number/i.test(message))throw new Error('Enter a valid Kenyan M-Pesa number, for example 07XXXXXXXX.');
     if(/sign in|session is invalid/i.test(message))throw new Error('Your sign-in session could not be verified. Please sign in again.');
-    if(/Safaricom could not start|Could not connect to Safaricom/i.test(message))throw new Error('Safaricom Sandbox could not start the payment. Please try again later.');
+    if(/Safaricom could not start|Could not connect to Safaricom/i.test(message))throw new Error('Safaricom could not start the payment. Please try again later.');
     if(/Missing server configuration|Database request failed/i.test(message))throw new Error('The payment service needs a configuration check. No payment was confirmed.');
     throw new Error(message||'The payment could not be started. Please try again.');
    }
    const amount=Number(result.amount)||({basic:200,premium:500,business:1000}[selectedSubscriptionPlan]);
    setSubscriptionStatus('M-Pesa prompt sent for KSh '+amount.toLocaleString('en-KE')+'. Check your phone and enter your M-Pesa PIN. Your plan will activate only after payment is confirmed.','success');
    $('startMpesaPayment').textContent='Prompt sent';
+   pollMpesaPayment(result.checkoutRequestId);
   }catch(error){
    console.warn('UNITY AI M-Pesa initiation failed:',error);
    setSubscriptionStatus(error.message||'The payment could not be started. Please try again.','error');
