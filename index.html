@@ -95,7 +95,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
 .composer-tools{display:flex;gap:5px}.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
 .tool-btn:hover{background:var(--panel)}
-.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px}.image-preview.show{display:flex}.image-preview img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.image-preview span{font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}.voice-select#voiceStyle{max-width:100px}
+.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px;flex-wrap:wrap}.image-preview.show{display:flex}.preview-image-grid{display:flex;gap:7px;flex-wrap:wrap;max-width:100%}.preview-image-item{position:relative;width:54px;height:54px;flex:0 0 54px}.preview-image-item img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.preview-image-item button{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border:0;border-radius:50%;background:#222;color:#fff;font-size:14px;line-height:1;padding:0}.image-preview span{font-size:11px;color:var(--muted);flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview>button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}.voice-select#voiceStyle{max-width:100px}
 .voice-listening{color:#b45309!important;background:#fff7ed!important}
 .send-btn{border:0;background:var(--gold);color:#171717;border-radius:10px;padding:8px 15px;font-weight:750}
 .send-btn:disabled{opacity:.5;cursor:wait}
@@ -1465,7 +1465,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   <div class="composer-wrap">
    <div class="composer">
     <div class="edit-notice" id="editNotice" hidden>Editing a sent message <button type="button" id="cancelEdit">Cancel</button></div>
-    <div class="image-preview" id="imagePreview"><img id="previewImage" alt="Image ready to send"><span id="fileName">Image attached</span><button type="button" id="removeImage" aria-label="Remove attached image">Remove</button></div>
+    <div class="image-preview" id="imagePreview"><div class="preview-image-grid" id="previewImageGrid"></div><span id="fileName">Images attached</span><button type="button" id="removeImage" aria-label="Remove all attached images">Remove all</button></div>
     <textarea id="prompt" rows="1" placeholder="Message UNITY AI..." aria-label="Message UNITY AI"></textarea>
     <div class="composer-bottom">
      <div class="composer-tools">
@@ -1476,7 +1476,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
         <button type="button" id="cameraOption"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13.5" r="3.5"/></svg></span><span>Take a photo</span></button>
        </div>
       </div>
-      <input type="file" id="galleryInput" accept="image/*" hidden>
+      <input type="file" id="galleryInput" accept="image/*" multiple hidden>
       <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
       <button class="tool-btn voice-button" id="voiceButton" type="button" title="Speak your message" aria-label="Speak your message"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg></button>
       <select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select><select class="voice-select" id="voiceStyle" aria-label="Read aloud voice style" title="Read aloud voice style"><option value="breeze">Breeze</option><option value="cove">Cove</option><option value="arbor">Arbor</option><option value="ember">Ember</option><option value="juniper">Juniper</option><option value="maple">Maple</option><option value="sol">Sol</option><option value="spruce">Spruce</option><option value="vale">Vale</option><option value="quartz">Quartz</option><option value="ripple">Ripple</option><option value="vesper">Vesper</option><option value="willow">Willow</option><option value="stone">Stone</option><option value="gleam">Gleam</option><option value="meridian">Meridian</option><option value="bossa">Bossa</option><option value="tempo">Tempo</option><option value="beacon">Beacon</option><option value="delta">Delta</option><option value="cinder">Cinder</option></select>
@@ -1748,7 +1748,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
- let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=null,recognition=null,listening=false;
+ let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,busy=false,editTarget=null,pendingImageData=[],recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
  let pendingRenameId=null;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
@@ -2019,7 +2019,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function closeArchive(fromPop=false){if(!$('archiveBackdrop').hidden){if(!fromPop)popUnityNav();$('archiveBackdrop').hidden=true}}
  function shareConversation(chat){if(!chat)return;const body=(chat.messages||[]).map(m=>(m.role==='assistant'?'UNITY AI':'You')+': '+(m.text||'[Image attachment]')).join('\n\n');const payload={title:(chat.title||'UNITY AI conversation'),text:body+'\n\nShared from UNITY AI'};if(navigator.share){navigator.share(payload).then(()=>toast('Share sheet opened.')).catch(err=>{if(err?.name!=='AbortError')copyConversationText(payload.text)})}else copyConversationText(payload.text)}
  async function copyConversationText(text){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy not available')}toast('Conversation copied. You can paste it anywhere.')}catch{toast('Sharing is unavailable in this browser.')}}
- function showUploadedFiles(chat){const list=$('uploadedFilesList');list.innerHTML='';const files=[];(chat.messages||[]).forEach((m,index)=>{if(m.imageData)files.push({imageData:m.imageData,index,text:m.text||'Image attachment'})});$('filesTitle').textContent='Uploaded files';if(!files.length){const empty=document.createElement('div');empty.className='action-empty';empty.textContent='No images or uploaded files in this conversation.';list.append(empty)}files.forEach(file=>{const row=document.createElement('div');row.className='action-list-row file-gallery-row';const img=document.createElement('img');img.src=file.imageData;img.alt='Uploaded image';const main=document.createElement('span');main.className='action-list-row-main';const title=document.createElement('strong');title.textContent='Image attachment';const desc=document.createElement('small');desc.textContent=file.text.slice(0,90);main.append(title,desc);const view=document.createElement('button');view.type='button';view.textContent='View';view.onclick=()=>{const w=window.open();if(w){w.document.write('<title>UNITY AI attachment</title><img src="'+file.imageData+'" style="max-width:100%;height:auto">');w.document.close()}else toast('Allow pop-ups to view this image.')} ;row.append(img,main,view);list.append(row)});$('filesBackdrop').hidden=false;pushUnityNav('uploaded-files')}
+ function showUploadedFiles(chat){const list=$('uploadedFilesList');list.innerHTML='';const files=[];(chat.messages||[]).forEach((m,index)=>messageImages(m).forEach(imageData=>files.push({imageData,index,text:m.text||'Image attachment'})));$('filesTitle').textContent='Uploaded files';if(!files.length){const empty=document.createElement('div');empty.className='action-empty';empty.textContent='No images or uploaded files in this conversation.';list.append(empty)}files.forEach(file=>{const row=document.createElement('div');row.className='action-list-row file-gallery-row';const img=document.createElement('img');img.src=file.imageData;img.alt='Uploaded image';const main=document.createElement('span');main.className='action-list-row-main';const title=document.createElement('strong');title.textContent='Image attachment';const desc=document.createElement('small');desc.textContent=file.text.slice(0,90);main.append(title,desc);const view=document.createElement('button');view.type='button';view.textContent='View';view.onclick=()=>{const w=window.open();if(w){w.document.write('<title>UNITY AI attachment</title><img src="'+file.imageData+'" style="max-width:100%;height:auto">');w.document.close()}else toast('Allow pop-ups to view this image.')} ;row.append(img,main,view);list.append(row)});$('filesBackdrop').hidden=false;pushUnityNav('uploaded-files')}
  function closeFiles(fromPop=false){if(!$('filesBackdrop').hidden){if(!fromPop)popUnityNav();$('filesBackdrop').hidden=true}}
  function showFind(chat){$('findChatInput').value='';$('findResults').innerHTML='<div class="action-empty">Enter a word or phrase to search.</div>';pendingFindChatId=String(chat.id);$('findBackdrop').hidden=false;pushUnityNav('find-in-chat');setTimeout(()=>$('findChatInput').focus(),80)}
  let pendingFindChatId=null;
@@ -2165,7 +2165,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   c.messages.forEach((m,index)=>{const row=document.createElement('div');row.className='message '+(m.role==='user'?'user':'assistant');row.dataset.messageIndex=String(index);row.dataset.chatId=String(c.id);
    if(m.role!=='user'){row.append(createAiMark())}
    const bubble=document.createElement('div');bubble.className='bubble';
-   if(m.imageData){const image=document.createElement('img');image.className='message-image';image.src=m.imageData;image.alt=m.role==='user'?'Image attached by user':'Image created or edited by UNITY AI';bubble.append(image)}
+   messageImages(m).forEach((imageData,imageIndex)=>{const image=document.createElement('img');image.className='message-image';image.src=imageData;image.alt=(m.role==='user'?'Attached photo ':'Generated image ')+(imageIndex+1);bubble.append(image)})
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
    if(m.role==='user'){
     row.append(bubble);
@@ -2187,10 +2187,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     const copy=document.createElement('button');copy.type='button';copy.className='read-aloud-btn response-copy-btn';copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';copy.setAttribute('aria-label','Copy entire response');copy.title='Copy';
     copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(m.text||'');else{const area=document.createElement('textarea');area.value=m.text||'';area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Copy unavailable')}toast('Response copied.')}catch(error){toast('Could not copy. Please select the response manually.')}};
     tools.append(copy);
-    if(m.imageData){
+    if(messageImages(m).length){
      const downloadImage=document.createElement('button');downloadImage.type='button';downloadImage.className='image-action-btn';downloadImage.title='Download image';downloadImage.setAttribute('aria-label','Download image');
      downloadImage.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M5 17v3h14v-3"/></svg><span>Download</span>';
-     downloadImage.onclick=()=>downloadImageToDevice(m.imageData);
+     downloadImage.onclick=()=>messageImages(m).forEach((data,index)=>setTimeout(()=>downloadImageToDevice(data),index*250));
      tools.append(downloadImage);
      const savePhone=document.createElement('button');savePhone.type='button';savePhone.className='image-action-btn';savePhone.title='Save image to phone';savePhone.setAttribute('aria-label','Save image to phone');
      savePhone.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>Save to phone</span>';
@@ -2222,7 +2222,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(!authUser||!supabaseClient)throw new Error('Please sign in to use UNITY AI.');
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
-   const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageData:m.role==='user'?(m.imageData||undefined):undefined}));
+   const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageDataList:m.role==='user'?messageImages(m):[]}));
    const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({stream:true,messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
    if(!result.ok){const errorData=await result.json().catch(()=>({}));throw new Error(errorData.error||errorData.message||('Server error '+result.status))}
    let replyText='';
@@ -2281,42 +2281,42 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function addMessage(text,imageData=null){
   if(busy)return;
   let c=current();if(!c){createChat();c=current()}
-  const chatId=c.id;c.messages.push({role:'user',text,imageData:imageData||undefined,at:now()});
+  const chatId=c.id;const images=Array.isArray(imageData)?imageData.filter(Boolean):(imageData?[imageData]:[]);
+  c.messages.push({role:'user',text,imageData:images.length===1?images[0]:undefined,imageDataList:images.length>1?images:undefined,at:now()});
   if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
   c.updatedAt=now();save();renderList();renderMessages();await requestReply(chatId);
  }
  function beginEdit(chatId,index){
   if(busy){toast('Please wait for UNITY AI to finish responding.');return}
   const c=chats.find(x=>x.id===chatId),m=c?.messages[index];if(!m||m.role!=='user')return;
-  editTarget={chatId,index};pendingImageData=m.imageData||null;prompt.value=m.text||'';
-  if(pendingImageData){$('previewImage').src=pendingImageData;$('fileName').textContent='Photo attached to this message';$('imagePreview').classList.add('show')}
-  else{$('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent=''}
+  editTarget={chatId,index};pendingImageData=messageImages(m);prompt.value=m.text||'';renderComposerPreview();
   prompt.focus();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
   $('editNotice').hidden=false;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
   toast('Edit your message, then tap Save & Resend.');
  }
  function cancelEdit(){
-  editTarget=null;pendingImageData=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
-  $('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent='';$('galleryInput').value='';$('cameraInput').value='';
+  editTarget=null;pendingImageData=[];prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;clearImagePreview();
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
  }
  async function saveEditedMessage(text){
   const target=editTarget,c=target&&chats.find(x=>x.id===target.chatId);
   if(!c){cancelEdit();return}
   if(!text.trim())return;
-  const editedMessage=c.messages[target.index];
-  const retainedImage=pendingImageData||null;
+  const retainedImages=pendingImageData.slice();
   c.messages=c.messages.slice(0,target.index+1);
   c.messages[target.index].text=text.trim();
-  if(retainedImage)c.messages[target.index].imageData=retainedImage;else delete c.messages[target.index].imageData;
+  delete c.messages[target.index].imageData;delete c.messages[target.index].imageDataList;
+  if(retainedImages.length===1)c.messages[target.index].imageData=retainedImages[0];
+  else if(retainedImages.length>1)c.messages[target.index].imageDataList=retainedImages;
   c.messages[target.index].at=now();c.updatedAt=now();
   editTarget=null;pendingImageData=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
   $('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent='';$('galleryInput').value='';$('cameraInput').value='';
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   save();renderList();if(currentId===target.chatId)renderMessages();
   toast('Message updated. Getting a new response...');
-  if(retainedImage&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
-   await requestImageAction(target.chatId,text,retainedImage,'edit');
+  if(retainedImages.length&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
+   if(retainedImages.length>4){toast('The photo editor can currently use up to 4 reference photos. Remove one photo to edit with the others.');return}
+   await requestImageAction(target.chatId,text,retainedImages,'edit');
   }else{
    await requestReply(target.chatId);
   }
@@ -2343,10 +2343,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function resizeImageForEdit(dataUrl){
   const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
-  const scale=Math.min(1,1024/bitmap.width,1024/bitmap.height);
+  const scale=Math.min(1,510/bitmap.width,510/bitmap.height);
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-  return canvas.toDataURL('image/jpeg',0.92);
+  return canvas.toDataURL('image/jpeg',0.9);
  }
  async function requestImageAction(chatId,text,imageData,action){
   if(busy)return;
@@ -2359,8 +2359,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(!authUser||!supabaseClient)throw new Error('Please sign in to create or edit images.');
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
-   const editImage=action==='edit'?await resizeImageForEdit(imageData):undefined;
-   const response=await fetch(IMAGE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({action,prompt:text,steps:4,imageData:editImage})});
+   const editImages=action==='edit'?await Promise.all((Array.isArray(imageData)?imageData:[imageData]).slice(0,4).map(resizeImageForEdit)):undefined;
+   const response=await fetch(IMAGE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({action,prompt:text,steps:4,imageDataList:editImages})});
    const responseText=await response.text();let data;
    try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The image service returned an invalid response. Please try again.')}
    if(!response.ok||!data.success){
@@ -2380,7 +2380,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function addImageActionMessage(text,imageData,action){
   let c=current();if(!c){createChat();c=current()}
-  const chatId=c.id;c.messages.push({role:'user',text,imageData:imageData||undefined,at:now()});
+  const images=Array.isArray(imageData)?imageData.filter(Boolean):(imageData?[imageData]:[]);
+  const chatId=c.id;c.messages.push({role:'user',text,imageData:images.length===1?images[0]:undefined,imageDataList:images.length>1?images:undefined,at:now()});
   if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
   c.updatedAt=now();save();renderList();renderMessages();await requestImageAction(chatId,text,imageData,action);
  }
@@ -2388,21 +2389,25 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(busy)return;
   const text=prompt.value.trim();
   if(editTarget){if(!text)return;saveEditedMessage(text);return}
-  if(!text&&!pendingImageData)return;
-  let imageData=pendingImageData;
-  const messageText=text||(imageData?'Please describe this image.':'');
-  if(!imageData&&text&&(isImageEditRequest(text)||isImageAnalysisRequest(text))){
+  if(!text&&!pendingImageData.length)return;
+  let images=pendingImageData.slice();
+  if(!images.length&&text&&(isImageEditRequest(text)||isImageAnalysisRequest(text))){
    const activeChat=chats.find(c=>c.id===currentId);
-   const previousImage=[...(activeChat?.messages||[])].reverse().find(m=>m.imageData);
-   if(previousImage)imageData=previousImage.imageData;
+   const previousImage=[...(activeChat?.messages||[])].reverse().find(m=>messageImages(m).length);
+   if(previousImage)images=messageImages(previousImage);
   }
-  pendingImageData=null;clearImagePreview();prompt.value='';prompt.style.height='auto';
-  if(imageData&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
-   addImageActionMessage(messageText,imageData,'edit');return
+  const messageText=text||(images.length?'Please describe these '+images.length+' photos.':'');
+  if(images.length&&text&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)&&images.length>4){
+   toast('You can upload 5 photos for UNITY AI to analyse, but the current photo editor supports up to 4 reference photos. Remove one photo to edit.');
+   return;
   }
-  if(!imageData&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
-  if(!imageData&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
-  addMessage(messageText,imageData);
+  pendingImageData=[];clearImagePreview();prompt.value='';prompt.style.height='auto';
+  if(images.length&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
+   addImageActionMessage(messageText,images,'edit');return
+  }
+  if(!images.length&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
+  if(!images.length&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
+  addMessage(messageText,images);
  }
  function showMenu(id,anchor){
   menuChatId=id;const r=anchor.getBoundingClientRect(),m=$('contextMenu'),c=chats.find(x=>x.id===id),meta=chatMetaFor(id);
@@ -2494,25 +2499,49 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  document.addEventListener('click',event=>{
   if(!$('attachmentMenu').contains(event.target)&&!$('attachmentButton').contains(event.target))$('attachmentMenu').hidden=true;
  });
- function clearImagePreview(){pendingImageData=null;$('galleryInput').value='';$('cameraInput').value='';$('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent=''}
- $('removeImage').onclick=clearImagePreview;
- async function prepareImage(file){
-  if(!file)return;
-  if(appPrefs.visualAnswers==='off'){toast('Visual answers are turned off. Enable them in Settings to attach a photo.');return}
-  if(!file.type.startsWith('image/')){toast('Please choose an image file.');return}
-  try{
-   const bitmap=await createImageBitmap(file);
-   const maxEdge=1280,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
-   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-   const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-   let dataUrl=canvas.toDataURL('image/jpeg',0.72);
-   if(dataUrl.length>1200000)dataUrl=canvas.toDataURL('image/jpeg',0.58);
-   if(dataUrl.length>1500000){toast('This image is too large. Please choose a smaller photo.');return}
-   pendingImageData=dataUrl;$('previewImage').src=dataUrl;$('fileName').textContent=file.name||'Image attached';$('imagePreview').classList.add('show');toast('Image ready. Add a question or tap Send.');
-  }catch(error){toast('Could not read this image. Try a JPG or PNG photo.');console.error(error)}
+ function messageImages(message){
+  if(Array.isArray(message?.imageDataList))return message.imageDataList.filter(value=>typeof value==='string'&&value.startsWith('data:image/'));
+  return typeof message?.imageData==='string'&&message.imageData.startsWith('data:image/')?[message.imageData]:[];
  }
- $('galleryInput').onchange=()=>prepareImage($('galleryInput').files[0]);
- $('cameraInput').onchange=()=>prepareImage($('cameraInput').files[0]);
+ function renderComposerPreview(){
+  const grid=$('previewImageGrid');grid.innerHTML='';
+  pendingImageData.forEach((data,index)=>{
+   const item=document.createElement('div');item.className='preview-image-item';
+   const image=document.createElement('img');image.src=data;image.alt='Selected photo '+(index+1);
+   const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove photo '+(index+1));
+   remove.onclick=()=>{pendingImageData.splice(index,1);renderComposerPreview()};
+   item.append(image,remove);grid.append(item);
+  });
+  $('fileName').textContent=pendingImageData.length+' of 5 photos selected';
+  $('imagePreview').classList.toggle('show',pendingImageData.length>0);
+ }
+ function clearImagePreview(){pendingImageData=[];$('galleryInput').value='';$('cameraInput').value='';renderComposerPreview()}
+ $('removeImage').onclick=clearImagePreview;
+ async function prepareImages(files){
+  const selected=Array.from(files||[]).filter(file=>file&&file.type.startsWith('image/'));
+  if(!selected.length)return;
+  if(appPrefs.visualAnswers==='off'){toast('Visual answers are turned off. Enable them in Settings to attach photos.');return}
+  const available=5-pendingImageData.length;
+  if(available<=0){toast('You can attach a maximum of 5 photos per message.');return}
+  if(selected.length>available)toast('Only '+available+' more photo'+(available===1?'':'s')+' can be added. Maximum is 5.');
+  let added=0;
+  for(const file of selected.slice(0,available)){
+   try{
+    const bitmap=await createImageBitmap(file);
+    const maxEdge=1280,scale=Math.min(1,maxEdge/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+    let dataUrl=canvas.toDataURL('image/jpeg',0.66);
+    if(dataUrl.length>700000)dataUrl=canvas.toDataURL('image/jpeg',0.48);
+    if(dataUrl.length>900000){toast('One photo is too large after compression. Please choose a smaller photo.');continue}
+    pendingImageData.push(dataUrl);added++;
+   }catch(error){toast('Could not read '+(file.name||'one photo')+'. Try a JPG or PNG photo.');console.error(error)}
+  }
+  renderComposerPreview();
+  if(added)toast(added+' photo'+(added===1?'':'s')+' ready. You can add up to '+(5-pendingImageData.length)+' more.');
+ }
+ $('galleryInput').onchange=()=>{prepareImages($('galleryInput').files);$('galleryInput').value=''};
+ $('cameraInput').onchange=()=>{prepareImages($('cameraInput').files);$('cameraInput').value=''};
  function startVoice(){
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){toast('Voice typing is not supported in this browser. Try Chrome on Android.');return}
