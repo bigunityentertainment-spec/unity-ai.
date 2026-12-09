@@ -2052,7 +2052,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function renderInlineText(parent,text){
   // Safe inline Markdown with official brand icons for recognized social platforms.
-  const pattern=/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/g;let last=0,match;
+  const pattern=/(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<>)]+|\x60[^\x60]+\x60|\*\*[^*]+\*\*|\*[^*]+\*)/g;let last=0,match;
   const socialBrands=[
    {name:'Facebook',hosts:['facebook.com','fb.com'],color:'#1877F2',path:'M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.019 4.388 11.02 10.125 11.888v-8.408H7.078v-3.48h3.047V9.42c0-3.017 1.792-4.687 4.533-4.687 1.312 0 2.686.236 2.686.236v2.973h-1.513c-1.49 0-1.955.93-1.955 1.886v2.265h3.328l-.532 3.48h-2.796v8.408C19.612 23.093 24 18.092 24 12.073z'},
    {name:'Instagram',hosts:['instagram.com'],color:'#E4405F',path:'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z'},
@@ -2064,9 +2064,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   ];
   while((match=pattern.exec(text))){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));
    const token=match[0];let node;
-   const link=token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+   const markdownLink=token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+   const rawUrl=/^https?:\/\//i.test(token)?token.replace(/[.,!?;:]+$/,''):'';
+   const link=markdownLink|| (rawUrl?[rawUrl.slice(0,rawUrl.indexOf('://')+3).length? 'Website':'Website',rawUrl]:null);
    if(link){
-    const label=link[1],url=link[2];let host='';
+    const label=markdownLink?markdownLink[1]:'Website',url=markdownLink?markdownLink[2]:rawUrl;let host='';
     try{host=new URL(url).hostname.toLowerCase().replace(/^www\./,'')}catch{}
     const brand=socialBrands.find(item=>item.hosts.some(domain=>host===domain||host.endsWith('.'+domain)));
     node=document.createElement('a');node.href=url;node.target='_blank';node.rel='noopener noreferrer';
