@@ -2164,12 +2164,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
    if(m.role==='user'){
     const wrap=document.createElement('div');wrap.className='user-message-wrap';wrap.append(bubble);
-    const edit=document.createElement('button');edit.type='button';edit.className='edit-message-btn';edit.textContent='✎  Edit';edit.setAttribute('aria-label','Edit sent message');edit.onclick=()=>beginEdit(c.id,index);wrap.append(edit);row.append(wrap);
+    row.append(bubble);
     let holdTimer=null;
-    const revealEdit=()=>{wrap.classList.add('edit-ready');holdTimer=null};
-    bubble.addEventListener('touchstart',()=>{holdTimer=setTimeout(revealEdit,600)},{passive:true});
+    const openMessageEditor=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}beginEdit(c.id,index)};
+    bubble.addEventListener('touchstart',()=>{holdTimer=setTimeout(openMessageEditor,600)},{passive:true});
     ['touchend','touchmove','touchcancel'].forEach(type=>bubble.addEventListener(type,()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}},{passive:true}));
-    bubble.addEventListener('contextmenu',event=>{event.preventDefault();revealEdit()});
+    bubble.addEventListener('contextmenu',event=>{event.preventDefault();openMessageEditor()});
     messages.append(row);
    }else{
     row.append(bubble);
@@ -2278,12 +2278,16 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function beginEdit(chatId,index){
   if(busy){toast('Please wait for UNITY AI to finish responding.');return}
   const c=chats.find(x=>x.id===chatId),m=c?.messages[index];if(!m||m.role!=='user')return;
-  editTarget={chatId,index};prompt.value=m.text;prompt.focus();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
+  editTarget={chatId,index};pendingImageData=m.imageData||null;prompt.value=m.text||'';
+  if(pendingImageData){$('previewImage').src=pendingImageData;$('fileName').textContent='Photo attached to this message';$('imagePreview').classList.add('show')}
+  else{$('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent=''}
+  prompt.focus();prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px';
   $('editNotice').hidden=false;$('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';$('chatScroll').scrollTop=$('chatScroll').scrollHeight;
   toast('Edit your message, then tap Save & Resend.');
  }
  function cancelEdit(){
-  editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
+  editTarget=null;pendingImageData=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
+  $('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent='';$('galleryInput').value='';$('cameraInput').value='';
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
  }
  async function saveEditedMessage(text){
@@ -2291,10 +2295,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(!c){cancelEdit();return}
   if(!text.trim())return;
   const editedMessage=c.messages[target.index];
-  const retainedImage=editedMessage.imageData||null;
+  const retainedImage=pendingImageData||null;
   c.messages=c.messages.slice(0,target.index+1);
-  c.messages[target.index].text=text.trim();c.messages[target.index].at=now();c.updatedAt=now();
-  editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
+  c.messages[target.index].text=text.trim();
+  if(retainedImage)c.messages[target.index].imageData=retainedImage;else delete c.messages[target.index].imageData;
+  c.messages[target.index].at=now();c.updatedAt=now();
+  editTarget=null;pendingImageData=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
+  $('imagePreview').classList.remove('show');$('previewImage').removeAttribute('src');$('fileName').textContent='';$('galleryInput').value='';$('cameraInput').value='';
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   save();renderList();if(currentId===target.chatId)renderMessages();
   toast('Message updated. Getting a new response...');
