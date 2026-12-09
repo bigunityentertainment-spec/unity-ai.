@@ -1634,11 +1634,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 
     <div class="settings-card settings-card-single">
      <div class="settings-row settings-toggle-row">
-      <div><label for="emailUpdatesToggle">Product updates by email</label><small>Optional feature announcements and service news.</small></div>
+      <div><label for="emailUpdatesToggle">Email notifications</label><small>Receive new features, announcements, scheduled maintenance and maintenance-completion updates by email.</small></div>
       <label class="settings-switch"><input id="emailUpdatesToggle" type="checkbox"><span class="settings-switch-track" aria-hidden="true"></span></label>
      </div>
     </div>
-    <p class="settings-explainer">You can turn these emails off here or unsubscribe directly from an update email.</p>
+    <p class="settings-explainer">Manage product and service update emails here or unsubscribe from any update email. Personal task-completion alerts remain in the app.</p>
 
     <div class="settings-card settings-card-stacked">
      <div class="settings-row settings-toggle-row unavailable-row">
@@ -1800,7 +1800,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
- let notificationItems=[],notificationAdmin=false;
+ let notificationItems=[],notificationAdmin=false,notificationChannel=null;
  let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,activeRequests=new Set(),editTarget=null,pendingImageData=[],recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
  let pendingRenameId=null;
@@ -1965,7 +1965,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    catch(error){toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
   }
   currentId=null;renderList();renderMessages();
-  if(user)loadNotificationData();else{notificationItems=[];renderNotificationBell()}
+  if(user){loadNotificationData().then(subscribeNotificationUpdates)}else{if(notificationChannel){supabaseClient?.removeChannel(notificationChannel);notificationChannel=null}notificationItems=[];renderNotificationBell()}
  }
  async function submitAuth(){
   if(authBusy)return;
@@ -2272,6 +2272,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function syncSendButton(){ $('sendButton').disabled=activeRequests.has(currentId); }
  function createChat(){resetComposerOnSwitch();const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();syncSendButton();closeSide();prompt.focus()}
  function openChat(id,unlocked=false){if(!unlocked&&chatMetaFor(id).locked){showUnlockChat(id);return}resetComposerOnSwitch();currentId=id;renderList();renderMessages();syncSendButton();closeSide()}
+ async function notifyTaskCompletion(chatId){
+  if(!authUser||!supabaseClient)return;
+  try{
+   const {error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'task-complete',chatTitle:(chats.find(chat=>chat.id===chatId)?.title||'Your conversation').slice(0,100)}});
+   if(error)console.warn('Task completion notification could not be created:',error.message);
+  }catch(error){console.warn('Task completion notification could not be created:',error?.message||error)}
+ }
  async function requestReply(chatId){
   if(activeRequests.has(chatId))return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
@@ -2328,6 +2335,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     else live.messages.push({role:'assistant',text:replyText,at:now()});
     live.updatedAt=now();save();
    }
+   await notifyTaskCompletion(chatId);
   }catch(error){
    let errorMessage=error.message||'Please try again.';
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
@@ -2428,6 +2436,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    }
    if(typeof data.imageData!=='string'||!data.imageData.startsWith('data:image/'))throw new Error('The image service returned no usable image.');
    const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:action==='edit'?'Here is your edited image.':'Here is your generated image.',imageData:data.imageData,at:now()});live.updatedAt=now();save()}
+   await notifyTaskCompletion(chatId);
   }catch(error){
    let message=error.message||'Please try again.';
    if(error instanceof TypeError)message='Network connection failed while contacting the image service. Check your internet connection.';
@@ -2532,6 +2541,20 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
  $('themeTop').onclick=()=>{const next=themeMode==='dark'?'light':themeMode==='light'?'system':'dark';applyTheme(next)};
 
+ function subscribeNotificationUpdates(){
+  if(!authUser||!supabaseClient)return;
+  if(notificationChannel)supabaseClient.removeChannel(notificationChannel);
+  const subscribedUserId=authUser.id;
+  notificationChannel=supabaseClient.channel('unity-ai-notifications-'+subscribedUserId)
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'unity_ai_notifications',filter:'user_id=eq.'+subscribedUserId},payload=>{
+    if(authUser?.id!==subscribedUserId||!payload.new)return;
+    if(!notificationItems.some(item=>item.id===payload.new.id)){
+     notificationItems.unshift(payload.new);notificationItems=notificationItems.slice(0,50);
+     renderNotificationBell();renderNotificationList();
+     toast(payload.new.title||'New UNITY AI notification');
+    }
+   }).subscribe();
+ }
  async function loadNotificationData(){
   if(!authUser||!supabaseClient){notificationItems=[];notificationAdmin=false;renderNotificationBell();return}
   const [noticeResult,prefResult,adminResult]=await Promise.all([
