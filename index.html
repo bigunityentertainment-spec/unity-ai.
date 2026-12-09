@@ -2701,5 +2701,37 @@ body{background:var(--bg)}.app,.main{background:var(--bg)}
 @media(max-width:700px){.welcome-actions{gap:9px;margin:21px 0 17px}.welcome-actions button{min-height:44px;padding:0 15px;font-size:13px}}
 </style>
 
+
+<style id="unity-mobile-polish-v1">
+/* Final mobile polish: remove conflicting legacy spacing and duplicate send glyph. */
+@media(max-width:700px){
+ .chat-scroll{display:flex;flex-direction:column;justify-content:flex-start;padding:8px 18px 12px;min-height:0}
+ .welcome{flex:0 0 auto;width:100%;max-width:520px;margin:0 auto;padding:clamp(30px,5vh,54px) 5px 22px}
+ .welcome-logo{width:62px;height:62px;margin:0 auto 16px}
+ .welcome h1{font-size:clamp(24px,6vw,28px);line-height:1.2;margin:0 0 9px;letter-spacing:-.65px}
+ .welcome p{font-size:13px;line-height:1.5;margin:0 0 19px}
+ .welcome-actions{gap:8px;margin:0 0 16px}
+ .welcome-actions button{min-height:42px;padding:0 13px;font-size:12.5px;border-radius:22px}
+ .suggestions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .suggestion{min-height:64px;padding:11px;border-radius:14px;font-size:12.5px;line-height:1.4}
+ .composer-wrap{padding-left:12px;padding-right:12px}
+ .composer{min-height:60px;border-radius:30px;padding:7px 8px}
+ .composer .send-btn{width:42px!important;min-width:42px!important;height:42px!important}
+ .composer .send-btn::after{content:none!important;display:none!important}
+ .composer .send-btn svg{display:block;width:22px;height:22px}
+}
+@media(max-width:380px){
+ .welcome{padding-top:24px}
+ .welcome-actions{flex-wrap:nowrap}
+ .welcome-actions button{padding:0 10px;font-size:11.5px}
+ .suggestions{grid-template-columns:1fr}
+ .suggestion{min-height:48px}
+}
+@media(display-mode:standalone) and (max-width:700px){
+ .main{padding-top:env(safe-area-inset-top)}
+ .topbar{border-bottom:0}
+}
+</style>
+
 </body>
 </html>
