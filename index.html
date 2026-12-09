@@ -1565,6 +1565,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <label class="setting-label" for="announcementMessage">Message</label>
    <textarea class="setting-input" id="announcementMessage" rows="4" maxlength="2000" placeholder="Write your update for users..."></textarea>
    <button class="gold-btn setting-save" id="publishAnnouncement" type="button">Publish announcement</button>
+   <button class="secondary setting-save" id="sendTestEmail" type="button">Send test email to admin</button>
    <p class="setting-help" id="announcementStatus" role="status" aria-live="polite"></p>
   </section>
  </section>
@@ -2618,6 +2619,16 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   $('notificationsBackdrop').hidden=false;await loadNotificationData();
  }
  function closeNotifications(){$('notificationsBackdrop').hidden=true}
+ async function sendAdminTestEmail(){
+  if(!authUser||!notificationAdmin)return;
+  const button=$('sendTestEmail');button.disabled=true;$('announcementStatus').textContent='Sending a private test email to the configured administrator address...';
+  try{
+   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'test-email'}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   $('announcementStatus').textContent='Test email accepted by Resend for '+(data.sentTo||'the administrator email')+'. Check that inbox and its spam folder.';
+  }catch(error){$('announcementStatus').textContent=error.message||'The test email could not be sent.'}
+  finally{button.disabled=false}
+ }
  async function publishAnnouncement(){
   if(!authUser||!notificationAdmin)return;
   const title=$('announcementTitle').value.trim(),message=$('announcementMessage').value.trim();
@@ -2641,6 +2652,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('markAllNotificationsRead').onclick=markAllNotificationsRead;
  $('emailUpdatesToggle').addEventListener('change',saveNotificationPreferences);
  $('publishAnnouncement').onclick=publishAnnouncement;
+ $('sendTestEmail').onclick=sendAdminTestEmail;
  $('closeSettings').onclick=()=>closeSettingsScreen();
  $('settingsBackdrop').addEventListener('click',e=>{if(e.target===$('settingsBackdrop'))closeSettingsScreen()});
  $('trashButton').onclick=showTrash;$('closeTrash').onclick=()=>closeTrashScreen();$('archiveButton').onclick=showArchive;$('closeArchive').onclick=()=>closeArchive();
