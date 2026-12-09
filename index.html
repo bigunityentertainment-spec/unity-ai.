@@ -2290,12 +2290,19 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const target=editTarget,c=target&&chats.find(x=>x.id===target.chatId);
   if(!c){cancelEdit();return}
   if(!text.trim())return;
+  const editedMessage=c.messages[target.index];
+  const retainedImage=editedMessage.imageData||null;
   c.messages=c.messages.slice(0,target.index+1);
   c.messages[target.index].text=text.trim();c.messages[target.index].at=now();c.updatedAt=now();
   editTarget=null;prompt.value='';prompt.style.height='auto';$('editNotice').hidden=true;
   $('sendButton').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   save();renderList();if(currentId===target.chatId)renderMessages();
-  toast('Message updated. Getting a new response...');await requestReply(target.chatId);
+  toast('Message updated. Getting a new response...');
+  if(retainedImage&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
+   await requestImageAction(target.chatId,text,retainedImage,'edit');
+  }else{
+   await requestReply(target.chatId);
+  }
  }
  function isImageEditRequest(text){
   const value=String(text||'').trim();
