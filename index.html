@@ -2521,6 +2521,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 
  $('continueAccount').onclick=()=>{const email=localStorage.getItem('unity_ai_last_email')||'';$('accountEmail').value=email;$('authChoice').hidden=true;$('authEmailPanel').hidden=false;authMode='login';renderAuthMode();if(email)$('accountPassword').focus();else $('accountEmail').focus();};
  $('loginAnotherWay').onclick=()=>{authMode='login';renderAuthMode();$('accountEmail').focus();};
+ $('loginAnotherWay').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();authMode='login';$('authChoice').hidden=true;$('authEmailPanel').hidden=false;renderAuthMode();$('accountEmail').focus();},true);
  $('authBackToChoices').onclick=()=>{if(!authUser){$('authEmailPanel').hidden=true;$('authChoice').hidden=false;setAuthMessage('');}};
  $('continueGoogle').onclick=async()=>{if(!supabaseClient){$('authChoiceMessage').textContent='Authentication is unavailable. Check your connection.';return;}$('continueGoogle').disabled=true;$('authChoiceMessage').textContent='Connecting to Google…';try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(error){$('authChoiceMessage').textContent=error.message||'Google sign-in is not configured yet.';$('continueGoogle').disabled=false;}};
  $('accountButton').onclick=()=>showAuthModal(false);
