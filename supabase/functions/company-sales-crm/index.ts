@@ -1,7 +1,7 @@
 // UNITY AI internal sales CRM API. Admin allowlist only; never expose service-role access to browsers.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
-const URL = Deno.env.get("SUPABASE_URL") ?? "";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const ALLOWLIST = (Deno.env.get("UNITY_PLATFORM_ADMIN_EMAILS") ?? "").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
@@ -11,7 +11,7 @@ const str=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
 async function admin(req:Request){
  const auth=req.headers.get("Authorization")??"";
  if(!auth.startsWith("Bearer "))throw new Error("Sign in first.");
- const res=await fetch(URL+"/auth/v1/user",{headers:{apikey:ANON,Authorization:auth},signal:AbortSignal.timeout(6000)});
+ const res=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:ANON,Authorization:auth},signal:AbortSignal.timeout(6000)});
  if(!res.ok)throw new Error("Your session is invalid.");
  const user=await res.json();const email=String(user?.email??"").toLowerCase();
  if(!email||!ALLOWLIST.includes(email))throw new Error("You are not authorized to access the sales CRM.");
@@ -19,7 +19,7 @@ async function admin(req:Request){
 }
 const headers={apikey:SERVICE,Authorization:"Bearer "+SERVICE,"Content-Type":"application/json"};
 async function rest(path:string,init:RequestInit={}){
- const res=await fetch(URL+"/rest/v1/"+path,{...init,headers:{...headers,...(init.headers as Record<string,string>??{})},signal:AbortSignal.timeout(10000)});
+ const res=await fetch(SUPABASE_URL+"/rest/v1/"+path,{...init,headers:{...headers,...(init.headers as Record<string,string>??{})},signal:AbortSignal.timeout(10000)});
  const data=await res.json().catch(()=>null);
  if(!res.ok)throw new Error("Sales CRM database request failed ("+res.status+").");
  return data;
@@ -29,7 +29,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:CORS});
  if(!["GET","POST","PATCH"].includes(req.method))return json({error:"Method not allowed."},405);
  try{
-  if(!URL||!ANON||!SERVICE||!ALLOWLIST.length)return json({error:"Sales CRM is not configured. Add UNITY_PLATFORM_ADMIN_EMAILS to Edge Function secrets."},503);
+  if(!SUPABASE_URL||!ANON||!SERVICE||!ALLOWLIST.length)return json({error:"Sales CRM is not configured. Add UNITY_PLATFORM_ADMIN_EMAILS to Edge Function secrets."},503);
   const user=await admin(req);
   if(req.method==="GET"){
    const url=new URL(req.url);const status=str(url.searchParams.get("status"),30);const country=str(url.searchParams.get("country"),2).toUpperCase();
@@ -45,7 +45,6 @@ Deno.serve(async(req:Request)=>{
    record.company_name=str(body?.company_name,180);record.country_code=str(body?.country_code,2).toUpperCase();
    record.currency_code=str(body?.currency_code,3).toUpperCase()||"KES";
    record.source_type=str(body?.source_type,30)||"manual";
-   record.created_by=undefined;
    if(record.company_name.length<2||!/^[A-Z]{2}$/.test(record.country_code)||!/^[A-Z]{3}$/.test(record.currency_code))return json({error:"Company name, two-letter country code and three-letter currency code are required."},400);
    const created=await rest("platform_sales_leads?select=*",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify(record)});
    const lead=Array.isArray(created)?created[0]:created;
