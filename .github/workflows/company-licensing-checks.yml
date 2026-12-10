@@ -33,3 +33,4 @@ jobs:
           deno check supabase/functions/company-onboarding/index.ts
           deno check supabase/functions/company-license-admin/index.ts
           deno check supabase/functions/company-ai/index.ts
+          deno check supabase/functions/company-sales-crm/index.ts
