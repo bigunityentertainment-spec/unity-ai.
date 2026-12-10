@@ -1642,9 +1642,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     <p class="settings-explainer">Manage product and service update emails here or unsubscribe from any update email. Personal task-completion alerts remain in the app.</p>
 
     <div class="settings-card settings-card-stacked">
-     <div class="settings-row settings-toggle-row unavailable-row">
-      <div><label for="webSearchToggle">Web search</label><small>Not connected yet</small></div>
-      <label class="settings-switch"><input id="webSearchToggle" type="checkbox" disabled><span class="settings-switch-track" aria-hidden="true"></span></label>
+     <div class="settings-row settings-toggle-row">
+      <div><label for="webSearchToggle">Web search</label><small>Search online for current information and include source links when relevant.</small></div>
+      <label class="settings-switch"><input id="webSearchToggle" type="checkbox" checked><span class="settings-switch-track" aria-hidden="true"></span></label>
      </div>
      <div class="settings-row settings-toggle-row unavailable-row">
       <div><label for="higherIntelligenceToggle">Higher Intelligence</label><small>Advanced model selection is not connected yet</small></div>
@@ -1909,7 +1909,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function resetDeleteConfirmationCopy(){$('deleteConfirmTitle').textContent='Move this conversation to Trash?';$('deleteConfirmDescription').textContent='You can restore it from Trash for 30 days. After that, it will be permanently deleted.';$('confirmDeleteConversation').textContent='Move to Trash';$('confirmDeleteConversation').classList.remove('is-permanent');$('confirmDeleteConversation').classList.add('is-move')}
  function appPrefsKey(){return PREFS_BASE+'_'+(authUser?.id||'guest')}
  function loadAppSettings(){
-  const defaults={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true};
+  const defaults={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true,webSearch:true};
   let saved={};try{saved=JSON.parse(localStorage.getItem(appPrefsKey())||'{}')||{}}catch{saved={}}
   const cloud=authUser?.user_metadata?.unity_ai_settings||{};
   appPrefs={...defaults,...cloud,...saved};
@@ -1920,6 +1920,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if($('languageSelect'))$('languageSelect').value=appPrefs.language;
   if($('visualAnswersSelect'))$('visualAnswersSelect').value=appPrefs.visualAnswers;
   if($('homepageSuggestionsToggle'))$('homepageSuggestionsToggle').checked=appPrefs.homepageSuggestions!==false;
+  if($('webSearchToggle'))$('webSearchToggle').checked=appPrefs.webSearch!==false;
   applyAccentColor();applyHomepageSuggestions();
  }
  function applyAccentColor(){
@@ -2292,7 +2293,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
    const conversation=c.messages.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role,content:m.text||'',imageDataList:m.role==='user'?messageImages(m):[]}));
-   const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({stream:true,messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
+   const result=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({stream:true,webSearchEnabled:appPrefs.webSearch!==false,messages:[{role:'system',content:'You are UNITY AI, a helpful, intelligent, friendly and capable AI assistant created by Peter Tsaka, founder of BIG UNITY ENTERTAINMENT, from Kenya. Provide clear, accurate, practical and thoughtful answers. Be respectful and adapt to the user. When appropriate, explain complex ideas simply.'},...conversation]})});
    if(!result.ok){const errorData=await result.json().catch(()=>({}));throw new Error(errorData.error||errorData.message||('Server error '+result.status))}
    let replyText='';
    const contentType=result.headers.get('content-type')||'';
@@ -2666,6 +2667,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('languageSelect').addEventListener('change',e=>{appPrefs.language=e.target.value;persistAppSettings(true)});
  $('visualAnswersSelect').addEventListener('change',e=>setVisualAnswers(e.target.value));
  $('homepageSuggestionsToggle').addEventListener('change',e=>{appPrefs.homepageSuggestions=e.target.checked;applyHomepageSuggestions();persistAppSettings(true)});
+ $('webSearchToggle').addEventListener('change',e=>{appPrefs.webSearch=e.target.checked;persistAppSettings(true)});
  $('referencePhotosButton').onclick=()=>toast('Saved reference-photo personalisation is not connected yet. You can attach a photo directly in a chat for image analysis.');
  $('chooseAvatar').onclick=()=>$('avatarFile').click();$('avatarFile').addEventListener('change',e=>uploadAvatar(e.target.files?.[0]));$('saveProfile').onclick=saveProfile;
  $('attachmentButton').onclick=()=>{
