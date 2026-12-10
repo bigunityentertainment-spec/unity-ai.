@@ -93,8 +93,7 @@ The usage reservation/refund RPCs are invoker-security and executable only by `s
 ## Not yet implemented
 
 These are still required before selling a complete company AI service:
-- Company-specific AI request routing and company context injection into Gemini prompts.
-- Retrieval of the company's knowledge/FAQs during AI responses.
+- Company AI image analysis, live web search, and cloud-persisted company chat history.
 - Image/member quota enforcement and image usage metering (text-message quota reservation is implemented in the staged company AI endpoint).
 - Automated company M-Pesa checkout, callback verification, renewals, failed-payment handling, and expiry jobs.
 - Secure invitations and role changes for company members.
@@ -110,7 +109,7 @@ The existing personal AI Edge Function and personal M-Pesa payment flow were del
 3. Confirm the `public` schema is exposed to the Data API, while retaining the restricted grants and RLS.
 4. Deploy `company-onboarding`, `company-license-admin`, and `company-ai` only after the migrations pass.
 5. Add `UNITY_PLATFORM_ADMIN_EMAILS` to Edge Function secrets.
-6. Keep JWT verification enabled for both signed-in-user Edge Functions.
+6. Keep JWT verification enabled for all three signed-in-user Edge Functions.
 7. Test registration, owner trigger, knowledge permissions, unauthorized license-admin rejection, license activation, replacement, and expiry.
 8. Test the company AI text endpoint, context isolation, monthly quota reservation, refund-on-failure, and concurrent request limits before enabling customer AI usage.
 9. Only then merge the feature branch and deploy the frontend.
