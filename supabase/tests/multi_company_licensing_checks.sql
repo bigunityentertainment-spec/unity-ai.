@@ -106,6 +106,18 @@ begin
     raise exception 'Untrusted roles can directly execute the company owner trigger helper';
   end if;
 
+  if has_function_privilege('anon', 'public.platform_reserve_company_usage(uuid,date,date,bigint)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.platform_reserve_company_usage(uuid,date,date,bigint)', 'EXECUTE')
+     or has_function_privilege('anon', 'public.platform_refund_company_usage(uuid,date)', 'EXECUTE')
+     or has_function_privilege('authenticated', 'public.platform_refund_company_usage(uuid,date)', 'EXECUTE') then
+    raise exception 'Untrusted roles can execute company usage metering RPCs';
+  end if;
+
+  if not has_function_privilege('service_role', 'public.platform_reserve_company_usage(uuid,date,date,bigint)', 'EXECUTE')
+     or not has_function_privilege('service_role', 'public.platform_refund_company_usage(uuid,date)', 'EXECUTE') then
+    raise exception 'service_role is missing company usage metering RPC permissions';
+  end if;
+
   raise notice 'UNITY AI company licensing schema checks passed.';
 end;
 $$;
