@@ -9,6 +9,7 @@
   let selectedCompany = null;
   let currentUserId = null;
   let busy = false;
+  const companyChats = {};
 
   const css = `
   #unityCompanyButton{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
@@ -40,6 +41,14 @@
   #unityCompanyPanel .uc-notice{padding:11px 13px;border-radius:10px;background:var(--panel2);font-size:12px;line-height:1.5;margin:10px 0}
   #unityCompanyPanel .uc-danger{color:#b45309}
   #unityCompanyPanel .uc-knowledge{border-top:1px solid var(--line);padding:10px 0}
+  #unityCompanyPanel .uc-company-chat-log{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding:8px 0}
+  #unityCompanyPanel .uc-chat-line{display:flex;flex-direction:column;gap:3px;max-width:90%}
+  #unityCompanyPanel .uc-chat-line.user{align-self:flex-end;align-items:flex-end}
+  #unityCompanyPanel .uc-chat-line.assistant{align-self:flex-start}
+  #unityCompanyPanel .uc-chat-label{font-size:10px;color:var(--muted)}
+  #unityCompanyPanel .uc-chat-bubble{padding:10px 12px;border-radius:12px;background:var(--panel2);font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  #unityCompanyPanel .uc-chat-line.user .uc-chat-bubble{background:var(--bg);border:1px solid var(--line)}
+
   @media(max-width:600px){#unityCompanyPanel .uc-grid{grid-template-columns:1fr}#unityCompanyPanel{padding-left:13px;padding-right:13px}}
   `;
   const style = document.createElement('style');
@@ -239,6 +248,19 @@
     licenseCard.append(el('h3',{text:'License and usage'}));
     licenseCard.append(el('div',{id:'ucLicenseSummary',class:'uc-empty',text:'Loading license details…'}));
     root.append(licenseCard);
+    const chatCard=el('section',{class:'uc-card'});
+    chatCard.append(el('h3',{text:(selectedCompany.assistant_name||'UNITY AI')+' · Company assistant'}));
+    chatCard.append(el('p',{text:'This assistant uses this company workspace and its saved knowledge. Chat history is stored on this device only in this first release.'}));
+    const chatLog=el('div',{id:'ucCompanyChatLog',class:'uc-company-chat-log'});
+    chatCard.append(chatLog);
+    const chatForm=el('form',{id:'ucCompanyChatForm'});
+    chatForm.append(el('label',{for:'ucCompanyChatPrompt',text:'Ask the company assistant'}));
+    chatForm.append(el('textarea',{id:'ucCompanyChatPrompt',name:'prompt',required:'required',maxlength:'6000',placeholder:'Type a question about this company…'}));
+    chatForm.append(el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Send message'})]));
+    chatForm.addEventListener('submit',sendCompanyChat);
+    chatCard.append(chatForm);
+    root.append(chatCard);
+    renderCompanyChat(id);
     const knowledge=el('section',{class:'uc-card'});
     knowledge.append(el('h3',{text:'Company knowledge and FAQs'}));
     knowledge.append(el('p',{text:'Add approved company information that can later be used to tailor the company assistant. Keep private customer data and passwords out of this section.'}));
@@ -257,6 +279,65 @@
     members.append(el('p',{class:'uc-muted',text:'Member invitations and role changes are managed by an authorized administrator and will be enabled in a later secured rollout.'}));
     root.append(members);
     await Promise.all([loadKnowledge(id),loadMembers(id),loadLicenseSummary(id)]);
+  }
+  function companyChatKey(id){return 'unity_ai_company_chat_v1_'+id;}
+  function getCompanyChat(id){
+    if(companyChats[id])return companyChats[id];
+    try{const saved=JSON.parse(localStorage.getItem(companyChatKey(id))||'[]');companyChats[id]=Array.isArray(saved)?saved:[];}
+    catch{companyChats[id]=[];}
+    return companyChats[id];
+  }
+  function renderCompanyChat(id){
+    const log=document.getElementById('ucCompanyChatLog');if(!log)return;
+    log.replaceChildren();
+    const messages=getCompanyChat(id);
+    if(!messages.length)log.append(el('div',{class:'uc-empty',text:'Start a conversation with your company assistant.'}));
+    messages.forEach(message=>{
+      const line=el('div',{class:'uc-chat-line '+(message.role==='user'?'user':'assistant')});
+      line.append(el('span',{class:'uc-chat-label',text:message.role==='user'?'You':(selectedCompany?.assistant_name||'Company assistant')}));
+      line.append(el('div',{class:'uc-chat-bubble',text:message.content}));
+      log.append(line);
+    });
+    log.scrollTop=log.scrollHeight;
+  }
+  async function sendCompanyChat(event){
+    event.preventDefault();
+    const form=event.currentTarget;
+    const prompt=form.elements.prompt.value.trim();
+    if(!prompt||busy||!selectedCompany)return;
+    const button=form.querySelector('button[type=submit]');
+    const log=document.getElementById('ucCompanyChatLog');
+    const history=getCompanyChat(selectedCompany.id);
+    history.push({role:'user',content:prompt});
+    companyChats[selectedCompany.id]=history.slice(-20);
+    try{localStorage.setItem(companyChatKey(selectedCompany.id),JSON.stringify(companyChats[selectedCompany.id]));}catch{}
+    form.reset();renderCompanyChat(selectedCompany.id);
+    busy=true;button.disabled=true;button.textContent='Thinking…';
+    const pending=el('div',{class:'uc-chat-line assistant'},[
+      el('span',{class:'uc-chat-label',text:selectedCompany.assistant_name||'Company assistant'}),
+      el('div',{class:'uc-chat-bubble',text:'Thinking…'})
+    ]);
+    log.append(pending);log.scrollTop=log.scrollHeight;
+    try{
+      const current=await session();
+      const response=await fetch(SUPABASE_URL+'/functions/v1/company-ai',{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+current.access_token,'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({company_id:selectedCompany.id,messages:companyChats[selectedCompany.id]})
+      });
+      const result=await response.json().catch(()=>({}));
+      pending.remove();
+      if(!response.ok)throw new Error(result.error||'The company assistant could not respond.');
+      companyChats[selectedCompany.id].push({role:'model',content:String(result.reply||'')});
+      companyChats[selectedCompany.id]=companyChats[selectedCompany.id].slice(-20);
+      try{localStorage.setItem(companyChatKey(selectedCompany.id),JSON.stringify(companyChats[selectedCompany.id]));}catch{}
+      renderCompanyChat(selectedCompany.id);
+      if(result.usage)toast('Company messages used: '+result.usage.used+' of '+result.usage.limit);
+    }catch(error){
+      pending.remove();
+      toast(error.message||'The company assistant is temporarily unavailable.');
+      renderCompanyChat(selectedCompany.id);
+    }finally{busy=false;button.disabled=false;button.textContent='Send message';}
   }
   async function saveBranding(event) {
     event.preventDefault();
