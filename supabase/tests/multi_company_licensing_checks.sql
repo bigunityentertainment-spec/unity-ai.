@@ -81,6 +81,31 @@ begin
     raise exception 'Expected private.is_company_admin SECURITY DEFINER helper is missing';
   end if;
 
+  if has_function_privilege(
+    'authenticated',
+    'public.platform_issue_company_license(uuid,text,integer,integer,integer,integer,integer,integer,text,uuid)',
+    'EXECUTE'
+  ) or has_function_privilege(
+    'anon',
+    'public.platform_issue_company_license(uuid,text,integer,integer,integer,integer,integer,integer,text,uuid)',
+    'EXECUTE'
+  ) then
+    raise exception 'Untrusted roles can execute the platform license activation RPC';
+  end if;
+
+  if not has_function_privilege(
+    'service_role',
+    'public.platform_issue_company_license(uuid,text,integer,integer,integer,integer,integer,integer,text,uuid)',
+    'EXECUTE'
+  ) then
+    raise exception 'service_role is missing license activation RPC permission';
+  end if;
+
+  if has_function_privilege('anon', 'private.add_company_owner_membership()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.add_company_owner_membership()', 'EXECUTE') then
+    raise exception 'Untrusted roles can directly execute the company owner trigger helper';
+  end if;
+
   raise notice 'UNITY AI company licensing schema checks passed.';
 end;
 $$;
