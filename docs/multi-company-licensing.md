@@ -90,6 +90,30 @@ Migration: `supabase/migrations/20261210200000_company_ai_usage_metering.sql`
 
 The usage reservation/refund RPCs are invoker-security and executable only by `service_role`. Metering is currently by calendar month. The company workspace's local chat history is device-only; it is not a cloud archive.
 
+## Worldwide readiness — billing foundation
+
+The development branch now includes a backwards-compatible migration,
+`20261210210000_worldwide_company_billing.sql`, that adds ISO 4217 currency
+codes and decimal major-unit prices for company licenses and subscriptions.
+It preserves the legacy KES fields and existing personal M-Pesa subscription
+flow. A new service-role-only RPC, `platform_issue_company_license_global`,
+supports multi-currency license activation and records a billing provider
+reference.
+
+The migration allows provider identifiers for M-Pesa, manual verification,
+Stripe, PayPal, Flutterwave, and Paystack. This is schema readiness only:
+it does **not** mean those providers are connected, approved, or processing
+payments. Provider checkout, signed webhook/callback verification, refunds,
+tax handling, and country-specific compliance must be implemented and tested
+before collecting international payments. The company-license-admin Edge
+Function still calls the original KES-only RPC and must be updated to use the
+global RPC before the new billing fields can be used from the admin workflow.
+
+Worldwide rollout must also use company billing address/country, ISO currency,
+locale/time-zone preferences, and region-appropriate payment methods. Currency
+conversion must never be silently applied; the commercial quote and actual
+payment currency must be explicit.
+
 ## Not yet implemented
 
 These are still required before selling a complete company AI service:
