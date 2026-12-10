@@ -58,7 +58,8 @@ Deno.serve(async (request: Request) => {
       p_included_image_requests: integer(body.included_image_requests, 0, 0, 100000000),
       p_max_members: integer(body.max_members, 5, 1, 100000),
       p_period_days: integer(body.period_days, 30, 1, 366),
-      p_billing_reference: billingReference
+      p_billing_reference: billingReference,
+      p_created_by: user.id
     };
     const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/platform_issue_company_license", {
       method: "POST",
