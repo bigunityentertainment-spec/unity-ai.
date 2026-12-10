@@ -99,5 +99,5 @@ revoke all on function public.platform_issue_company_license(
 ) from public, anon, authenticated;
 
 grant execute on function public.platform_issue_company_license(
-  uuid, text, integer, integer, integer, integer, integer, integer, text
+  uuid, text, integer, integer, integer, integer, integer, integer, text, uuid
 ) to service_role;
