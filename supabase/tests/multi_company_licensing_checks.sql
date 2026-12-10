@@ -118,6 +118,45 @@ begin
     raise exception 'service_role is missing company usage metering RPC permissions';
   end if;
 
+  if has_function_privilege(
+    'authenticated',
+    'public.platform_issue_company_license_global(uuid,text,text,numeric,numeric,integer,integer,integer,integer,text,text,uuid)',
+    'EXECUTE'
+  ) or has_function_privilege(
+    'anon',
+    'public.platform_issue_company_license_global(uuid,text,text,numeric,numeric,integer,integer,integer,integer,text,text,uuid)',
+    'EXECUTE'
+  ) then
+    raise exception 'Untrusted roles can execute the global company license activation RPC';
+  end if;
+
+  if not has_function_privilege(
+    'service_role',
+    'public.platform_issue_company_license_global(uuid,text,text,numeric,numeric,integer,integer,integer,integer,text,text,uuid)',
+    'EXECUTE'
+  ) then
+    raise exception 'service_role is missing global company license activation permission';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'company_licenses'
+      and column_name = 'currency_code'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'company_licenses'
+      and column_name = 'monthly_price_amount'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'company_subscriptions'
+      and column_name = 'amount'
+  ) then
+    raise exception 'Worldwide company billing columns are missing';
+  end if;
+
   raise notice 'UNITY AI company licensing schema checks passed.';
 end;
 $$;
