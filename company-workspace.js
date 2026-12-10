@@ -7,6 +7,7 @@
   let client = null;
   let companies = [];
   let selectedCompany = null;
+  let currentUserId = null;
   let busy = false;
 
   const css = `
@@ -121,7 +122,7 @@
     const list = el('div',{class:'uc-list'});
     if (!companies.length) list.append(el('div',{class:'uc-empty',text:'No company workspace yet. Register your first company below.'}));
     companies.forEach(company => {
-      const memberRole = company.company_members?.[0]?.role || 'member';
+      const memberRole = company.company_members?.find(member=>member.user_id===currentUserId)?.role || 'member';
       list.append(el('button',{type:'button',class:'uc-company',onclick:()=>selectCompany(company.id)},[
         el('span',{class:'account-symbol',text:company.licensing_mode==='white_label'?'W':'U'}),
         el('span',{},[
@@ -159,9 +160,10 @@
     if (!client) { root.textContent='UNITY AI authentication is not available. Reload the app.'; return; }
     root.replaceChildren(el('div',{class:'uc-empty',text:'Loading company workspaces…'}));
     try {
-      await session();
+      const activeSession=await session();
+      currentUserId=activeSession.user.id;
       const {data,error}=await client.from('companies')
-        .select('id,name,slug,licensing_mode,status,created_at,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url,company_members(role)')
+        .select('id,name,slug,licensing_mode,status,created_at,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url,company_members(user_id,role)')
         .order('created_at',{ascending:false});
       if(error) throw error;
       companies=data||[];
