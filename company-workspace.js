@@ -161,7 +161,7 @@
     try {
       await session();
       const {data,error}=await client.from('companies')
-        .select('id,name,slug,licensing_mode,status,created_at,company_members(role)')
+        .select('id,name,slug,licensing_mode,status,created_at,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url,company_members(role)')
         .order('created_at',{ascending:false});
       if(error) throw error;
       companies=data||[];
