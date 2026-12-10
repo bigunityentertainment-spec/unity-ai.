@@ -29,6 +29,46 @@ The function verifies the caller against Supabase Auth, creates a company row us
 
 A successful response is HTTP 201 and includes `success`, `company`, and `message`. A duplicate slug returns HTTP 409 with a request to choose a different slug. Newly registered companies are `pending`; registration alone does not grant an active paid license or AI usage.
 
+## Company workspace frontend
+
+The development frontend adds a separate Company workspace entry without replacing Account, Settings, personal subscriptions, chat history, or the existing AI routes. It supports:
+- Registering a company as UNITY AI branded or white-label.
+- Viewing companies where the signed-in user is a member.
+- Editing the assistant name, instructions, logo URL, and two brand colors (owner/admin only).
+- Adding company FAQs and text knowledge (owner/admin only).
+- Viewing membership roles, license summary, subscription summary, and usage rows when authorized records exist.
+
+The workspace is staged on the feature branch and is not available from the production GitHub Pages site until a reviewed merge/deploy.
+
+## Platform-admin license activation
+
+Edge Function: `company-license-admin`
+
+Required additional server secret:
+- `UNITY_PLATFORM_ADMIN_EMAILS`: comma-separated list of the exact email addresses authorized to issue company licenses. Configure this only in Supabase Edge Function secrets.
+
+The function accepts a signed-in user and checks the verified Auth email against that server-side allowlist. It calls the transactional, invoker-security RPC `public.platform_issue_company_license`, which is executable only by `service_role`. It creates the active license and subscription, records the issuing administrator, expires any prior current company subscription, and activates the company in one database transaction.
+
+The first release supports **manual activation after payment has been independently verified**. The billing reference must identify the verified payment/approval. Do not use this endpoint to claim an M-Pesa payment was received unless a real Daraja callback or provider record has been checked. Automated company M-Pesa collection/callback processing is not connected yet, and personal M-Pesa subscriptions remain separate and unchanged.
+
+Example request body:
+```json
+{
+  "action": "issue-license",
+  "company_id": "COMPANY_UUID",
+  "license_type": "branded",
+  "monthly_price_kes": 5000,
+  "setup_fee_kes": 0,
+  "included_messages": 1000,
+  "included_image_requests": 0,
+  "max_members": 5,
+  "period_days": 30,
+  "billing_reference": "MANUALLY-VERIFIED-RECEIPT"
+}
+```
+
+Prices and limits are deliberately entered by an authorized platform administrator. Suggested market prices are not hardcoded as approved tariffs.
+
 ## Required rollout order
 
 1. Validate and apply `supabase/migrations/20261210170000_multi_company_licensing.sql` in a safe database environment.
