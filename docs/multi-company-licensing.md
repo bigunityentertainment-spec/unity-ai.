@@ -33,10 +33,11 @@ A successful response is HTTP 201 and includes `success`, `company`, and `messag
 
 1. Validate and apply `supabase/migrations/20261210170000_multi_company_licensing.sql` in a safe database environment.
 2. Review the RLS behavior and verify cross-company isolation with two test users.
-3. Configure the Edge Function with the project's standard Supabase environment variables.
-4. Deploy `company-onboarding` only after the migration is present.
-5. Add the company registration UI to the frontend after the API is verified.
-6. Keep production untouched until explicit acceptance tests pass.
+3. Confirm `public` is exposed in the project's Data API settings; recent Supabase defaults may not expose newly created tables automatically. The onboarding function uses the REST Data API. Do not expose the service-role key to the browser.
+4. Configure the Edge Function with the project's standard Supabase environment variables.
+5. Deploy `company-onboarding` only after the migration is present.
+6. Add the company registration UI to the frontend after the API is verified.
+7. Keep production untouched until explicit acceptance tests pass.
 
 ## Free-plan constraints
 
