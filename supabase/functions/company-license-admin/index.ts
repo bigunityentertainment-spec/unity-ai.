@@ -31,6 +31,13 @@ function integer(value: unknown, fallback: number, min: number, max: number) {
   if (!Number.isSafeInteger(parsed) || parsed < min || parsed > max) throw new Error("Enter a whole number between " + min + " and " + max + ".");
   return parsed;
 }
+function money(value: unknown, fallback: number) {
+  const parsed = Number(value ?? fallback);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1000000000000 || !/^\\d+(?:\\.\\d{1,3})?$/.test(String(value ?? fallback))) {
+    throw new Error("Enter a valid non-negative amount with no more than 3 decimal places.");
+  }
+  return parsed;
+}
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return respond({ error: "Method not allowed" }, 405);
@@ -49,19 +56,27 @@ Deno.serve(async (request: Request) => {
     if (!["branded", "white_label"].includes(licenseType)) return respond({ error: "License type must be branded or white_label." }, 400);
     const billingReference = String(body.billing_reference ?? "").trim();
     if (billingReference.length < 3 || billingReference.length > 160) return respond({ error: "Enter the verified payment or approval reference." }, 400);
+    const currencyCode = String(body.currency_code ?? "KES").trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(currencyCode)) return respond({ error: "Enter a valid three-letter ISO currency code." }, 400);
+    const billingProvider = String(body.billing_provider ?? "manual").trim().toLowerCase();
+    if (!["mpesa", "manual", "stripe", "paypal", "flutterwave", "paystack"].includes(billingProvider)) {
+      return respond({ error: "Choose a supported billing provider." }, 400);
+    }
     const rpcArgs = {
       p_company_id: companyId,
       p_license_type: licenseType,
-      p_monthly_price_kes: integer(body.monthly_price_kes, 0, 0, 100000000),
-      p_setup_fee_kes: integer(body.setup_fee_kes, 0, 0, 100000000),
+      p_currency_code: currencyCode,
+      p_monthly_price_amount: money(body.monthly_price_amount ?? body.monthly_price_kes, 0),
+      p_setup_fee_amount: money(body.setup_fee_amount ?? body.setup_fee_kes, 0),
       p_included_messages: integer(body.included_messages, 1000, 0, 100000000),
       p_included_image_requests: integer(body.included_image_requests, 0, 0, 100000000),
       p_max_members: integer(body.max_members, 5, 1, 100000),
       p_period_days: integer(body.period_days, 30, 1, 366),
+      p_billing_provider: billingProvider,
       p_billing_reference: billingReference,
       p_created_by: user.id
     };
-    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/platform_issue_company_license", {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/platform_issue_company_license_global", {
       method: "POST",
       headers: { apikey: SERVICE_ROLE_KEY, Authorization: "Bearer " + SERVICE_ROLE_KEY, "Content-Type": "application/json" },
       body: JSON.stringify(rpcArgs), signal: AbortSignal.timeout(10000)
