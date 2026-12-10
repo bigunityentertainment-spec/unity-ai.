@@ -245,3 +245,38 @@ with check (public.is_company_admin(company_id));
 create policy "Company owners and admins can delete company knowledge"
 on public.company_knowledge for delete to authenticated
 using (public.is_company_admin(company_id));
+
+
+-- Keep modification timestamps reliable without depending on each client.
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+revoke all on function public.set_updated_at() from public, anon, authenticated;
+
+create trigger companies_set_updated_at
+before update on public.companies
+for each row execute function public.set_updated_at();
+
+create trigger company_licenses_set_updated_at
+before update on public.company_licenses
+for each row execute function public.set_updated_at();
+
+create trigger company_subscriptions_set_updated_at
+before update on public.company_subscriptions
+for each row execute function public.set_updated_at();
+
+create trigger company_usage_set_updated_at
+before update on public.company_usage
+for each row execute function public.set_updated_at();
+
+create trigger company_knowledge_set_updated_at
+before update on public.company_knowledge
+for each row execute function public.set_updated_at();
