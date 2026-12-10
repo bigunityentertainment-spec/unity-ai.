@@ -1,0 +1,285 @@
+/* UNITY AI company workspace — staged on the licensing development branch only. */
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://kftfqqswyemqypbzokjc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_t8_nIdJ1Nn10MBo1nbvt-A_ZbFi27hQ';
+  const ONBOARDING_URL = SUPABASE_URL + '/functions/v1/company-onboarding';
+  let client = null;
+  let companies = [];
+  let selectedCompany = null;
+  let busy = false;
+
+  const css = \`
+  #unityCompanyButton{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
+  #unityCompanyPanel{position:fixed;inset:0;z-index:10040;background:var(--bg);color:var(--text);display:none;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+  #unityCompanyPanel.open{display:block}
+  #unityCompanyPanel .uc-wrap{width:min(860px,100%);margin:0 auto}
+  #unityCompanyPanel .uc-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:4px 0 18px;margin-bottom:20px}
+  #unityCompanyPanel h2{font-size:21px;margin:0;flex:1}
+  #unityCompanyPanel h3{font-size:16px;margin:0 0 10px}
+  #unityCompanyPanel p{color:var(--muted);font-size:13px;line-height:1.55}
+  #unityCompanyPanel .uc-card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:16px;margin:12px 0}
+  #unityCompanyPanel .uc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #unityCompanyPanel label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+  #unityCompanyPanel input,#unityCompanyPanel select,#unityCompanyPanel textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:11px;font:inherit;font-size:14px}
+  #unityCompanyPanel textarea{min-height:100px;resize:vertical}
+  #unityCompanyPanel button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:10px 13px;font:inherit;font-size:13px}
+  #unityCompanyPanel button.uc-primary{background:var(--gold);border-color:var(--gold);color:#171717;font-weight:700}
+  #unityCompanyPanel button:disabled{opacity:.5}
+  #unityCompanyPanel .uc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #unityCompanyPanel .uc-row>*{min-width:0}
+  #unityCompanyPanel .uc-muted{color:var(--muted);font-size:12px}
+  #unityCompanyPanel .uc-pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:4px 9px;font-size:11px;color:var(--muted)}
+  #unityCompanyPanel .uc-list{display:grid;gap:8px}
+  #unityCompanyPanel .uc-company{width:100%;text-align:left;display:flex;align-items:center;gap:10px}
+  #unityCompanyPanel .uc-company strong{display:block;font-size:14px}
+  #unityCompanyPanel .uc-company small{display:block;color:var(--muted);margin-top:4px}
+  #unityCompanyPanel .uc-status{margin-left:auto}
+  #unityCompanyPanel .uc-empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+  #unityCompanyPanel .uc-notice{padding:11px 13px;border-radius:10px;background:var(--panel2);font-size:12px;line-height:1.5;margin:10px 0}
+  #unityCompanyPanel .uc-danger{color:#b45309}
+  #unityCompanyPanel .uc-knowledge{border-top:1px solid var(--line);padding:10px 0}
+  @media(max-width:600px){#unityCompanyPanel .uc-grid{grid-template-columns:1fr}#unityCompanyPanel{padding-left:13px;padding-right:13px}}
+  \`;
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([key, value]) => {
+      if (key === 'class') node.className = value;
+      else if (key === 'text') node.textContent = value;
+      else if (key === 'html') node.innerHTML = value;
+      else if (key.startsWith('on') && typeof value === 'function') node.addEventListener(key.slice(2).toLowerCase(), value);
+      else if (value !== null && value !== undefined) node.setAttribute(key, value);
+    });
+    (Array.isArray(children) ? children : [children]).filter(Boolean).forEach(child => node.append(child));
+    return node;
+  }
+  function safe(value) { return String(value ?? ''); }
+  function statusLabel(value) { return safe(value || 'pending').replaceAll('_',' '); }
+  function toast(message) {
+    const target = document.getElementById('toast');
+    if (target) { target.textContent = message; target.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => target.classList.remove('show'), 3200); }
+    else alert(message);
+  }
+  async function session() {
+    if (!client) throw new Error('UNITY AI connection is not ready. Reload and try again.');
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (!data.session?.access_token) throw new Error('Please sign in to UNITY AI first.');
+    return data.session;
+  }
+  function openPanel() {
+    const panel = document.getElementById('unityCompanyPanel');
+    panel.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    loadCompanies();
+  }
+  function closePanel() {
+    document.getElementById('unityCompanyPanel').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function renderShell() {
+    if (document.getElementById('unityCompanyPanel')) return;
+    const sidebar = document.querySelector('.side-bottom');
+    if (sidebar && !document.getElementById('unityCompanyButton')) {
+      const button = el('button', { id:'unityCompanyButton', class:'side-action', type:'button', onclick:openPanel }, [
+        el('span',{class:'account-symbol',text:'▦'}),
+        el('span',{text:'Company workspace'})
+      ]);
+      const upgrade = document.getElementById('subscriptionButton');
+      if (upgrade) upgrade.insertAdjacentElement('afterend', button);
+      else sidebar.prepend(button);
+    }
+    const panel = el('section',{id:'unityCompanyPanel','aria-label':'Company workspace'});
+    const wrap = el('div',{class:'uc-wrap'});
+    const head = el('header',{class:'uc-head'},[
+      el('button',{type:'button',text:'←', 'aria-label':'Back to UNITY AI',onclick:closePanel}),
+      el('h2',{text:'Company workspace'}),
+      el('button',{type:'button',text:'Refresh',onclick:loadCompanies})
+    ]);
+    const body = el('div',{id:'unityCompanyContent'});
+    wrap.append(head,body);panel.append(wrap);document.body.append(panel);
+  }
+  function showMessage(message, isError = false) {
+    const node = document.getElementById('ucMessage');
+    if (!node) return;
+    node.textContent = message;
+    node.className = 'uc-notice' + (isError ? ' uc-danger' : '');
+    node.hidden = false;
+  }
+  function renderOverview() {
+    const root = document.getElementById('unityCompanyContent');
+    root.replaceChildren();
+    root.append(el('div',{class:'uc-notice',text:'Manage company profiles that will use UNITY AI. You can register either UNITY AI branded licensing or a white-label workspace. Registration does not activate a paid license; BIG UNITY ENTERTAINMENT reviews and assigns licenses separately.'}));
+    root.append(el('div',{class:'uc-row'},[
+      el('h3',{text:'Your companies'}),
+      el('span',{class:'uc-muted',text:companies.length+' registered'})
+    ]));
+    const list = el('div',{class:'uc-list'});
+    if (!companies.length) list.append(el('div',{class:'uc-empty',text:'No company workspace yet. Register your first company below.'}));
+    companies.forEach(company => {
+      const memberRole = company.company_members?.[0]?.role || 'member';
+      list.append(el('button',{type:'button',class:'uc-company',onclick:()=>selectCompany(company.id)},[
+        el('span',{class:'account-symbol',text:company.licensing_mode==='white_label'?'W':'U'}),
+        el('span',{},[
+          el('strong',{text:company.name}),
+          el('small',{text:(company.licensing_mode==='white_label'?'White-label':'UNITY AI branded')+' · '+memberRole})
+        ]),
+        el('span',{class:'uc-pill uc-status',text:statusLabel(company.status)})
+      ]));
+    });
+    root.append(list);
+    const card = el('form',{class:'uc-card',id:'ucRegisterForm'});
+    card.append(el('h3',{text:'Register a company'}));
+    card.append(el('p',{text:'Start with your company name and preferred licensing model. The company will remain pending until its license is approved.'}));
+    const grid = el('div',{class:'uc-grid'});
+    const nameWrap=el('div');
+    nameWrap.append(el('label',{for:'ucCompanyName',text:'Company name'}),el('input',{id:'ucCompanyName',name:'name',required:'required',maxlength:'120',placeholder:'Example Company Ltd'}));
+    const modeWrap=el('div');
+    const mode=el('select',{id:'ucMode',name:'licensing_mode'},[
+      el('option',{value:'branded',text:'UNITY AI branded'}),
+      el('option',{value:'white_label',text:'White-label'})
+    ]);
+    modeWrap.append(el('label',{for:'ucMode',text:'Licensing model'}),mode);
+    grid.append(nameWrap,modeWrap);
+    card.append(grid);
+    card.append(el('div',{class:'uc-notice',text:'UNITY AI branded: your company uses UNITY AI branding. White-label: custom company branding is configured after commercial approval.'}));
+    const actions=el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Register company'})]);
+    card.append(actions);
+    card.addEventListener('submit',registerCompany);
+    root.append(card);
+    root.append(el('div',{id:'ucMessage',class:'uc-notice',hidden:'hidden','role':'status','aria-live':'polite'}));
+  }
+  async function loadCompanies() {
+    const root=document.getElementById('unityCompanyContent');
+    if (!root) return;
+    if (!client) { root.textContent='UNITY AI authentication is not available. Reload the app.'; return; }
+    root.replaceChildren(el('div',{class:'uc-empty',text:'Loading company workspaces…'}));
+    try {
+      await session();
+      const {data,error}=await client.from('companies')
+        .select('id,name,slug,licensing_mode,status,created_at,company_members(role)')
+        .order('created_at',{ascending:false});
+      if(error) throw error;
+      companies=data||[];
+      selectedCompany=null;
+      renderOverview();
+    } catch(error) {
+      root.replaceChildren(el('div',{class:'uc-notice uc-danger',text:error.message||'Could not load company workspaces.'}));
+      root.append(el('button',{type:'button',text:'Try again',onclick:loadCompanies}));
+    }
+  }
+  async function registerCompany(event) {
+    event.preventDefault();
+    if(busy)return;
+    const form=event.currentTarget;
+    const name=form.elements.name.value.trim();
+    const licensing_mode=form.elements.licensing_mode.value;
+    if(name.length<2){toast('Enter a company name.');return;}
+    const button=form.querySelector('button[type=submit]');
+    busy=true;button.disabled=true;button.textContent='Registering…';
+    try {
+      const current=await session();
+      const response=await fetch(ONBOARDING_URL,{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+current.access_token,'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({name,licensing_mode})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'Company registration failed.');
+      toast('Company registered and awaiting license approval.');
+      await loadCompanies();
+    } catch(error) {
+      showMessage(error.message||'Could not register the company.',true);
+      button.disabled=false;button.textContent='Register company';
+    } finally {busy=false;}
+  }
+  async function selectCompany(id) {
+    selectedCompany=companies.find(item=>item.id===id);
+    if(!selectedCompany)return;
+    const root=document.getElementById('unityCompanyContent');
+    root.replaceChildren();
+    const back=el('button',{type:'button',text:'← All companies',onclick:renderOverview});
+    root.append(back);
+    root.append(el('div',{class:'uc-card'},[
+      el('div',{class:'uc-row'},[
+        el('h3',{text:selectedCompany.name}),
+        el('span',{class:'uc-pill',text:statusLabel(selectedCompany.status)})
+      ]),
+      el('p',{text:(selectedCompany.licensing_mode==='white_label'?'White-label license':'UNITY AI branded license')+' · Company URL: '+selectedCompany.slug}),
+      el('div',{class:'uc-notice',text:selectedCompany.status==='active'?'This company has an active license. Usage and AI access depend on the assigned license limits.':'This company is registered but its license is not active yet. Contact BIG UNITY ENTERTAINMENT for commercial approval and license activation.'})
+    ]));
+    const knowledge=el('section',{class:'uc-card'});
+    knowledge.append(el('h3',{text:'Company knowledge and FAQs'}));
+    knowledge.append(el('p',{text:'Add approved company information that can later be used to tailor the company assistant. Keep private customer data and passwords out of this section.'}));
+    const form=el('form',{id:'ucKnowledgeForm'});
+    form.append(el('label',{for:'ucKnowledgeTitle',text:'Title'}),el('input',{id:'ucKnowledgeTitle',name:'title',required:'required',maxlength:'200',placeholder:'Opening hours, services, support policy…'}));
+    form.append(el('label',{for:'ucKnowledgeContent',text:'Information'}),el('textarea',{id:'ucKnowledgeContent',name:'content',required:'required',maxlength:'200000',placeholder:'Write the information the company assistant should know.'}));
+    form.append(el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Save company information'})]));
+    form.addEventListener('submit',saveKnowledge);
+    knowledge.append(form);
+    const entries=el('div',{id:'ucKnowledgeList',class:'uc-knowledge-list'},[el('div',{class:'uc-empty',text:'Loading company knowledge…'})]);
+    knowledge.append(entries);root.append(knowledge);
+    const members=el('section',{class:'uc-card'});
+    members.append(el('h3',{text:'Company members'}));
+    const memberList=el('div',{id:'ucMemberList',class:'uc-list'},[el('div',{class:'uc-empty',text:'Loading members…'})]);
+    members.append(memberList);
+    members.append(el('p',{class:'uc-muted',text:'Member invitations and role changes are managed by an authorized administrator and will be enabled in a later secured rollout.'}));
+    root.append(members);
+    await Promise.all([loadKnowledge(id),loadMembers(id)]);
+  }
+  async function saveKnowledge(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const title=form.elements.title.value.trim(),content=form.elements.content.value.trim();
+    if(!title||!content)return;
+    const button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Saving…';
+    try {
+      const current=await session();
+      const {error}=await client.from('company_knowledge').insert({company_id:selectedCompany.id,title,content,content_type:'faq',created_by:current.user.id});
+      if(error)throw error;
+      form.reset();toast('Company information saved.');
+      await loadKnowledge(selectedCompany.id);
+    } catch(error) { toast(error.message||'Could not save company information.'); }
+    finally {button.disabled=false;button.textContent='Save company information';}
+  }
+  async function loadKnowledge(id) {
+    const target=document.getElementById('ucKnowledgeList');if(!target)return;
+    const {data,error}=await client.from('company_knowledge').select('id,title,content,created_at').eq('company_id',id).order('created_at',{ascending:false}).limit(50);
+    target.replaceChildren();
+    if(error){target.append(el('div',{class:'uc-notice uc-danger',text:'Could not load company knowledge: '+error.message}));return;}
+    if(!data?.length){target.append(el('div',{class:'uc-empty',text:'No company information has been added yet.'}));return;}
+    data.forEach(item=>{
+      const entry=el('article',{class:'uc-knowledge'});
+      entry.append(el('strong',{text:item.title}),el('p',{text:item.content.length>450?item.content.slice(0,450)+'…':item.content}));
+      target.append(entry);
+    });
+  }
+  async function loadMembers(id) {
+    const target=document.getElementById('ucMemberList');if(!target)return;
+    const {data,error}=await client.from('company_members').select('role,created_at').eq('company_id',id).order('created_at',{ascending:true});
+    target.replaceChildren();
+    if(error){target.append(el('div',{class:'uc-notice uc-danger',text:'Could not load members: '+error.message}));return;}
+    if(!data?.length){target.append(el('div',{class:'uc-empty',text:'No member records found.'}));return;}
+    data.forEach(member=>target.append(el('div',{class:'uc-row'},[
+      el('span',{text:member.role}),
+      el('span',{class:'uc-muted',text:member.role==='owner'?'Company owner':'Company member'})
+    ])));
+  }
+  function boot() {
+    if (!window.supabase?.createClient) { setTimeout(boot,250); return; }
+    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    renderShell();
+    client.auth.onAuthStateChange((_event,session) => {
+      if (!session?.user && document.getElementById('unityCompanyPanel')?.classList.contains('open')) {
+        toast('Please sign in again to manage company workspaces.');
+        closePanel();
+      }
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+  else boot();
+})();
