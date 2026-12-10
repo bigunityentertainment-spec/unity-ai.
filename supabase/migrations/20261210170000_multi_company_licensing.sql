@@ -120,9 +120,13 @@ create table public.company_knowledge (
 create index company_knowledge_company_created_idx
   on public.company_knowledge (company_id, created_at desc);
 
--- Membership checks use a tightly scoped SECURITY DEFINER helper to avoid
--- recursive RLS evaluation on company_members. It exposes only a boolean.
-create or replace function public.is_company_member(target_company_id uuid)
+-- Membership checks use tightly scoped SECURITY DEFINER helpers in a
+-- non-exposed schema to avoid recursive RLS evaluation on company_members.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_company_member(target_company_id uuid)
 returns boolean
 language sql
 stable
@@ -137,7 +141,7 @@ as $$
   );
 $$;
 
-create or replace function public.is_company_admin(target_company_id uuid)
+create or replace function private.is_company_admin(target_company_id uuid)
 returns boolean
 language sql
 stable
@@ -153,10 +157,10 @@ as $$
   );
 $$;
 
-revoke all on function public.is_company_member(uuid) from public, anon;
-revoke all on function public.is_company_admin(uuid) from public, anon;
-grant execute on function public.is_company_member(uuid) to authenticated;
-grant execute on function public.is_company_admin(uuid) to authenticated;
+revoke all on function private.is_company_member(uuid) from public, anon;
+revoke all on function private.is_company_admin(uuid) from public, anon;
+grant execute on function private.is_company_member(uuid) to authenticated;
+grant execute on function private.is_company_admin(uuid) to authenticated;
 
 -- New companies automatically receive an owner membership.
 create or replace function public.add_company_owner_membership()
@@ -199,7 +203,7 @@ grant select, insert, update, delete on public.company_knowledge to authenticate
 
 create policy "Company members can view their companies"
 on public.companies for select to authenticated
-using (public.is_company_member(id));
+using (private.is_company_member(id));
 
 create policy "Users can create a company they own"
 on public.companies for insert to authenticated
@@ -207,44 +211,44 @@ with check (owner_user_id = (select auth.uid()));
 
 create policy "Company owners and admins can update company settings"
 on public.companies for update to authenticated
-using (public.is_company_admin(id))
-with check (public.is_company_admin(id));
+using (private.is_company_admin(id))
+with check (private.is_company_admin(id));
 
 create policy "Company members can view their membership list"
 on public.company_members for select to authenticated
-using (public.is_company_member(company_id));
+using (private.is_company_member(company_id));
 
 create policy "Company owners and admins can view licenses"
 on public.company_licenses for select to authenticated
-using (public.is_company_admin(company_id));
+using (private.is_company_admin(company_id));
 
 create policy "Company owners and admins can view subscriptions"
 on public.company_subscriptions for select to authenticated
-using (public.is_company_admin(company_id));
+using (private.is_company_admin(company_id));
 
 create policy "Company owners and admins can view usage"
 on public.company_usage for select to authenticated
-using (public.is_company_admin(company_id));
+using (private.is_company_admin(company_id));
 
 create policy "Company members can read company knowledge"
 on public.company_knowledge for select to authenticated
-using (public.is_company_member(company_id));
+using (private.is_company_member(company_id));
 
 create policy "Company owners and admins can add company knowledge"
 on public.company_knowledge for insert to authenticated
 with check (
-  public.is_company_admin(company_id)
+  private.is_company_admin(company_id)
   and (created_by is null or created_by = (select auth.uid()))
 );
 
 create policy "Company owners and admins can update company knowledge"
 on public.company_knowledge for update to authenticated
-using (public.is_company_admin(company_id))
-with check (public.is_company_admin(company_id));
+using (private.is_company_admin(company_id))
+with check (private.is_company_admin(company_id));
 
 create policy "Company owners and admins can delete company knowledge"
 on public.company_knowledge for delete to authenticated
-using (public.is_company_admin(company_id));
+using (private.is_company_admin(company_id));
 
 
 -- Keep modification timestamps reliable without depending on each client.
