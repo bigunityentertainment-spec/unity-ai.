@@ -190,6 +190,17 @@ alter table public.company_subscriptions enable row level security;
 alter table public.company_usage enable row level security;
 alter table public.company_knowledge enable row level security;
 
+-- Remove any broad default privileges before granting the minimum required access.
+-- This protects the new tables even if project-level default privileges are permissive.
+revoke all privileges on table
+  public.companies,
+  public.company_members,
+  public.company_licenses,
+  public.company_subscriptions,
+  public.company_usage,
+  public.company_knowledge
+from anon, authenticated;
+
 grant select on public.companies to authenticated;
 grant insert (owner_user_id, name, slug, licensing_mode) on public.companies to authenticated;
 grant update (name, slug, logo_url, primary_color, secondary_color, assistant_name,
