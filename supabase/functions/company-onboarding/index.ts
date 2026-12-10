@@ -65,10 +65,18 @@ Deno.serve(async (request: Request) => {
     const body = await request.json();
     const name = String(body?.name ?? "").trim();
     const mode = String(body?.licensing_mode ?? "branded").toLowerCase();
+    const country = String(body?.billing_country_code ?? "").trim().toUpperCase();
+    const currency = String(body?.preferred_currency ?? (country === "KE" ? "KES" : "USD")).trim().toUpperCase();
+    const language = String(body?.preferred_language ?? "en").trim();
+    const timeZone = String(body?.time_zone ?? (country === "KE" ? "Africa/Nairobi" : "UTC")).trim();
 
     if (name.length < 2 || name.length > 120) {
       return respond({ error: "Company name must be between 2 and 120 characters." }, 400);
     }
+    if (country && !/^[A-Z]{2}$/.test(country)) return respond({ error: "Billing country must be a two-letter country code." }, 400);
+    if (!/^[A-Z]{3}$/.test(currency)) return respond({ error: "Preferred currency must be a three-letter code." }, 400);
+    if (!/^[a-z]{2}(-[A-Z]{2})?$/.test(language)) return respond({ error: "Enter a valid language code, for example en or en-GB." }, 400);
+    if (timeZone.length < 1 || timeZone.length > 80) return respond({ error: "Enter a valid time zone." }, 400);
     if (!["branded", "white_label"].includes(mode)) {
       return respond({ error: "Choose UNITY AI branded or white-label licensing." }, 400);
     }
@@ -89,6 +97,10 @@ Deno.serve(async (request: Request) => {
           slug,
           licensing_mode: mode,
           status: "pending",
+          billing_country_code: country || null,
+          preferred_currency: currency,
+          preferred_language: language,
+          time_zone: timeZone,
         }),
         signal: AbortSignal.timeout(8000),
       });
