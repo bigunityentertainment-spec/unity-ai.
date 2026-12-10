@@ -53,7 +53,8 @@ create table public.company_licenses (
   terms_version text,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (company_id, id)
 );
 
 create index company_licenses_company_created_idx
