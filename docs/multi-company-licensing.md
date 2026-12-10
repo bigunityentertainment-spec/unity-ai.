@@ -1,55 +1,65 @@
-# UNITY AI multi-company licensing (development only)
+# UNITY AI multi-company licensing
 
-This feature is being built on `feature/multi-company-licensing`. It is not deployed to the live application.
+**Status:** development branch only. Nothing in this feature has been deployed to the production Supabase project or merged into the production GitHub Pages branch.
 
-## Company registration API
+## Product model
+
+- **UNITY AI branded licensing:** the customer company uses UNITY AI branding with company-specific assistant settings and knowledge.
+- **White-label licensing:** the customer company receives approved custom assistant identity and branding.
+- BIG UNITY ENTERTAINMENT retains ownership of UNITY AI, its underlying code, and the licensing platform. A customer receives a time-limited license, not ownership of the software.
+- Each company has isolated membership, knowledge, license, subscription, and usage records.
+
+## Database migrations
+
+1. `supabase/migrations/20261210170000_multi_company_licensing.sql`
+   - Creates companies, company_members, company_licenses, company_subscriptions, company_usage, and company_knowledge.
+   - Enables RLS and applies company-member/admin policies.
+   - Restricts direct membership and license writes.
+   - Uses private-schema membership helpers and a private owner-membership trigger.
+2. `supabase/migrations/20261210190000_company_license_activation.sql`
+   - Adds transactional company license activation.
+   - The RPC is SECURITY INVOKER and its EXECUTE privilege is granted only to service_role.
+   - It activates the company, creates the license and subscription, expires a previous current subscription, and records the issuing administrator.
+
+Both migrations are staged only. They have not been applied or executed against a database. The SQL test script is also staged and has not been run.
+
+## Company registration
 
 Edge Function: `company-onboarding`
 
-Method: `POST`
-
-Headers:
-- `Authorization: Bearer <signed-in user's access token>`
-- `Content-Type: application/json`
-
-Body:
+Method: POST. Requires a signed-in user access token. Body:
 ```json
 {
   "name": "Example Company Ltd",
-  "slug": "example-company",
   "licensing_mode": "branded"
 }
 ```
 
-Allowed `licensing_mode` values:
-- `branded`: company uses UNITY AI branding.
-- `white_label`: company can receive approved custom branding after licensing.
-
-The function verifies the caller against Supabase Auth, creates a company row using the server-only service-role key, and returns only the created company profile. The database trigger adds the creator as the initial `owner` member. The service-role key must never be placed in browser code.
-
-A successful response is HTTP 201 and includes `success`, `company`, and `message`. A duplicate slug returns HTTP 409 with a request to choose a different slug. Newly registered companies are `pending`; registration alone does not grant an active paid license or AI usage.
+Allowed modes are `branded` and `white_label`. The function verifies the caller with Supabase Auth, uses the server-only service-role key to create a company with status `pending`, and the database trigger adds the creator as the initial owner. Duplicate company slugs return HTTP 409. Registration does not grant paid access.
 
 ## Company workspace frontend
 
-The development frontend adds a separate Company workspace entry without replacing Account, Settings, personal subscriptions, chat history, or the existing AI routes. It supports:
-- Registering a company as UNITY AI branded or white-label.
-- Viewing companies where the signed-in user is a member.
-- Editing the assistant name, instructions, logo URL, and two brand colors (owner/admin only).
-- Adding company FAQs and text knowledge (owner/admin only).
-- Viewing membership roles, license summary, subscription summary, and usage rows when authorized records exist.
+The development frontend adds a separate Company workspace entry. It does not replace the existing Account, Settings, personal subscriptions, chats, or personal AI routes.
 
-The workspace is staged on the feature branch and is not available from the production GitHub Pages site until a reviewed merge/deploy.
+Implemented in the branch:
+- Register a company as UNITY AI branded or white-label.
+- View companies where the signed-in user is a member.
+- Edit assistant name, assistant instructions, logo URL, and two brand colors, subject to RLS owner/admin permissions.
+- Add company FAQ/text knowledge, subject to RLS owner/admin permissions.
+- View company membership roles and license/subscription/usage summaries when permitted records exist.
+
+The workspace is not visible on the production GitHub Pages site until the branch is reviewed and merged.
 
 ## Platform-admin license activation
 
 Edge Function: `company-license-admin`
 
 Required additional server secret:
-- `UNITY_PLATFORM_ADMIN_EMAILS`: comma-separated list of the exact email addresses authorized to issue company licenses. Configure this only in Supabase Edge Function secrets.
+- `UNITY_PLATFORM_ADMIN_EMAILS`: comma-separated exact email addresses authorized to issue licenses. Store this only in Supabase Edge Function secrets.
 
-The function accepts a signed-in user and checks the verified Auth email against that server-side allowlist. It calls the transactional, invoker-security RPC `public.platform_issue_company_license`, which is executable only by `service_role`. It creates the active license and subscription, records the issuing administrator, expires any prior current company subscription, and activates the company in one database transaction.
+The function verifies the signed-in caller with Supabase Auth, checks the verified email against the server-side allowlist, then calls `public.platform_issue_company_license` with the service-role key. The database RPC is invoker-security and executable only by service_role.
 
-The first release supports **manual activation after payment has been independently verified**. The billing reference must identify the verified payment/approval. Do not use this endpoint to claim an M-Pesa payment was received unless a real Daraja callback or provider record has been checked. Automated company M-Pesa collection/callback processing is not connected yet, and personal M-Pesa subscriptions remain separate and unchanged.
+The initial implementation supports **manual activation after payment has been independently verified**. Its billing reference must identify the verified payment or approval. Do not use it to claim M-Pesa payment unless a real Daraja callback/provider record has been checked. Automated company M-Pesa collection and callbacks are not connected. Personal M-Pesa subscriptions are separate and unchanged.
 
 Example request body:
 ```json
@@ -67,25 +77,46 @@ Example request body:
 }
 ```
 
-Prices and limits are deliberately entered by an authorized platform administrator. Suggested market prices are not hardcoded as approved tariffs.
+Prices and limits are entered by an authorized platform administrator. Suggested market prices are not hardcoded as approved tariffs.
+
+## Not yet implemented
+
+These are still required before selling a complete company AI service:
+- Company-specific AI request routing and company context injection into Gemini prompts.
+- Retrieval of the company's knowledge/FAQs during AI responses.
+- Enforced company message/image/member quotas and usage metering on every request.
+- Automated company M-Pesa checkout, callback verification, renewals, failed-payment handling, and expiry jobs.
+- Secure invitations and role changes for company members.
+- Logo file upload/storage policies and custom-domain/white-label hosting.
+- A complete platform-admin dashboard and customer billing history.
+
+The existing personal AI Edge Function and personal M-Pesa payment flow were deliberately not modified. Do not route company traffic through personal subscriptions.
 
 ## Required rollout order
 
-1. Validate and apply `supabase/migrations/20261210170000_multi_company_licensing.sql` in a safe database environment.
-2. Review the RLS behavior and verify cross-company isolation with two test users.
-3. Confirm `public` is exposed in the project's Data API settings; recent Supabase defaults may not expose newly created tables automatically. The onboarding function uses the REST Data API. Do not expose the service-role key to the browser.
-4. Configure the Edge Function with the project's standard Supabase environment variables.
-5. Deploy `company-onboarding` only after the migration is present.
-6. Add the company registration UI to the frontend after the API is verified.
-7. Keep production untouched until explicit acceptance tests pass.
+1. Validate both migrations and apply them to a safe test database.
+2. Verify RLS isolation with at least two test users and two companies.
+3. Confirm the `public` schema is exposed to the Data API, while retaining the restricted grants and RLS.
+4. Deploy `company-onboarding` and `company-license-admin` only after the migrations pass.
+5. Add `UNITY_PLATFORM_ADMIN_EMAILS` to Edge Function secrets.
+6. Keep JWT verification enabled for both signed-in-user Edge Functions.
+7. Test registration, owner trigger, knowledge permissions, unauthorized license-admin rejection, license activation, replacement, and expiry.
+8. Implement and test company AI routing, context retrieval, and quota enforcement before enabling customer AI usage.
+9. Only then merge the feature branch and deploy the frontend.
 
-## Free-plan constraints
+## Free-plan guardrails
 
-Do not create a Supabase Pro branch or upgrade the project just for this feature. Do not apply the staged migration to production as a substitute for testing. Use static review and local SQL validation where possible, and clearly record any tests that cannot be run against a separate database.
+- Do not upgrade Supabase to Pro.
+- Do not create a Supabase Pro branch.
+- Do not apply unverified migrations to production.
+- Do not put service-role/secret keys in browser code.
+- Do not claim deployment, database validation, or runtime tests until actually performed.
 
-## Current status
+## Current verification record
 
-- Database migration: staged on the development branch; not applied.
-- Company onboarding Edge Function: staged on the development branch; not deployed.
-- Frontend registration UI: not yet implemented.
-- Production UNITY AI: unchanged by this feature.
+- Company workspace JavaScript: syntax parsed successfully in the V8 check.
+- Frontend includes the company workspace script reference.
+- Existing production `main` branch and live `index.html` remain unchanged.
+- Edge Function TypeScript: source reviewed, but not compiled or runtime-tested (Deno compiler/runtime was not available).
+- SQL migrations and SQL test script: reviewed and staged, but not run against PostgreSQL.
+- No Supabase deployment, migration application, payment test, or end-to-end company AI test has been performed.
