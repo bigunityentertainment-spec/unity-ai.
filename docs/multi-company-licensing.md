@@ -47,6 +47,7 @@ Implemented in the branch:
 - Edit assistant name, assistant instructions, logo URL, and two brand colors, subject to RLS owner/admin permissions.
 - Add company FAQ/text knowledge, subject to RLS owner/admin permissions.
 - View company membership roles and license/subscription/usage summaries when permitted records exist.
+- Use a company-specific text assistant through the separate `company-ai` Edge Function. The first release keeps up to 20 chat turns locally on that device.
 
 The workspace is not visible on the production GitHub Pages site until the branch is reviewed and merged.
 
@@ -59,7 +60,7 @@ Required additional server secret:
 
 The function verifies the signed-in caller with Supabase Auth, checks the verified email against the server-side allowlist, then calls `public.platform_issue_company_license` with the service-role key. The database RPC is invoker-security and executable only by service_role.
 
-The initial implementation supports **manual activation after payment has been independently verified**. Its billing reference must identify the verified payment or approval. Do not use it to claim M-Pesa payment unless a real Daraja callback/provider record has been checked. Automated company M-Pesa collection and callbacks are not connected. Personal M-Pesa subscriptions are separate and unchanged.
+The initial implementation supports **manual activation after payment has independently been verified**. Its billing reference must identify the verified payment or approval. Do not use it to claim M-Pesa payment unless a real Daraja callback/provider record has been checked. Automated company M-Pesa collection and callbacks are not connected. Personal M-Pesa subscriptions are separate and unchanged.
 
 Example request body:
 ```json
@@ -79,12 +80,22 @@ Example request body:
 
 Prices and limits are entered by an authorized platform administrator. Suggested market prices are not hardcoded as approved tariffs.
 
+## Company AI request path
+
+Edge Function: `company-ai`
+
+The company AI endpoint verifies the signed-in user, checks company membership, requires an active company and active license/subscription, loads company instructions and knowledge, atomically reserves one message against the license quota, calls the configured Gemini text model, and refunds the reserved count if the model request fails. The endpoint is separate from the personal `unity-ai` function and does not read or modify personal subscription rows. The first release is text-only; image analysis, live web search, and company chat cloud history are not connected.
+
+Migration: `supabase/migrations/20261210200000_company_ai_usage_metering.sql`
+
+The usage reservation/refund RPCs are invoker-security and executable only by `service_role`. Metering is currently by calendar month. The company workspace's local chat history is device-only; it is not a cloud archive.
+
 ## Not yet implemented
 
 These are still required before selling a complete company AI service:
 - Company-specific AI request routing and company context injection into Gemini prompts.
 - Retrieval of the company's knowledge/FAQs during AI responses.
-- Enforced company message/image/member quotas and usage metering on every request.
+- Image/member quota enforcement and image usage metering (text-message quota reservation is implemented in the staged company AI endpoint).
 - Automated company M-Pesa checkout, callback verification, renewals, failed-payment handling, and expiry jobs.
 - Secure invitations and role changes for company members.
 - Logo file upload/storage policies and custom-domain/white-label hosting.
@@ -94,14 +105,14 @@ The existing personal AI Edge Function and personal M-Pesa payment flow were del
 
 ## Required rollout order
 
-1. Validate both migrations and apply them to a safe test database.
+1. Validate all three migrations and apply them to a safe test database.
 2. Verify RLS isolation with at least two test users and two companies.
 3. Confirm the `public` schema is exposed to the Data API, while retaining the restricted grants and RLS.
-4. Deploy `company-onboarding` and `company-license-admin` only after the migrations pass.
+4. Deploy `company-onboarding`, `company-license-admin`, and `company-ai` only after the migrations pass.
 5. Add `UNITY_PLATFORM_ADMIN_EMAILS` to Edge Function secrets.
 6. Keep JWT verification enabled for both signed-in-user Edge Functions.
 7. Test registration, owner trigger, knowledge permissions, unauthorized license-admin rejection, license activation, replacement, and expiry.
-8. Implement and test company AI routing, context retrieval, and quota enforcement before enabling customer AI usage.
+8. Test the company AI text endpoint, context isolation, monthly quota reservation, refund-on-failure, and concurrent request limits before enabling customer AI usage.
 9. Only then merge the feature branch and deploy the frontend.
 
 ## Free-plan guardrails
