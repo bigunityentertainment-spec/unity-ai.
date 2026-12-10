@@ -1,0 +1,35 @@
+name: Company licensing checks
+
+on:
+  push:
+    branches:
+      - feature/multi-company-licensing
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check company workspace JavaScript
+        run: node --check company-workspace.js
+      - name: Confirm frontend loads the workspace
+        run: grep -F '<script src="./company-workspace.js" defer></script>' index.html
+
+  edge-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check company Edge Functions
+        run: |
+          deno check supabase/functions/company-onboarding/index.ts
+          deno check supabase/functions/company-license-admin/index.ts
+          deno check supabase/functions/company-ai/index.ts
