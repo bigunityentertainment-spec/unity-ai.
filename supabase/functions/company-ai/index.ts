@@ -64,7 +64,9 @@ Deno.serve(async (request: Request) => {
       return json({ error: "The company assistant is temporarily unavailable." }, 503);
     }
     const user = await verifyUser(request);
-    const body = await request.json();
+    let body: any;
+    try { body = await request.json(); }
+    catch { return json({ error: "Request body must be valid JSON." }, 400); }
     const companyId = safeString(body?.company_id, 64);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(companyId)) {
       return json({ error: "Choose a valid company workspace." }, 400);
@@ -125,10 +127,16 @@ Deno.serve(async (request: Request) => {
     ).join("\n\n").slice(0, 16000);
 
     const messages: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }> = [];
+    let totalMessageChars = 0;
     for (const item of body.messages) {
       const role = item?.role === "assistant" || item?.role === "model" ? "model" : item?.role === "user" ? "user" : "";
       const content = safeString(item?.content, 6000);
       if (!role || !content) continue;
+      totalMessageChars += content.length;
+      if (totalMessageChars > 30000) {
+        await refund(companyId, periodStart); reservedCompanyId = null; reservedPeriodStart = null;
+        return json({ error: "This conversation is too long. Start a new company chat and try again." }, 413);
+      }
       const previous = messages[messages.length - 1];
       if (previous && previous.role === role) previous.parts.push({ text: "\\n\\n" + content });
       else messages.push({ role, parts: [{ text: content }] });
@@ -158,13 +166,19 @@ Deno.serve(async (request: Request) => {
     let upstream: Response | null = null;
     let result: any = null;
     for (let i = 0; i < models.length; i++) {
-      upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent", {
-        method: "POST",
-        headers: { "x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify(geminiBody),
-        signal: AbortSignal.timeout(25000),
-      });
-      result = await upstream.json().catch(() => null);
+      try {
+        upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent", {
+          method: "POST",
+          headers: { "x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify(geminiBody),
+          signal: AbortSignal.timeout(25000),
+        });
+        result = await upstream.json().catch(() => null);
+      } catch (networkError) {
+        console.error("Company AI model connection failed", networkError);
+        if (i === models.length - 1) throw networkError;
+        continue;
+      }
       if (upstream.ok || ![429, 500, 502, 503, 504].includes(upstream.status)) break;
     }
     if (!upstream?.ok) {
@@ -185,6 +199,7 @@ Deno.serve(async (request: Request) => {
     if (reservedCompanyId && reservedPeriodStart) await refund(reservedCompanyId, reservedPeriodStart);
     console.error("Company AI request failed", error);
     const message = error instanceof Error ? error.message : "Unexpected error.";
-    return json({ error: message === "Please sign in to UNITY AI first." || message.includes("session") ? message : "The company assistant is temporarily unavailable. Please try again." }, 500);
+    const authFailure = message === "Please sign in to UNITY AI first." || message.toLowerCase().includes("session") || message.toLowerCase().includes("account could not be verified");
+    return json({ error: authFailure ? message : "The company assistant is temporarily unavailable. Please try again." }, authFailure ? 401 : 500);
   }
 });
