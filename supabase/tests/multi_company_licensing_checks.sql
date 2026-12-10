@@ -11,7 +11,9 @@ declare
     'company_licenses',
     'company_subscriptions',
     'company_usage',
-    'company_knowledge'
+    'company_knowledge',
+    'platform_sales_leads',
+    'platform_sales_activities'
   ];
 begin
   foreach table_name in array required_tables loop
@@ -155,6 +157,33 @@ begin
       and column_name = 'amount'
   ) then
     raise exception 'Worldwide company billing columns are missing';
+  end if;
+
+  if has_table_privilege('anon', 'public.platform_sales_leads', 'SELECT')
+     or has_table_privilege('authenticated', 'public.platform_sales_leads', 'SELECT')
+     or has_table_privilege('anon', 'public.platform_sales_activities', 'SELECT')
+     or has_table_privilege('authenticated', 'public.platform_sales_activities', 'SELECT') then
+    raise exception 'Untrusted roles can read the internal sales CRM';
+  end if;
+
+  if not has_table_privilege('service_role', 'public.platform_sales_leads', 'SELECT')
+     or not has_table_privilege('service_role', 'public.platform_sales_leads', 'INSERT')
+     or not has_table_privilege('service_role', 'public.platform_sales_leads', 'UPDATE')
+     or not has_table_privilege('service_role', 'public.platform_sales_activities', 'INSERT') then
+    raise exception 'service_role is missing expected internal sales CRM permissions';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'companies' and column_name = 'billing_country_code'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'companies' and column_name = 'preferred_currency'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'companies' and column_name = 'time_zone'
+  ) then
+    raise exception 'Global company profile columns are missing';
   end if;
 
   raise notice 'UNITY AI company licensing schema checks passed.';
