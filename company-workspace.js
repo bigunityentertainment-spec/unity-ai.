@@ -174,7 +174,7 @@
       const activeSession=await session();
       currentUserId=activeSession.user.id;
       const {data,error}=await client.from('companies')
-        .select('id,name,slug,licensing_mode,status,created_at,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url,company_members(user_id,role)')
+        .select('id,name,slug,licensing_mode,status,created_at,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url,billing_country_code,billing_address,billing_city,preferred_currency,preferred_language,time_zone,company_phone,contact_email,website_url,company_members(user_id,role)')
         .order('created_at',{ascending:false});
       if(error) throw error;
       companies=data||[];
@@ -247,6 +247,32 @@
     brandForm.addEventListener('submit',saveBranding);
     brand.append(brandForm);
     root.append(brand);
+    const globalCard=el('section',{class:'uc-card'});
+    globalCard.append(el('h3',{text:'Global company profile'}));
+    globalCard.append(el('p',{text:'Set the company billing country, preferred currency, language and time zone. Currency is a billing preference; it does not mean a payment provider is connected.'}));
+    const globalForm=el('form',{id:'ucGlobalProfileForm'});
+    const globalGrid=el('div',{class:'uc-grid'});
+    const profileFields=[
+      ['billing_country_code','Billing country code','text',selectedCompany.billing_country_code||'KE','2-letter code, e.g. KE'],
+      ['billing_city','Billing city','text',selectedCompany.billing_city||'','City'],
+      ['preferred_currency','Preferred currency','text',selectedCompany.preferred_currency||'KES','3-letter code, e.g. KES, USD, GBP'],
+      ['preferred_language','Preferred language','text',selectedCompany.preferred_language||'en','e.g. en, sw, en-GB'],
+      ['time_zone','Time zone','text',selectedCompany.time_zone||'Africa/Nairobi','e.g. Africa/Nairobi'],
+      ['company_phone','Company phone','tel',selectedCompany.company_phone||'','International format, e.g. +254…'],
+      ['contact_email','Company contact email','email',selectedCompany.contact_email||'','Business email'],
+      ['website_url','Company website','url',selectedCompany.website_url||'','https://…']
+    ];
+    profileFields.forEach(([name,label,type,value,placeholder])=>{
+      const wrap=el('div');
+      wrap.append(el('label',{text:label}),el('input',{name,type,value,placeholder,maxlength:'250'}));
+      globalGrid.append(wrap);
+    });
+    const addressWrap=el('div');
+    addressWrap.append(el('label',{text:'Billing address'}),el('textarea',{name:'billing_address',maxlength:'500',placeholder:'Street and billing address'},[]));
+    addressWrap.querySelector('textarea').value=selectedCompany.billing_address||'';
+    globalForm.append(globalGrid,addressWrap,el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Save global profile'})]));
+    globalForm.addEventListener('submit',saveGlobalProfile);
+    globalCard.append(globalForm);root.append(globalCard);
     const licenseCard=el('section',{class:'uc-card'});
     licenseCard.append(el('h3',{text:'License and usage'}));
     licenseCard.append(el('div',{id:'ucLicenseSummary',class:'uc-empty',text:'Loading license details…'}));
@@ -341,6 +367,32 @@
       toast(error.message||'The company assistant is temporarily unavailable.');
       renderCompanyChat(selectedCompany.id);
     }finally{busy=false;button.disabled=false;button.textContent='Send message';}
+  }
+  async function saveGlobalProfile(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const value=name=>form.elements[name].value.trim();
+    const country=value('billing_country_code').toUpperCase();
+    const currency=value('preferred_currency').toUpperCase();
+    const language=value('preferred_language');
+    if(country && !/^[A-Z]{2}$/.test(country)){toast('Billing country must be a two-letter country code, for example KE.');return;}
+    if(!/^[A-Z]{3}$/.test(currency)){toast('Currency must be a three-letter code, for example KES or USD.');return;}
+    if(!/^[a-z]{2}(-[A-Z]{2})?$/.test(language)){toast('Use a language code such as en, sw or en-GB.');return;}
+    const patch={
+      billing_country_code:country||null,billing_city:value('billing_city')||null,
+      billing_address:value('billing_address')||null,preferred_currency:currency,
+      preferred_language:language,time_zone:value('time_zone')||'UTC',
+      company_phone:value('company_phone')||null,contact_email:value('contact_email')||null,
+      website_url:value('website_url')||null
+    };
+    const button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Saving…';
+    try{
+      const {data,error}=await client.from('companies').update(patch).eq('id',selectedCompany.id).select('*').single();
+      if(error)throw error;
+      selectedCompany={...selectedCompany,...data};companies=companies.map(item=>item.id===data.id?{...item,...data}:item);
+      toast('Global company profile saved.');
+    }catch(error){toast(error.message||'Could not save the global company profile.');}
+    finally{button.disabled=false;button.textContent='Save global profile';}
   }
   async function saveBranding(event) {
     event.preventDefault();
