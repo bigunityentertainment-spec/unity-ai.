@@ -76,7 +76,7 @@ Deno.serve(async (request: Request) => {
     const membership = await readRows("company_members?select=id&company_id=eq." + encodeURIComponent(companyId) + "&user_id=eq." + encodeURIComponent(user.id) + "&limit=1");
     if (!membership.length) return json({ error: "You are not a member of this company workspace." }, 403);
 
-    const companyRows = await readRows("companies?select=id,name,status,assistant_name,assistant_instructions& id=eq." + encodeURIComponent(companyId) + "&limit=1".replace("& ", "&"));
+    const companyRows = await readRows("companies?select=id,name,status,assistant_name,assistant_instructions&id=eq." + encodeURIComponent(companyId) + "&limit=1");
     const company = companyRows[0];
     if (!company || company.status !== "active") return json({ error: "This company workspace is not active yet. Contact BIG UNITY ENTERTAINMENT." }, 403);
 
@@ -124,11 +124,15 @@ Deno.serve(async (request: Request) => {
       "[" + (index + 1) + "] " + safeString(item.title, 180) + "\n" + safeString(item.content, 3500)
     ).join("\n\n").slice(0, 16000);
 
-    const messages = body.messages.map((item: any) => {
+    const messages: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }> = [];
+    for (const item of body.messages) {
       const role = item?.role === "assistant" || item?.role === "model" ? "model" : item?.role === "user" ? "user" : "";
       const content = safeString(item?.content, 6000);
-      return role && content ? { role, parts: [{ text: content }] } : null;
-    }).filter(Boolean);
+      if (!role || !content) continue;
+      const previous = messages[messages.length - 1];
+      if (previous && previous.role === role) previous.parts.push({ text: "\\n\\n" + content });
+      else messages.push({ role, parts: [{ text: content }] });
+    }
     if (!messages.length || messages[messages.length - 1].role !== "user") {
       await refund(companyId, periodStart); reservedCompanyId = null; reservedPeriodStart = null;
       return json({ error: "Your latest message must be a user message." }, 400);
