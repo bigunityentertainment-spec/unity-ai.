@@ -8,20 +8,25 @@
 - **White-label licensing:** the customer company receives approved custom assistant identity and branding.
 - BIG UNITY ENTERTAINMENT retains ownership of UNITY AI, its underlying code, and the licensing platform. A customer receives a time-limited license, not ownership of the software.
 - Each company has isolated membership, knowledge, license, subscription, and usage records.
+- The architecture is intended for worldwide customers from the beginning. Kenya is the first sales market, not a technical restriction.
 
 ## Database migrations
 
-1. `supabase/migrations/20261210170000_multi_company_licensing.sql`
+1. `20261210170000_multi_company_licensing.sql`
    - Creates companies, company_members, company_licenses, company_subscriptions, company_usage, and company_knowledge.
    - Enables RLS and applies company-member/admin policies.
    - Restricts direct membership and license writes.
    - Uses private-schema membership helpers and a private owner-membership trigger.
-2. `supabase/migrations/20261210190000_company_license_activation.sql`
-   - Adds transactional company license activation.
-   - The RPC is SECURITY INVOKER and its EXECUTE privilege is granted only to service_role.
-   - It activates the company, creates the license and subscription, expires a previous current subscription, and records the issuing administrator.
+2. `20261210190000_company_license_activation.sql`
+   - Adds the original KES license activation RPC for compatibility.
+3. `20261210200000_company_ai_usage_metering.sql`
+   - Adds atomic monthly message quota reservation/refund RPCs.
+4. `20261210210000_worldwide_company_billing.sql`
+   - Adds currency codes and decimal major-unit prices to company license/subscription records while retaining legacy KES fields.
+   - Adds `platform_issue_company_license_global`, callable only by `service_role`.
+   - The current currency constraint checks the three-uppercase-letter format; it does not yet validate a code against an authoritative ISO 4217 registry.
 
-Both migrations are staged only. They have not been applied or executed against a database. The SQL test script is also staged and has not been run.
+All four migrations are staged only. They have not been applied or executed against a database. The SQL test script is also staged and has not been run.
 
 ## Company registration
 
@@ -35,7 +40,7 @@ Method: POST. Requires a signed-in user access token. Body:
 }
 ```
 
-Allowed modes are `branded` and `white_label`. The function verifies the caller with Supabase Auth, uses the server-only service-role key to create a company with status `pending`, and the database trigger adds the creator as the initial owner. Duplicate company slugs return HTTP 409. Registration does not grant paid access.
+Allowed modes are `branded` and `white_label`. The function verifies the caller with Supabase Auth, uses the server-only service-role key to create a company with status `pending`, and the database trigger adds the creator as the initial owner. Registration does not grant paid access.
 
 ## Company workspace frontend
 
@@ -58,27 +63,19 @@ Edge Function: `company-license-admin`
 Required additional server secret:
 - `UNITY_PLATFORM_ADMIN_EMAILS`: comma-separated exact email addresses authorized to issue licenses. Store this only in Supabase Edge Function secrets.
 
-The function verifies the signed-in caller with Supabase Auth, checks the verified email against the server-side allowlist, then calls `public.platform_issue_company_license` with the service-role key. The database RPC is invoker-security and executable only by service_role.
+The function verifies the signed-in caller with Supabase Auth, checks the verified email against the server-side allowlist, then calls `public.platform_issue_company_license_global` with the service-role key. The global RPC is invoker-security and executable only by `service_role`.
 
-The initial implementation supports **manual activation after payment has independently been verified**. Its billing reference must identify the verified payment or approval. Do not use it to claim M-Pesa payment unless a real Daraja callback/provider record has been checked. Automated company M-Pesa collection and callbacks are not connected. Personal M-Pesa subscriptions are separate and unchanged.
-
-Example request body:
-```json
-{
-  "action": "issue-license",
-  "company_id": "COMPANY_UUID",
-  "license_type": "branded",
-  "monthly_price_kes": 5000,
-  "setup_fee_kes": 0,
-  "included_messages": 1000,
-  "included_image_requests": 0,
-  "max_members": 5,
-  "period_days": 30,
-  "billing_reference": "MANUALLY-VERIFIED-RECEIPT"
-}
-```
+The initial implementation supports **manual activation after payment has independently been verified**. The request accepts an ISO-style three-letter currency code, decimal major-unit price, provider identifier, and billing reference. Do not use it to claim an M-Pesa, Stripe, PayPal, Flutterwave, or Paystack payment unless the corresponding real provider transaction has been verified. Provider identifiers are accepted as metadata; provider checkout and signed callbacks are not connected.
 
 Prices and limits are entered by an authorized platform administrator. Suggested market prices are not hardcoded as approved tariffs.
+
+## Worldwide billing foundation
+
+The company billing schema can store a currency code and decimal amount, and the license-admin function now calls the global activation RPC. The legacy KES fields remain for compatibility with existing company billing code.
+
+This is **schema and manual-administration readiness only**. It does not mean international payment providers are connected, approved, or processing payments. Automated checkout, signed webhook/callback verification, refunds, renewals, tax handling, and country-specific compliance must be implemented and tested before collecting international payments. Currency codes currently receive format validation only; add an authoritative currency allowlist before production billing.
+
+Worldwide rollout must also use company billing country/address, locale and time-zone preferences, and region-appropriate payment methods. Currency conversion must never be silently applied; the commercial quote and actual payment currency must be explicit.
 
 ## Company AI request path
 
@@ -86,57 +83,35 @@ Edge Function: `company-ai`
 
 The company AI endpoint verifies the signed-in user, checks company membership, requires an active company and active license/subscription, loads company instructions and knowledge, atomically reserves one message against the license quota, calls the configured Gemini text model, and refunds the reserved count if the model request fails. The endpoint is separate from the personal `unity-ai` function and does not read or modify personal subscription rows. The first release is text-only; image analysis, live web search, and company chat cloud history are not connected.
 
-Migration: `supabase/migrations/20261210200000_company_ai_usage_metering.sql`
-
 The usage reservation/refund RPCs are invoker-security and executable only by `service_role`. Metering is currently by calendar month. The company workspace's local chat history is device-only; it is not a cloud archive.
-
-## Worldwide readiness — billing foundation
-
-The development branch now includes a backwards-compatible migration,
-`20261210210000_worldwide_company_billing.sql`, that adds ISO 4217 currency
-codes and decimal major-unit prices for company licenses and subscriptions.
-It preserves the legacy KES fields and existing personal M-Pesa subscription
-flow. A new service-role-only RPC, `platform_issue_company_license_global`,
-supports multi-currency license activation and records a billing provider
-reference.
-
-The migration allows provider identifiers for M-Pesa, manual verification,
-Stripe, PayPal, Flutterwave, and Paystack. This is schema readiness only:
-it does **not** mean those providers are connected, approved, or processing
-payments. Provider checkout, signed webhook/callback verification, refunds,
-tax handling, and country-specific compliance must be implemented and tested
-before collecting international payments. The company-license-admin Edge
-Function still calls the original KES-only RPC and must be updated to use the
-global RPC before the new billing fields can be used from the admin workflow.
-
-Worldwide rollout must also use company billing address/country, ISO currency,
-locale/time-zone preferences, and region-appropriate payment methods. Currency
-conversion must never be silently applied; the commercial quote and actual
-payment currency must be explicit.
 
 ## Not yet implemented
 
 These are still required before selling a complete company AI service:
 - Company AI image analysis, live web search, and cloud-persisted company chat history.
-- Image/member quota enforcement and image usage metering (text-message quota reservation is implemented in the staged company AI endpoint).
-- Automated company M-Pesa checkout, callback verification, renewals, failed-payment handling, and expiry jobs.
+- Image/member quota enforcement and image usage metering.
+- Automated company M-Pesa checkout, signed callback verification, renewals, failed-payment handling, and expiry jobs.
+- International payment-provider checkout and signed webhook verification.
+- Authoritative ISO currency validation, billing country/address, locale/time-zone preferences, tax and compliance handling.
 - Secure invitations and role changes for company members.
 - Logo file upload/storage policies and custom-domain/white-label hosting.
 - A complete platform-admin dashboard and customer billing history.
+- Runtime validation of the Gemini model identifiers and full end-to-end tests.
 
 The existing personal AI Edge Function and personal M-Pesa payment flow were deliberately not modified. Do not route company traffic through personal subscriptions.
 
 ## Required rollout order
 
-1. Validate all three migrations and apply them to a safe test database.
+1. Validate all four migrations and apply them to a safe test database.
 2. Verify RLS isolation with at least two test users and two companies.
 3. Confirm the `public` schema is exposed to the Data API, while retaining the restricted grants and RLS.
-4. Deploy `company-onboarding`, `company-license-admin`, and `company-ai` only after the migrations pass.
-5. Add `UNITY_PLATFORM_ADMIN_EMAILS` to Edge Function secrets.
-6. Keep JWT verification enabled for all three signed-in-user Edge Functions.
-7. Test registration, owner trigger, knowledge permissions, unauthorized license-admin rejection, license activation, replacement, and expiry.
-8. Test the company AI text endpoint, context isolation, monthly quota reservation, refund-on-failure, and concurrent request limits before enabling customer AI usage.
-9. Only then merge the feature branch and deploy the frontend.
+4. Run SQL permission tests, including the global license activation RPC.
+5. Compile and runtime-test `company-onboarding`, `company-license-admin`, and `company-ai` before deployment.
+6. Add `UNITY_PLATFORM_ADMIN_EMAILS` to Edge Function secrets.
+7. Keep JWT verification enabled for all three signed-in-user Edge Functions.
+8. Test registration, owner trigger, knowledge permissions, unauthorized license-admin rejection, license activation, replacement, and expiry.
+9. Test the company AI text endpoint, context isolation, monthly quota reservation, refund-on-failure, and concurrent request limits before enabling customer AI usage.
+10. Only then merge the feature branch and deploy the frontend.
 
 ## Free-plan guardrails
 
@@ -150,7 +125,9 @@ The existing personal AI Edge Function and personal M-Pesa payment flow were del
 
 - Company workspace JavaScript: syntax parsed successfully in the V8 check.
 - Frontend includes the company workspace script reference.
+- Worldwide billing migration and license-admin source were inspected; the function calls the global RPC.
 - Existing production `main` branch and live `index.html` remain unchanged.
-- Edge Function TypeScript: source reviewed, but not compiled or runtime-tested (Deno compiler/runtime was not available).
+- The live Supabase project is healthy, but the four company tables are absent and no company migrations are applied.
+- Edge Function TypeScript: source reviewed, but not compiled or runtime-tested.
 - SQL migrations and SQL test script: reviewed and staged, but not run against PostgreSQL.
 - No Supabase deployment, migration application, payment test, or end-to-end company AI test has been performed.
