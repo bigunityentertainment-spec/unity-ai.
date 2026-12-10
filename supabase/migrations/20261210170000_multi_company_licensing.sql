@@ -62,7 +62,7 @@ create index company_licenses_company_created_idx
 create table public.company_subscriptions (
   id uuid primary key default gen_random_uuid(),
   company_id uuid not null references public.companies(id) on delete cascade,
-  license_id uuid not null references public.company_licenses(id) on delete restrict,
+  license_id uuid not null,
   status text not null default 'pending'
     check (status in ('pending', 'active', 'past_due', 'cancelled', 'expired')),
   billing_provider text not null default 'mpesa'
@@ -75,7 +75,9 @@ create table public.company_subscriptions (
   paid_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (period_end is null or period_start is null or period_end > period_start)
+  check (period_end is null or period_start is null or period_end > period_start),
+  foreign key (company_id, license_id)
+    references public.company_licenses(company_id, id) on delete restrict
 );
 
 create index company_subscriptions_company_created_idx
@@ -183,7 +185,11 @@ alter table public.company_subscriptions enable row level security;
 alter table public.company_usage enable row level security;
 alter table public.company_knowledge enable row level security;
 
-grant select, insert, update on public.companies to authenticated;
+grant select on public.companies to authenticated;
+grant insert (owner_user_id, name, slug, licensing_mode) on public.companies to authenticated;
+grant update (name, slug, logo_url, primary_color, secondary_color, assistant_name,
+  assistant_instructions, website_url, contact_email)
+on public.companies to authenticated;
 grant select on public.company_members to authenticated;
 grant select on public.company_licenses to authenticated;
 grant select on public.company_subscriptions to authenticated;
