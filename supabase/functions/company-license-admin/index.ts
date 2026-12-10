@@ -33,7 +33,7 @@ function integer(value: unknown, fallback: number, min: number, max: number) {
 }
 function money(value: unknown, fallback: number) {
   const parsed = Number(value ?? fallback);
-  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1000000000000 || !/^\\d+(?:\\.\\d{1,3})?$/.test(String(value ?? fallback))) {
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1000000000000 || !/^\d+(?:\.\d{1,3})?$/.test(String(value ?? fallback))) {
     throw new Error("Enter a valid non-negative amount with no more than 3 decimal places.");
   }
   return parsed;
