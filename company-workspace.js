@@ -9,7 +9,7 @@
   let selectedCompany = null;
   let busy = false;
 
-  const css = \`
+  const css = `
   #unityCompanyButton{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
   #unityCompanyPanel{position:fixed;inset:0;z-index:10040;background:var(--bg);color:var(--text);display:none;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
   #unityCompanyPanel.open{display:block}
@@ -40,7 +40,7 @@
   #unityCompanyPanel .uc-danger{color:#b45309}
   #unityCompanyPanel .uc-knowledge{border-top:1px solid var(--line);padding:10px 0}
   @media(max-width:600px){#unityCompanyPanel .uc-grid{grid-template-columns:1fr}#unityCompanyPanel{padding-left:13px;padding-right:13px}}
-  \`;
+  `;
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
