@@ -10,7 +10,8 @@ create or replace function public.platform_issue_company_license(
   p_included_image_requests integer,
   p_max_members integer,
   p_period_days integer,
-  p_billing_reference text
+  p_billing_reference text,
+  p_created_by uuid
 )
 returns jsonb
 language plpgsql
@@ -69,7 +70,7 @@ begin
   ) values (
     p_company_id, p_license_type, 'active', v_starts_at, v_ends_at,
     p_monthly_price_kes, p_setup_fee_kes, p_included_messages,
-    p_included_image_requests, p_max_members, null
+    p_included_image_requests, p_max_members, p_created_by
   )
   returning id into v_license_id;
 
@@ -94,7 +95,7 @@ end;
 $$;
 
 revoke all on function public.platform_issue_company_license(
-  uuid, text, integer, integer, integer, integer, integer, integer, text
+  uuid, text, integer, integer, integer, integer, integer, integer, text, uuid
 ) from public, anon, authenticated;
 
 grant execute on function public.platform_issue_company_license(
