@@ -26,7 +26,11 @@
    - Adds `platform_issue_company_license_global`, callable only by `service_role`.
    - The current currency constraint checks the three-uppercase-letter format; it does not yet validate a code against an authoritative ISO 4217 registry.
 
-All four migrations are staged only. They have not been applied or executed against a database. The SQL test script is also staged and has not been run.
+5. `20261210220000_global_company_profiles_and_sales_crm.sql`
+   - Adds company billing country/address/city, preferred currency/language, time zone, and contact fields.
+   - Adds private platform sales leads and activity tables, with access restricted to the service role.
+
+All five migrations are staged only. They have not been applied or executed against a database. The SQL test script is also staged and has not been run.
 
 ## Company registration
 
@@ -52,9 +56,16 @@ Implemented in the branch:
 - Edit assistant name, assistant instructions, logo URL, and two brand colors, subject to RLS owner/admin permissions.
 - Add company FAQ/text knowledge, subject to RLS owner/admin permissions.
 - View company membership roles and license/subscription/usage summaries when permitted records exist.
+- Save global company billing country, city/address, preferred currency, language, time zone, phone, contact email, and website.
 - Use a company-specific text assistant through the separate `company-ai` Edge Function. The first release keeps up to 20 chat turns locally on that device.
 
 The workspace is not visible on the production GitHub Pages site until the branch is reviewed and merged.
+
+## Internal sales CRM
+
+Edge Function: `company-sales-crm`
+
+The private sales pipeline stores company prospects, country, industry, publicly sourced contact details, source URL/type, status, estimated value/currency, owner, follow-up date, and notes. A separate activity table records lead creation and updates. The API verifies the signed-in user's email against the server-side `UNITY_PLATFORM_ADMIN_EMAILS` allowlist before using the service-role key. The CRM tables have RLS enabled and no grants to anon/authenticated; they are not available to company customers. The API supports listing (up to 200 leads), creating a lead, and updating a lead. It does not scrape the web, send email, make calls, or schedule meetings. Only add contacts gathered from legitimate public business sources or direct referrals, and record the source URL.
 
 ## Platform-admin license activation
 
@@ -92,10 +103,10 @@ These are still required before selling a complete company AI service:
 - Image/member quota enforcement and image usage metering.
 - Automated company M-Pesa checkout, signed callback verification, renewals, failed-payment handling, and expiry jobs.
 - International payment-provider checkout and signed webhook verification.
-- Authoritative ISO currency validation, billing country/address, locale/time-zone preferences, tax and compliance handling.
+- Authoritative ISO currency validation, tax and compliance handling. Company country/address, locale, preferred currency, and time-zone profile fields are now staged, but country-specific tax/compliance automation is not.
 - Secure invitations and role changes for company members.
 - Logo file upload/storage policies and custom-domain/white-label hosting.
-- A complete platform-admin dashboard and customer billing history.
+- A complete platform-admin dashboard and customer billing history. The sales CRM API exists, but a visual CRM dashboard is not yet built.
 - Runtime validation of the Gemini model identifiers and full end-to-end tests.
 
 The existing personal AI Edge Function and personal M-Pesa payment flow were deliberately not modified. Do not route company traffic through personal subscriptions.
@@ -129,5 +140,6 @@ The existing personal AI Edge Function and personal M-Pesa payment flow were del
 - Existing production `main` branch and live `index.html` remain unchanged.
 - The live Supabase project is healthy, but the four company tables are absent and no company migrations are applied.
 - Edge Function TypeScript: source reviewed, but not compiled or runtime-tested.
+- Global company profile form and sales CRM schema/API are staged; neither has been runtime-tested.
 - SQL migrations and SQL test script: reviewed and staged, but not run against PostgreSQL.
 - No Supabase deployment, migration application, payment test, or end-to-end company AI test has been performed.
