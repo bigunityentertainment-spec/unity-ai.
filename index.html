@@ -2273,10 +2273,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function syncSendButton(){ $('sendButton').disabled=activeRequests.has(currentId); }
  function createChat(){resetComposerOnSwitch();const c={id:makeId(),title:'New chat',messages:[],pinned:false,createdAt:now(),updatedAt:now()};chats.unshift(c);currentId=c.id;save();renderList();renderMessages();syncSendButton();closeSide();prompt.focus()}
  function openChat(id,unlocked=false){if(!unlocked&&chatMetaFor(id).locked){showUnlockChat(id);return}resetComposerOnSwitch();currentId=id;renderList();renderMessages();syncSendButton();closeSide()}
- async function notifyTaskCompletion(chatId){
+ async function notifyTaskCompletion(chatId,taskTimestamp){
   if(!authUser||!supabaseClient)return;
   try{
-   const {error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'task-complete',chatTitle:(chats.find(chat=>chat.id===chatId)?.title||'Your conversation').slice(0,100)}});
+   const taskKey=String(chatId)+'-'+String(taskTimestamp||now());
+   const {error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'task-complete',taskKey,chatTitle:(chats.find(chat=>chat.id===chatId)?.title||'Your conversation').slice(0,100)}});
    if(error)console.warn('Task completion notification could not be created:',error.message);
   }catch(error){console.warn('Task completion notification could not be created:',error?.message||error)}
  }
@@ -2337,9 +2338,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     else live.messages.push({role:'assistant',text:replyText,at:now()});
     live.updatedAt=now();save();
    }
-   const latestUserMessage=[...(chats.find(x=>x.id===chatId)?.messages||[])].reverse().find(message=>message.role==='user')?.text||'';
-   const isSubstantialTask=/\\b(research|investigate|analyse|analyze|compare|prepare|build|create|generate|design|find out|check|study|summari[sz]e|report|plan|calculate|search|review|debug|develop|write)\\b/i.test(latestUserMessage);
-   if(isSubstantialTask||Date.now()-requestStartedAt>=8000)await notifyTaskCompletion(chatId);
+   const latestUserMessage=[...(chats.find(x=>x.id===chatId)?.messages||[])].reverse().find(message=>message.role==='user');
+   const isSubstantialTask=/\b(research|investigate|analyse|analyze|compare|prepare|build|create|generate|design|find out|check|study|summari[sz]e|report|plan|calculate|search|review|debug|develop|write)\b/i.test(latestUserMessage?.text||'');
+   if(isSubstantialTask||Date.now()-requestStartedAt>=8000)await notifyTaskCompletion(chatId,latestUserMessage?.at||now());
   }catch(error){
    let errorMessage=error.message||'Please try again.';
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
