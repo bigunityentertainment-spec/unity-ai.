@@ -163,7 +163,7 @@ grant execute on function private.is_company_member(uuid) to authenticated;
 grant execute on function private.is_company_admin(uuid) to authenticated;
 
 -- New companies automatically receive an owner membership.
-create or replace function public.add_company_owner_membership()
+create or replace function private.add_company_owner_membership()
 returns trigger
 language plpgsql
 security definer
@@ -177,11 +177,11 @@ begin
 end;
 $$;
 
-revoke all on function public.add_company_owner_membership() from public, anon, authenticated;
+revoke all on function private.add_company_owner_membership() from public, anon, authenticated;
 
 create trigger companies_add_owner_membership
 after insert on public.companies
-for each row execute function public.add_company_owner_membership();
+for each row execute function private.add_company_owner_membership();
 
 alter table public.companies enable row level security;
 alter table public.company_members enable row level security;
