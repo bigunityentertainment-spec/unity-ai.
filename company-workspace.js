@@ -154,7 +154,9 @@
       el('option',{value:'white_label',text:'White-label'})
     ]);
     modeWrap.append(el('label',{for:'ucMode',text:'Licensing model'}),mode);
-    grid.append(nameWrap,modeWrap);
+    const slugWrap=el('div');
+    slugWrap.append(el('label',{for:'ucCompanySlug',text:'Company web address (optional)'}),el('input',{id:'ucCompanySlug',name:'slug',maxlength:'60',placeholder:'example-company',pattern:'[a-zA-Z0-9-]+'}));
+    grid.append(nameWrap,modeWrap,slugWrap);
     card.append(grid);
     card.append(el('div',{class:'uc-notice',text:'UNITY AI branded: your company uses UNITY AI branding. White-label: custom company branding is configured after commercial approval.'}));
     const actions=el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Register company'})]);
@@ -189,6 +191,7 @@
     const form=event.currentTarget;
     const name=form.elements.name.value.trim();
     const licensing_mode=form.elements.licensing_mode.value;
+    const slug=form.elements.slug.value.trim();
     if(name.length<2){toast('Enter a company name.');return;}
     const button=form.querySelector('button[type=submit]');
     busy=true;button.disabled=true;button.textContent='Registering…';
@@ -197,7 +200,7 @@
       const response=await fetch(ONBOARDING_URL,{
         method:'POST',
         headers:{'Authorization':'Bearer '+current.access_token,'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
-        body:JSON.stringify({name,licensing_mode})
+        body:JSON.stringify({name,slug:slug||undefined,licensing_mode})
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||'Company registration failed.');
