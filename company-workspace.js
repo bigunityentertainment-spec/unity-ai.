@@ -212,6 +212,31 @@
       el('p',{text:(selectedCompany.licensing_mode==='white_label'?'White-label license':'UNITY AI branded license')+' · Company URL: '+selectedCompany.slug}),
       el('div',{class:'uc-notice',text:selectedCompany.status==='active'?'This company has an active license. Usage and AI access depend on the assigned license limits.':'This company is registered but its license is not active yet. Contact BIG UNITY ENTERTAINMENT for commercial approval and license activation.'})
     ]));
+    const brand=el('section',{class:'uc-card'});
+    brand.append(el('h3',{text:'Company assistant and branding'}));
+    brand.append(el('p',{text:'Set the assistant identity and basic brand colors. White-label logos and custom domains require a separate approved setup.'}));
+    const brandForm=el('form',{id:'ucBrandForm'});
+    const brandGrid=el('div',{class:'uc-grid'});
+    const assistantWrap=el('div');
+    assistantWrap.append(el('label',{for:'ucAssistantName',text:'Assistant name'}),el('input',{id:'ucAssistantName',name:'assistant_name',maxlength:'80',value:selectedCompany.assistant_name||'UNITY AI'}));
+    const colorWrap=el('div');
+    colorWrap.append(el('label',{for:'ucPrimaryColor',text:'Primary brand color'}),el('input',{id:'ucPrimaryColor',name:'primary_color',type:'text',maxlength:'7',value:selectedCompany.primary_color||'#111827',placeholder:'#111827'}));
+    const secondaryWrap=el('div');
+    secondaryWrap.append(el('label',{for:'ucSecondaryColor',text:'Secondary brand color'}),el('input',{id:'ucSecondaryColor',name:'secondary_color',type:'text',maxlength:'7',value:selectedCompany.secondary_color||'#c5a45a',placeholder:'#c5a45a'}));
+    const logoWrap=el('div');
+    logoWrap.append(el('label',{for:'ucLogoUrl',text:'Logo image URL (optional)'}),el('input',{id:'ucLogoUrl',name:'logo_url',type:'url',maxlength:'1000',value:selectedCompany.logo_url||'',placeholder:'https://…'}));
+    brandGrid.append(assistantWrap,colorWrap,secondaryWrap,logoWrap);
+    brandForm.append(brandGrid);
+    brandForm.append(el('label',{for:'ucAssistantInstructions',text:'Company assistant instructions'}),el('textarea',{id:'ucAssistantInstructions',name:'assistant_instructions',maxlength:'12000',placeholder:'Describe the company, its services, preferred tone and response rules.'},[]));
+    brandForm.querySelector('#ucAssistantInstructions').value=selectedCompany.assistant_instructions||'';
+    brandForm.append(el('div',{class:'uc-row'},[el('button',{type:'submit',class:'uc-primary',text:'Save branding settings'})]));
+    brandForm.addEventListener('submit',saveBranding);
+    brand.append(brandForm);
+    root.append(brand);
+    const licenseCard=el('section',{class:'uc-card'});
+    licenseCard.append(el('h3',{text:'License and usage'}));
+    licenseCard.append(el('div',{id:'ucLicenseSummary',class:'uc-empty',text:'Loading license details…'}));
+    root.append(licenseCard);
     const knowledge=el('section',{class:'uc-card'});
     knowledge.append(el('h3',{text:'Company knowledge and FAQs'}));
     knowledge.append(el('p',{text:'Add approved company information that can later be used to tailor the company assistant. Keep private customer data and passwords out of this section.'}));
@@ -229,7 +254,62 @@
     members.append(memberList);
     members.append(el('p',{class:'uc-muted',text:'Member invitations and role changes are managed by an authorized administrator and will be enabled in a later secured rollout.'}));
     root.append(members);
-    await Promise.all([loadKnowledge(id),loadMembers(id)]);
+    await Promise.all([loadKnowledge(id),loadMembers(id),loadLicenseSummary(id)]);
+  }
+  async function saveBranding(event) {
+    event.preventDefault();
+    const form=event.currentTarget;
+    const assistant_name=form.elements.assistant_name.value.trim();
+    const primary_color=form.elements.primary_color.value.trim();
+    const secondary_color=form.elements.secondary_color.value.trim();
+    const logo_url=form.elements.logo_url.value.trim();
+    const assistant_instructions=form.elements.assistant_instructions.value.trim();
+    if(!assistant_name){toast('Enter an assistant name.');return;}
+    if(!/^#[0-9a-fA-F]{6}$/.test(primary_color)||!/^#[0-9a-fA-F]{6}$/.test(secondary_color)){toast('Use six-digit hex colors, for example #c5a45a.');return;}
+    const button=form.querySelector('button[type=submit]');button.disabled=true;button.textContent='Saving…';
+    try {
+      const {data,error}=await client.from('companies').update({assistant_name,primary_color,secondary_color,logo_url:logo_url||null,assistant_instructions}).eq('id',selectedCompany.id).select('id,name,slug,licensing_mode,status,assistant_name,assistant_instructions,primary_color,secondary_color,logo_url').single();
+      if(error)throw error;
+      selectedCompany={...selectedCompany,...data};
+      companies=companies.map(item=>item.id===data.id?{...item,...data}:item);
+      toast('Company branding settings saved.');
+    } catch(error) { toast(error.message||'Could not save branding settings.'); }
+    finally {button.disabled=false;button.textContent='Save branding settings';}
+  }
+  async function loadLicenseSummary(id) {
+    const target=document.getElementById('ucLicenseSummary');if(!target)return;
+    const [licenseResult,subscriptionResult,usageResult]=await Promise.all([
+      client.from('company_licenses').select('license_type,status,starts_at,ends_at,monthly_price_kes,setup_fee_kes,included_messages,included_image_requests,max_members').eq('company_id',id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+      client.from('company_subscriptions').select('status,amount_kes,period_start,period_end,billing_provider,paid_at').eq('company_id',id).order('created_at',{ascending:false}).limit(1).maybeSingle(),
+      client.from('company_usage').select('metric,used_count,period_start,period_end').eq('company_id',id).order('period_start',{ascending:false}).limit(10)
+    ]);
+    target.replaceChildren();
+    if(licenseResult.error||subscriptionResult.error||usageResult.error){
+      target.append(el('div',{class:'uc-notice',text:'License details will appear when a license has been assigned and your account has permission to view it.'}));
+      return;
+    }
+    const license=licenseResult.data,sub=subscriptionResult.data;
+    if(!license){
+      target.append(el('div',{class:'uc-empty',text:'No license has been assigned yet. This company remains pending.'}));
+      return;
+    }
+    const date=value=>value?new Date(value).toLocaleDateString():'Not set';
+    target.append(el('div',{class:'uc-row'},[
+      el('span',{class:'uc-pill',text:statusLabel(license.status)}),
+      el('strong',{text:license.license_type==='white_label'?'White-label':'UNITY AI branded'})
+    ]));
+    target.append(el('p',{text:'Monthly fee: KSh '+Number(license.monthly_price_kes||0).toLocaleString()+' · Setup fee: KSh '+Number(license.setup_fee_kes||0).toLocaleString()}));
+    target.append(el('p',{text:'License period: '+date(license.starts_at)+' to '+date(license.ends_at)}));
+    target.append(el('p',{text:'Included per period: '+Number(license.included_messages||0).toLocaleString()+' messages · '+Number(license.included_image_requests||0).toLocaleString()+' image requests · '+Number(license.max_members||1)+' members'}));
+    if(sub)target.append(el('p',{text:'Latest billing: '+statusLabel(sub.status)+' · KSh '+Number(sub.amount_kes||0).toLocaleString()+' · '+(sub.billing_provider||'manual')}));
+    if(usageResult.data?.length){
+      const usage=el('div',{class:'uc-list'});
+      usageResult.data.forEach(row=>usage.append(el('div',{class:'uc-row'},[
+        el('span',{text:row.metric.replaceAll('_',' ')}),
+        el('strong',{text:Number(row.used_count).toLocaleString()})
+      ])));
+      target.append(el('h3',{text:'Recorded usage'}),usage);
+    } else target.append(el('p',{class:'uc-muted',text:'Usage metering will begin after company AI access is enabled.'}));
   }
   async function saveKnowledge(event) {
     event.preventDefault();
