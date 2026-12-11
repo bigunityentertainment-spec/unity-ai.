@@ -2227,14 +2227,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     m.imageResults.slice(0,8).forEach(result=>{
      if(!result||typeof result.thumb!=='string'||typeof result.source!=='string')return;
      let thumbUrl,sourceUrl;try{thumbUrl=new URL(result.thumb);sourceUrl=new URL(result.source)}catch{return}
-     if(thumbUrl.protocol!=='https:'||thumbUrl.hostname!=='upload.wikimedia.org'||sourceUrl.protocol!=='https:'||sourceUrl.hostname!=='commons.wikimedia.org')return;
+     if(thumbUrl.protocol!=='https:'||!['upload.wikimedia.org','api.openverse.org'].includes(thumbUrl.hostname)||sourceUrl.protocol!=='https:')return;
      const card=document.createElement('div');card.className='image-search-card';
      const link=document.createElement('a');link.href=sourceUrl.href;link.target='_blank';link.rel='noopener noreferrer';link.title='Open original photo and licence details';
      const image=document.createElement('img');image.src=thumbUrl.href;image.alt=String(result.title||'Photo');image.loading='lazy';image.referrerPolicy='no-referrer';
      link.append(image);card.append(link);
      const caption=document.createElement('div');caption.className='image-search-caption';
      const title=document.createElement('strong');title.textContent=String(result.title||'Photo');caption.append(title);
-     const credit=document.createElement('span');credit.textContent='By '+String(result.artist||'Contributor');caption.append(credit);
+     const credit=document.createElement('span');credit.textContent='By '+String(result.artist||'Contributor')+(result.provider?' · '+String(result.provider):'');caption.append(credit);
      const licence=document.createElement('span');licence.textContent='Licence: '+String(result.license||'See source page');caption.append(licence);
      const source=document.createElement('a');source.href=sourceUrl.href;source.target='_blank';source.rel='noopener noreferrer';source.textContent='View source';source.style.display='inline-block';source.style.marginTop='6px';source.style.fontSize='11px';caption.append(source);
      card.append(caption);gallery.append(card);
@@ -2441,22 +2441,45 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   activeRequests.add(chatId);syncSendButton();
   const addResult=(message)=>{const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',...message,at:now()});live.updatedAt=now();save()}};
   try{
-   const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring)\s+(me\s+)?/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').trim();
-   const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+(searchTerms||query),gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
-   const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(15000)});
-   if(!response.ok)throw new Error('The photo library is temporarily unavailable (HTTP '+response.status+').');
-   const payload=await response.json();
-   const pages=Object.values(payload?.query?.pages||{});
-   const results=pages.map(page=>{
-    const info=page?.imageinfo?.[0];if(!info)return null;
-    let thumb='';let source='';
-    try{const u=new URL(info.thumburl||info.url);if(u.protocol!=='https:'||u.hostname!=='upload.wikimedia.org')return null;thumb=u.href;const p=new URL(info.descriptionurl);if(p.protocol!=='https:'||p.hostname!=='commons.wikimedia.org')return null;source=p.href}catch{return null}
-    const meta=info.extmetadata||{};
-    const clean=(v)=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
-    return {title:String(page.title||'Photo').replace(/^File:/,''),thumb,source,license:clean(meta.LicenseShortName)||'See source page',artist:clean(meta.Artist)||clean(meta.Credit)||'Contributor'};
-   }).filter(Boolean);
-   if(!results.length){addResult({text:'I could not find matching photos in Wikimedia Commons for “'+query+'”. Try a more specific name or description.'});}
-   else addResult({text:'Here are photos I found in Wikimedia Commons for “'+query+'”. These are community-uploaded images; open each source to check its licence and attribution details.',imageResults:results});
+   const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring)\s+(me\s+)?/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').trim()||String(query||'').trim();
+   const safeText=(value)=>String(value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
+   const searchOpenverse=async()=>{
+    const params=new URLSearchParams({q:searchTerms,page_size:'8',mature:'false'});
+    const response=await fetch('https://api.openverse.org/v1/images/?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw new Error('Openverse HTTP '+response.status);
+    const payload=await response.json();
+    return (payload.results||[]).map(item=>{
+     let thumb='',source='';
+     try{const t=new URL(item.thumbnail||'');if(t.protocol!=='https:'||t.hostname!=='api.openverse.org')return null;thumb=t.href;const p=new URL(item.foreign_landing_url||'');if(p.protocol!=='https:')return null;source=p.href}catch{return null}
+     return {title:safeText(item.title)||'Photo',thumb,source,license:safeText([item.license,item.license_version].filter(Boolean).join(' '))||'See source page',artist:safeText(item.creator)||'Contributor',provider:safeText(item.provider)||'Openverse'};
+    }).filter(Boolean);
+   };
+   const searchCommons=async()=>{
+    const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+searchTerms,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
+    const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw new Error('Wikimedia Commons HTTP '+response.status);
+    const payload=await response.json();
+    return Object.values(payload?.query?.pages||{}).map(page=>{
+     const info=page?.imageinfo?.[0];if(!info)return null;
+     let thumb='',source='';
+     try{const u=new URL(info.thumburl||info.url);if(u.protocol!=='https:'||u.hostname!=='upload.wikimedia.org')return null;thumb=u.href;const p=new URL(info.descriptionurl);if(p.protocol!=='https:'||p.hostname!=='commons.wikimedia.org')return null;source=p.href}catch{return null}
+     const meta=info.extmetadata||{};
+     return {title:safeText(String(page.title||'Photo').replace(/^File:/,'')),thumb,source,license:safeText(meta.LicenseShortName?.value)||'See source page',artist:safeText(meta.Artist?.value)||safeText(meta.Credit?.value)||'Contributor',provider:'Wikimedia Commons'};
+    }).filter(Boolean);
+   };
+   const settled=await Promise.allSettled([searchOpenverse(),searchCommons()]);
+   const results=settled.flatMap(item=>item.status==='fulfilled'?item.value:[]);
+   const unique=[];const seen=new Set();
+   results.forEach(item=>{const key=item.source.toLowerCase();if(!seen.has(key)){seen.add(key);unique.push(item)}});
+   const finalResults=unique.slice(0,12);
+   if(!finalResults.length){
+    const failures=settled.filter(item=>item.status==='rejected');
+    const detail=failures.length===2?' Both photo providers are temporarily unavailable.':' No matching openly licensed photos were returned.';
+    addResult({text:'I could not find photos for “'+query+'” right now.'+detail+' Please try a more specific search.'});
+   }else{
+    const providers=[...new Set(finalResults.map(item=>item.provider))];
+    addResult({text:'Here are photos found for “'+query+'” from '+providers.join(' and ')+'. Open a source to check the original image, licence and attribution before reusing it.',imageResults:finalResults});
+   }
   }catch(error){
    const message=error?.name==='TimeoutError'?'The photo search took too long. Please try again.':(error.message||'Photo search is temporarily unavailable.');
    addResult({text:'I could not retrieve photos right now: '+message});
