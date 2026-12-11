@@ -11,6 +11,8 @@ alter table public.companies
   add column if not exists preferred_language text not null default 'en',
   add column if not exists time_zone text not null default 'Africa/Nairobi',
   add column if not exists company_phone text,
+  add column if not exists contact_email text,
+  add column if not exists website_url text,
   add column if not exists company_registration_number text;
 
 alter table public.companies
