@@ -2429,11 +2429,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageSearchRequest(text){
   const value=String(text||'').trim();
-  const asksForVisual=/\b(show|find|search|look\s+for|get|fetch|display|bring)\b/i.test(value);
+  const asksForVisual=/\b(show|find|search|look\s+for|get|fetch|display|bring|see|view|want|need)\b/i.test(value);
   const namesVisual=/\b(photos?|pictures?|images?|photographs?)\b/i.test(value);
   const hasSubject=/\b(of|for|featuring|showing|about)\b/i.test(value);
   const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
-  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly);
+  const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value)&&hasSubject;
+  const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual&&hasSubject;
+  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals);
  }
  async function requestImageSearch(chatId,query){
   if(activeRequests.has(chatId))return;
