@@ -95,7 +95,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}
 .composer-bottom{display:flex;align-items:center;justify-content:space-between}
 .composer-tools{display:flex;gap:5px}.tool-btn{border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 9px;font-size:17px}
 .tool-btn:hover{background:var(--panel)}
-.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px;flex-wrap:wrap}.image-preview.show{display:flex}.preview-image-grid{display:flex;gap:7px;flex-wrap:wrap;max-width:100%}.preview-image-item{position:relative;width:54px;height:54px;flex:0 0 54px}.preview-image-item img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.preview-image-item button{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border:0;border-radius:50%;background:#222;color:#fff;font-size:14px;line-height:1;padding:0}.image-preview span{font-size:11px;color:var(--muted);flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview>button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}.voice-select#voiceStyle{max-width:100px}
+.image-preview{display:none;align-items:center;gap:9px;padding:7px 4px 9px;flex-wrap:wrap}.image-preview.show{display:flex}.preview-image-grid{display:flex;gap:7px;flex-wrap:wrap;max-width:100%}.preview-image-item{position:relative;width:54px;height:54px;flex:0 0 54px}.preview-image-item img{width:54px;height:54px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}.preview-image-item button{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border:0;border-radius:50%;background:#222;color:#fff;font-size:14px;line-height:1;padding:0}.image-preview span{font-size:11px;color:var(--muted);flex:1;min-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.image-preview>button{border:0;background:var(--panel2);border-radius:7px;padding:6px 9px}.message-image{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain;border-radius:10px;margin-bottom:7px}.image-search-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0;max-width:620px}.image-search-card{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}.image-search-card a{color:inherit;text-decoration:none}.image-search-card img{display:block;width:100%;height:150px;object-fit:cover;background:var(--panel2)}.image-search-caption{padding:8px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}.image-search-caption strong{display:block;font-size:12px;margin-bottom:4px}.image-search-caption span{display:block;color:var(--muted)}@media(max-width:480px){.image-search-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.image-search-card img{height:118px}}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.message-tools{display:flex;gap:6px;margin:3px 0 0 41px}.message-tools button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 7px;border-radius:6px}.message-tools button:hover{background:var(--panel2);color:var(--text)}.voice-select{max-width:112px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);font-size:11px;padding:5px 3px}.voice-select#voiceStyle{max-width:100px}
 .voice-listening{color:#b45309!important;background:#fff7ed!important}
 .send-btn{border:0;background:var(--gold);color:#171717;border-radius:10px;padding:8px 15px;font-weight:750}
 .send-btn:disabled{opacity:.5;cursor:wait}
@@ -2222,6 +2222,25 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(m.role!=='user'){row.append(createAiMark())}
    const bubble=document.createElement('div');bubble.className='bubble';
    messageImages(m).forEach((imageData,imageIndex)=>{const image=document.createElement('img');image.className='message-image';image.src=imageData;image.alt=(m.role==='user'?'Attached photo ':'Generated image ')+(imageIndex+1);bubble.append(image)})
+   if(Array.isArray(m.imageResults)&&m.imageResults.length){
+    const gallery=document.createElement('div');gallery.className='image-search-grid';
+    m.imageResults.slice(0,8).forEach(result=>{
+     if(!result||typeof result.thumb!=='string'||typeof result.source!=='string')return;
+     let thumbUrl,sourceUrl;try{thumbUrl=new URL(result.thumb);sourceUrl=new URL(result.source)}catch{return}
+     if(thumbUrl.protocol!=='https:'||thumbUrl.hostname!=='upload.wikimedia.org'||sourceUrl.protocol!=='https:'||sourceUrl.hostname!=='commons.wikimedia.org')return;
+     const card=document.createElement('div');card.className='image-search-card';
+     const link=document.createElement('a');link.href=sourceUrl.href;link.target='_blank';link.rel='noopener noreferrer';link.title='Open original photo and licence details';
+     const image=document.createElement('img');image.src=thumbUrl.href;image.alt=String(result.title||'Photo');image.loading='lazy';image.referrerPolicy='no-referrer';
+     link.append(image);card.append(link);
+     const caption=document.createElement('div');caption.className='image-search-caption';
+     const title=document.createElement('strong');title.textContent=String(result.title||'Photo');caption.append(title);
+     const credit=document.createElement('span');credit.textContent='By '+String(result.artist||'Contributor');caption.append(credit);
+     const licence=document.createElement('span');licence.textContent='Licence: '+String(result.license||'See source page');caption.append(licence);
+     const source=document.createElement('a');source.href=sourceUrl.href;source.target='_blank';source.rel='noopener noreferrer';source.textContent='View source';source.style.display='inline-block';source.style.marginTop='6px';source.style.fontSize='11px';caption.append(source);
+     card.append(caption);gallery.append(card);
+    });
+    if(gallery.childElementCount)bubble.append(gallery);
+   }
    if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
    if(m.role==='user'){
     row.append(bubble);
@@ -2408,6 +2427,48 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function isCasualImageMessage(text){
   return /^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|mambo|sasa|habari|thanks|thank you|okay|ok|alright|cool)[!.\s]*$/i.test(String(text||'').trim());
  }
+ function isImageSearchRequest(text){
+  const value=String(text||'').trim();
+  const asksForVisual=/\\b(show|find|search|look\\s+for|get|fetch|display|bring)\\b/i.test(value);
+  const namesVisual=/\\b(photos?|pictures?|images?|photographs?)\\b/i.test(value);
+  const hasSubject=/\\b(of|for|featuring|showing|about)\\b/i.test(value);
+  const asksVisualsDirectly=/^\\s*(photos?|pictures?|images?)\\s+(of|for)\\b/i.test(value);
+  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly);
+ }
+ async function requestImageSearch(chatId,query){
+  if(activeRequests.has(chatId))return;
+  const c=chats.find(x=>x.id===chatId);if(!c)return;
+  activeRequests.add(chatId);syncSendButton();
+  const addResult=(message)=>{const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',...message,at:now()});live.updatedAt=now();save()}};
+  try{
+   const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+query,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
+   const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw new Error('The photo library is temporarily unavailable (HTTP '+response.status+').');
+   const payload=await response.json();
+   const pages=Object.values(payload?.query?.pages||{});
+   const results=pages.map(page=>{
+    const info=page?.imageinfo?.[0];if(!info)return null;
+    let thumb='';let source='';
+    try{const u=new URL(info.thumburl||info.url);if(u.protocol!=='https:'||u.hostname!=='upload.wikimedia.org')return null;thumb=u.href;const p=new URL(info.descriptionurl);if(p.protocol!=='https:'||p.hostname!=='commons.wikimedia.org')return null;source=p.href}catch{return null}
+    const meta=info.extmetadata||{};
+    const clean=(v)=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\\s+/g,' ').trim().slice(0,180);
+    return {title:String(page.title||'Photo').replace(/^File:/,''),thumb,source,license:clean(meta.LicenseShortName)||'See source page',artist:clean(meta.Artist)||clean(meta.Credit)||'Contributor'};
+   }).filter(Boolean);
+   if(!results.length){addResult({text:'I could not find matching photos in Wikimedia Commons for “'+query+'”. Try a more specific name or description.'});}
+   else addResult({text:'Here are photos I found in Wikimedia Commons for “'+query+'”. These are community-uploaded images; open each source to check its licence and attribution details.',imageResults:results});
+  }catch(error){
+   const message=error?.name==='TimeoutError'?'The photo search took too long. Please try again.':(error.message||'Photo search is temporarily unavailable.');
+   addResult({text:'I could not retrieve photos right now: '+message});
+  }finally{
+   activeRequests.delete(chatId);syncSendButton();renderList();if(currentId===chatId)renderMessages();
+  }
+ }
+ async function addImageSearchMessage(text){
+  let c=current();if(!c){createChat();c=current()}
+  const chatId=c.id;c.messages.push({role:'user',text,at:now()});
+  if(c.title==='New chat')c.title=text.trim().replace(/\\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
+  c.updatedAt=now();save();renderList();renderMessages();await requestImageSearch(chatId,text);
+ }
  function isImageGenerationRequest(text){
   const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text);
   const hasCreationVerb=/\b(generate|create|draw|design|make|produce|illustrate|paint)\b/i.test(text);
@@ -2478,6 +2539,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(images.length&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
    addImageActionMessage(messageText,images,'edit');return
   }
+  if(!images.length&&text&&isImageSearchRequest(text)){addImageSearchMessage(messageText);return}
   if(!images.length&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
   if(!images.length&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
   addMessage(messageText,images);
