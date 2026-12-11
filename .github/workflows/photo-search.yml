@@ -1,0 +1,20 @@
+name: UNITY AI photo search checks
+
+on:
+  push:
+    branches:
+      - release/photo-search-only
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  photo-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check photo search and conversational routing
+        run: node scripts/photo-search-check.mjs
