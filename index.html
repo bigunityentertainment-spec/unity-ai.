@@ -2444,7 +2444,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    return {query:context.query,page:2};
   }
   const about=value.match(/^(?:and\s+|what about\s+|how about\s+|show me\s+|can i see\s+|any photos of\s+|photos of\s+)?([\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,3})[?.!]*$/iu);
-  if(about&&/^(and|what about|how about|show me|can i see|any photos of|photos of)\b/i.test(value)){
+  if(about&&!/^(show me|find|see|view)\s+(the\s+)?(players|team|squad|coach|manager|kit|jersey|stadium)\b/i.test(value)&&/^(and|what about|how about|show me|can i see|any photos of|photos of)\b/i.test(value)){
    return {query:about[1].trim()+' photos',page:1};
   }
   if(/^(show me|find|see|view)\s+(the\s+)?(players|team|squad|coach|manager|kit|jersey|stadium)\b/i.test(value)){
