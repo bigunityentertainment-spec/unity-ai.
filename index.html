@@ -2429,10 +2429,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageSearchRequest(text){
   const value=String(text||'').trim();
-  const asksForVisual=/\\b(show|find|search|look\\s+for|get|fetch|display|bring)\\b/i.test(value);
-  const namesVisual=/\\b(photos?|pictures?|images?|photographs?)\\b/i.test(value);
-  const hasSubject=/\\b(of|for|featuring|showing|about)\\b/i.test(value);
-  const asksVisualsDirectly=/^\\s*(photos?|pictures?|images?)\\s+(of|for)\\b/i.test(value);
+  const asksForVisual=/\b(show|find|search|look\s+for|get|fetch|display|bring)\b/i.test(value);
+  const namesVisual=/\b(photos?|pictures?|images?|photographs?)\b/i.test(value);
+  const hasSubject=/\b(of|for|featuring|showing|about)\b/i.test(value);
+  const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
   return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly);
  }
  async function requestImageSearch(chatId,query){
@@ -2451,7 +2451,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     let thumb='';let source='';
     try{const u=new URL(info.thumburl||info.url);if(u.protocol!=='https:'||u.hostname!=='upload.wikimedia.org')return null;thumb=u.href;const p=new URL(info.descriptionurl);if(p.protocol!=='https:'||p.hostname!=='commons.wikimedia.org')return null;source=p.href}catch{return null}
     const meta=info.extmetadata||{};
-    const clean=(v)=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\\s+/g,' ').trim().slice(0,180);
+    const clean=(v)=>String(v?.value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
     return {title:String(page.title||'Photo').replace(/^File:/,''),thumb,source,license:clean(meta.LicenseShortName)||'See source page',artist:clean(meta.Artist)||clean(meta.Credit)||'Contributor'};
    }).filter(Boolean);
    if(!results.length){addResult({text:'I could not find matching photos in Wikimedia Commons for “'+query+'”. Try a more specific name or description.'});}
@@ -2466,7 +2466,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function addImageSearchMessage(text){
   let c=current();if(!c){createChat();c=current()}
   const chatId=c.id;c.messages.push({role:'user',text,at:now()});
-  if(c.title==='New chat')c.title=text.trim().replace(/\\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
+  if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
   c.updatedAt=now();save();renderList();renderMessages();await requestImageSearch(chatId,text);
  }
  function isImageGenerationRequest(text){
