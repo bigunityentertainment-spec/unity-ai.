@@ -44,13 +44,17 @@ assert.equal(commonsResponse.ok, true, 'Wikimedia Commons API returned HTTP ' + 
 const commonsData = await commonsResponse.json();
 const commonsItems = Object.values(commonsData?.query?.pages || {}).map(page => page?.imageinfo?.[0]).filter(Boolean);
 assert.ok(commonsItems.length > 0, 'Wikimedia Commons returned no image results');
-assert.ok(commonsItems.some(item => {
+const commonsItem = commonsItems.find(item => {
   try {
     return new URL(item.thumburl || item.url).protocol === 'https:' &&
       new URL(item.descriptionurl).hostname === 'commons.wikimedia.org';
   } catch { return false; }
-}), 'Wikimedia Commons results contained no safe thumbnail/source pair');
-console.log('Wikimedia Commons live search returned usable image results.');
+});
+assert.ok(commonsItem, 'Wikimedia Commons results contained no safe thumbnail/source pair');
+const commonsImage = await fetch(commonsItem.thumburl || commonsItem.url, { signal: AbortSignal.timeout(15000) });
+assert.equal(commonsImage.ok, true, 'Wikimedia thumbnail did not load');
+assert.match(commonsImage.headers.get('content-type') || '', /^image\\//i, 'Wikimedia thumbnail response was not an image');
+console.log('Wikimedia Commons live search returned results and a loadable image.');
 
 try {
   const openverseUrl = new URL('https://api.openverse.org/v1/images/');
@@ -58,7 +62,20 @@ try {
   const response = await fetch(openverseUrl, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error('HTTP ' + response.status);
   const data = await response.json();
-  console.log('Openverse live search responded with ' + (data.results?.length || 0) + ' result(s).');
+  const item = data.results?.[0];
+  if (item) {
+    const thumb = new URL(item.thumbnail || '');
+    const source = new URL(item.foreign_landing_url || '');
+    assert.equal(thumb.protocol, 'https:', 'Openverse thumbnail must use HTTPS');
+    assert.equal(thumb.hostname, 'api.openverse.org', 'Openverse thumbnail host differs from the frontend allowlist');
+    assert.equal(source.protocol, 'https:', 'Openverse source page must use HTTPS');
+    const imageResponse = await fetch(thumb, { signal: AbortSignal.timeout(15000) });
+    assert.equal(imageResponse.ok, true, 'Openverse thumbnail did not load');
+    assert.match(imageResponse.headers.get('content-type') || '', /^image\\//i, 'Openverse thumbnail response was not an image');
+    console.log('Openverse live search returned a loadable image and source page.');
+  } else {
+    console.warn('Openverse responded but returned no matching football image; Wikimedia fallback is available.');
+  }
 } catch (error) {
   console.warn('Openverse is temporarily unavailable; the independent Wikimedia fallback passed. ' + error.message);
 }
