@@ -53,7 +53,7 @@ const commonsItem = commonsItems.find(item => {
 assert.ok(commonsItem, 'Wikimedia Commons results contained no safe thumbnail/source pair');
 const commonsImage = await fetch(commonsItem.thumburl || commonsItem.url, { signal: AbortSignal.timeout(15000) });
 assert.equal(commonsImage.ok, true, 'Wikimedia thumbnail did not load');
-assert.match(commonsImage.headers.get('content-type') || '', /^image\\//i, 'Wikimedia thumbnail response was not an image');
+assert.match(commonsImage.headers.get('content-type') || '', /^image\//i, 'Wikimedia thumbnail response was not an image');
 console.log('Wikimedia Commons live search returned results and a loadable image.');
 
 try {
@@ -71,7 +71,7 @@ try {
     assert.equal(source.protocol, 'https:', 'Openverse source page must use HTTPS');
     const imageResponse = await fetch(thumb, { signal: AbortSignal.timeout(15000) });
     assert.equal(imageResponse.ok, true, 'Openverse thumbnail did not load');
-    assert.match(imageResponse.headers.get('content-type') || '', /^image\\//i, 'Openverse thumbnail response was not an image');
+    assert.match(imageResponse.headers.get('content-type') || '', /^image\//i, 'Openverse thumbnail response was not an image');
     console.log('Openverse live search returned a loadable image and source page.');
   } else {
     console.warn('Openverse responded but returned no matching football image; Wikimedia fallback is available.');
