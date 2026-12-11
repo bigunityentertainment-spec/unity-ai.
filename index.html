@@ -2427,17 +2427,44 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function isCasualImageMessage(text){
   return /^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|mambo|sasa|habari|thanks|thank you|okay|ok|alright|cool)[!.\s]*$/i.test(String(text||'').trim());
  }
- function isImageSearchRequest(text){
+ function getLastImageSearchContext(chat){
+  const messages=chat?.messages||[];
+  for(let i=messages.length-1;i>=0;i--){
+   if(messages[i]?.role==='assistant'&&Array.isArray(messages[i].imageResults)&&messages[i].imageResults.length){
+    for(let j=i-1;j>=0;j--)if(messages[j]?.role==='user'&&messages[j].text)return {query:String(messages[j].text).trim(),index:i};
+   }
+  }
+  return null;
+ }
+ function getImageSearchFollowup(text,chat){
+  const value=String(text||'').trim();
+  const context=getLastImageSearchContext(chat);
+  if(!context||!value)return null;
+  if(/^(more|more photos|more pictures|more images|show me more|give me more|any more|any others|others|different ones|another one|another|show others|let me see more)[!.?\s]*$/i.test(value)){
+   return {query:context.query,page:2};
+  }
+  const about=value.match(/^(?:and\s+|what about\s+|how about\s+|show me\s+|can i see\s+|any photos of\s+|photos of\s+)?([\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,3})[?.!]*$/iu);
+  if(about&&/^(and|what about|how about|show me|can i see|any photos of|photos of)\b/i.test(value)){
+   return {query:about[1].trim()+' photos',page:1};
+  }
+  if(/^(show me|find|see|view)\s+(the\s+)?(players|team|squad|coach|manager|kit|jersey|stadium)\b/i.test(value)){
+   const subject=value.replace(/^(show me|find|see|view)\s+(the\s+)?/i,'').replace(/[?.!]+$/,'').trim();
+   return {query:context.query.replace(/\b(photos?|pictures?|images?)\b/ig,'').trim()+' '+subject+' photos',page:1};
+  }
+  return null;
+ }
+ function isImageSearchRequest(text,chat){
   const value=String(text||'').trim();
   const asksForVisual=/\b(show|find|search|look\s+for|get|fetch|display|bring|see|view|want|need)\b/i.test(value);
   const namesVisual=/\b(photos?|pictures?|images?|photographs?)\b/i.test(value);
   const hasSubject=/\b(of|for|featuring|showing|about)\b/i.test(value);
   const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
-  const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value)&&hasSubject;
+  const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value);
   const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual;
-  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals);
+  const subjectBeforeVisual=/^[\s\S]{2,90}\s+(photos?|pictures?|images?|photographs?)[?.!]*$/i.test(value)&&!/^i\s+(like|love|prefer|collect)\b/i.test(value);
+  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals||subjectBeforeVisual)||!!getImageSearchFollowup(value,chat);
  }
- async function requestImageSearch(chatId,query){
+ async function requestImageSearch(chatId,query,page=1){
   if(activeRequests.has(chatId))return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
   activeRequests.add(chatId);syncSendButton();
@@ -2446,7 +2473,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring)\s+(me\s+)?/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').trim()||String(query||'').trim();
    const safeText=(value)=>String(value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
    const searchOpenverse=async()=>{
-    const params=new URLSearchParams({q:searchTerms,page_size:'8',mature:'false'});
+    const params=new URLSearchParams({q:searchTerms,page:String(page),page_size:'8',mature:'false'});
     const response=await fetch('https://api.openverse.org/v1/images/?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error('Openverse HTTP '+response.status);
     const payload=await response.json();
@@ -2457,7 +2484,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     }).filter(Boolean);
    };
    const searchCommons=async()=>{
-    const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+searchTerms,gsrnamespace:'6',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
+    const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+searchTerms,gsrnamespace:'6',gsrlimit:'8',gsroffset:String(Math.max(0,(Number(page)||1)-1)*8),prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
     const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error('Wikimedia Commons HTTP '+response.status);
     const payload=await response.json();
@@ -2565,7 +2592,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(images.length&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
    addImageActionMessage(messageText,images,'edit');return
   }
-  if(!images.length&&text&&isImageSearchRequest(text)){addImageSearchMessage(messageText);return}
+  const imageFollowup=!images.length&&text?getImageSearchFollowup(text,chats.find(c=>c.id===currentId)):null;
+  if(!images.length&&text&&(isImageSearchRequest(text,chats.find(c=>c.id===currentId))||imageFollowup)){
+   addImageSearchMessage(messageText,imageFollowup?.query||messageText,imageFollowup?.page||1);return
+  }
   if(!images.length&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
   if(!images.length&&text&&isImageEditRequest(text)){toast('Please attach a photo, or open the conversation containing the image you want UNITY AI to edit.');return}
   addMessage(messageText,images);
