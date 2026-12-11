@@ -34,3 +34,10 @@ jobs:
           deno check supabase/functions/company-license-admin/index.ts
           deno check supabase/functions/company-ai/index.ts
           deno check supabase/functions/company-sales-crm/index.ts
+
+  photo-search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check photo search and conversational routing
+        run: node scripts/photo-search-check.mjs
