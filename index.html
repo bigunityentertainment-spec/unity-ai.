@@ -2470,7 +2470,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   activeRequests.add(chatId);syncSendButton();
   const addResult=(message)=>{const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',...message,at:now()});live.updatedAt=now();save()}};
   try{
-   const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring)\s+(me\s+)?/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').trim()||String(query||'').trim();
+   const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring|can\s+i\s+see)\s+(me\s+)?/i,'').replace(/^(latest|recent|current|new)\s+/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').replace(/\s+(photos?|pictures?|images?|photographs?)$/i,'').trim()||String(query||'').trim();
    const safeText=(value)=>String(value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
    const searchOpenverse=async()=>{
     const params=new URLSearchParams({q:searchTerms,page:String(page),page_size:'8',mature:'false'});
@@ -2516,11 +2516,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    activeRequests.delete(chatId);syncSendButton();renderList();if(currentId===chatId)renderMessages();
   }
  }
- async function addImageSearchMessage(text){
+ async function addImageSearchMessage(text,searchQuery=text,page=1){
   let c=current();if(!c){createChat();c=current()}
   const chatId=c.id;c.messages.push({role:'user',text,at:now()});
   if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
-  c.updatedAt=now();save();renderList();renderMessages();await requestImageSearch(chatId,text);
+  c.updatedAt=now();save();renderList();renderMessages();await requestImageSearch(chatId,searchQuery,page);
  }
  function isImageGenerationRequest(text){
   const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text);
