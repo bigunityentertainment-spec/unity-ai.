@@ -2434,7 +2434,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const hasSubject=/\b(of|for|featuring|showing|about)\b/i.test(value);
   const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
   const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value)&&hasSubject;
-  const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual&&hasSubject;
+  const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual;
   return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals);
  }
  async function requestImageSearch(chatId,query){
