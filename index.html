@@ -1641,6 +1641,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     </div>
     <p class="settings-explainer">Manage product and service update emails here or unsubscribe from any update email. Personal task-completion alerts remain in the app.</p>
 
+    <div class="settings-card settings-card-single">
+     <div class="settings-row settings-toggle-row">
+      <div><label for="pushNotificationsButton">Phone push notifications</label><small>Get UNITY AI updates on your phone even when the app is closed.</small></div>
+      <button class="gold-btn" id="pushNotificationsButton" type="button">Enable notifications</button>
+     </div>
+    </div>
+    <p class="settings-explainer" id="pushNotificationsStatus" role="status" aria-live="polite">Enable this device to receive alerts.</p>
+
     <div class="settings-card settings-card-stacked">
      <div class="settings-row settings-toggle-row">
       <div><label for="webSearchToggle">Web search</label><small>Search online for current information and include source links when relevant.</small></div>
@@ -2708,7 +2716,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if($('emailUpdatesToggle'))$('emailUpdatesToggle').checked=!!prefResult.data?.email_updates;
   notificationAdmin=adminResult?.data?.isAdmin===true;
   $('announcementAdminPanel').hidden=!notificationAdmin;
-  renderNotificationBell();renderNotificationList();
+  renderNotificationBell();renderNotificationList();await updatePushNotificationStatus();
  }
  function renderNotificationBell(){
   const count=$('notificationCount');if(!count)return;
@@ -2751,6 +2759,60 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(error){$('emailUpdatesToggle').checked=!enabled;toast('Could not save your email preference: '+error.message);return}
   toast(enabled?'Product update emails enabled.':'Product update emails turned off.');
  }
+ function pushKeyBytes(value){
+  const padding='='.repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64);const output=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)output[i]=raw.charCodeAt(i);
+  return output;
+ }
+ async function updatePushNotificationStatus(){
+  const button=$('pushNotificationsButton'),status=$('pushNotificationsStatus');if(!button||!status)return;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+   button.disabled=true;status.textContent='Push notifications are not supported by this browser. Open UNITY AI in Android Chrome.';return;
+  }
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   const subscription=await registration.pushManager.getSubscription();
+   button.disabled=false;button.textContent=subscription?'Turn off phone notifications':'Enable notifications';
+   status.textContent=subscription?'This device is registered for phone notifications.':'This device is not yet registered for phone notifications.';
+   if(Notification.permission==='denied'){button.disabled=true;status.textContent='Notifications are blocked by your browser. Allow them in Android site settings, then return here.'}
+  }catch(error){status.textContent='Could not check this device notification status.'}
+ }
+ async function managePushNotifications(){
+  const button=$('pushNotificationsButton'),status=$('pushNotificationsStatus');
+  if(!authUser||!supabaseClient){showAuthModal(true);return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){toast('Please open UNITY AI in Android Chrome to enable phone notifications.');return}
+  button.disabled=true;status.textContent='Connecting this phone to UNITY AI...';
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(subscription){
+    const {data,error}=await supabaseClient.functions.invoke('unity-ai-web-push',{body:{action:'unsubscribe',endpoint:subscription.endpoint}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);
+    await subscription.unsubscribe();
+    status.textContent='Phone notifications are turned off on this device.';
+    button.textContent='Enable notifications';toast('Phone notifications turned off.');return;
+   }
+   let permission=Notification.permission;
+   if(permission==='default')permission=await Notification.requestPermission();
+   if(permission!=='granted'){
+    status.textContent=permission==='denied'?'Notifications are blocked. Allow them in Android site settings.':'Notification permission was not granted.';
+    return;
+   }
+   const {data:keyData,error:keyError}=await supabaseClient.functions.invoke('unity-ai-web-push',{body:{action:'public-key'}});
+   if(keyError)throw keyError;if(!keyData?.publicKey)throw new Error(keyData?.error||'The secure push key could not be loaded.');
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(keyData.publicKey)});
+   const {data,error}=await supabaseClient.functions.invoke('unity-ai-web-push',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+   if(error)throw error;if(data?.error)throw new Error(data.error);
+   status.textContent='This phone is connected. UNITY AI can now send notifications when new updates arrive.';
+   button.textContent='Turn off phone notifications';toast('Phone notifications enabled for this device.');
+  }catch(error){
+   console.error('UNITY AI push setup failed:',error);
+   status.textContent=error.message||'Could not enable phone notifications. Please try again.';
+   toast('Phone notifications could not be enabled.');
+  }finally{button.disabled=false;await updatePushNotificationStatus()}
+ }
  async function openNotifications(){
   if(!authUser){showAuthModal(true);return}
   $('notificationsBackdrop').hidden=false;await loadNotificationData();
@@ -2788,6 +2850,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('notificationsBackdrop').addEventListener('click',e=>{if(e.target===$('notificationsBackdrop'))closeNotifications()});
  $('markAllNotificationsRead').onclick=markAllNotificationsRead;
  $('emailUpdatesToggle').addEventListener('change',saveNotificationPreferences);
+ $('pushNotificationsButton').addEventListener('click',managePushNotifications);
  $('publishAnnouncement').onclick=publishAnnouncement;
  $('sendTestEmail').onclick=sendAdminTestEmail;
  $('closeSettings').onclick=()=>closeSettingsScreen();
