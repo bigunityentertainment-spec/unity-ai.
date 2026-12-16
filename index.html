@@ -214,7 +214,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 @media(max-width:480px){.auth-email-panel{padding:18px 8px}.auth-email-panel .account-modal-heading h2{font-size:27px}.auth-choice{width:100%;padding-top:9vh}}
 @media(max-height:650px){.auth-choice{padding-top:5vh}.auth-brand img{width:78px;height:78px}.auth-choice-button{min-height:58px}}
 /* UNITY AI opening splash animation */
-.unity-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;background:#000;color:#fff;opacity:1;visibility:visible;}
+.unity-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;background:#000;color:#fff;opacity:1;visibility:visible;animation:unitySplashFailsafe .35s ease 4s forwards;}
 .unity-splash.is-leaving{animation:unitySplashExit .48s ease forwards}
 .unity-splash-logo-wrap{position:relative;width:112px;height:112px;display:grid;place-items:center;animation:unityLogoEnter .95s cubic-bezier(.2,.8,.2,1) both}
 .unity-splash-logo-wrap:before{content:"";position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,#246bce35 0%,#246bce12 52%,transparent 72%);filter:blur(7px);animation:unityHalo 1.5s ease-in-out both}
@@ -226,6 +226,7 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 @keyframes unityNameEnter{to{opacity:1;transform:translateY(0)}}
 @keyframes unityLineEnter{to{transform:scaleX(1)}}
 @keyframes unitySplashExit{to{opacity:0;visibility:hidden;pointer-events:none}}
+@keyframes unitySplashFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.unity-splash,.unity-splash.is-leaving,.unity-splash-logo-wrap,.unity-splash-logo-wrap:before,.unity-splash-name,.unity-splash-welcome,.unity-splash-line{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
 
