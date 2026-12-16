@@ -1758,7 +1758,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Supabase loads asynchronously so a slow CDN cannot freeze the welcome screen. -->
 <script>
 (()=>{
  const splash=document.getElementById('unitySplash');
@@ -1803,7 +1803,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  const BASE_STORE='unity_ai_cloud_conversations_v1',THEME='unity_ai_theme_v1',TRASH_BASE='unity_ai_trash_v1',PREFS_BASE='unity_ai_general_prefs_v1';
  const SUPABASE_URL='https://kftfqqswyemqypbzokjc.supabase.co';
  const SUPABASE_PUBLISHABLE_KEY='sb_publishable_t8_nIdJ1Nn10MBo1nbvt-A_ZbFi27hQ';
- const supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ let supabaseClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)||null;
  let STORE=BASE_STORE+'_guest';
  let authUser=null,authMode='login',authBusy=false,authRequired=true;
  let activeAccountId=null,cloudSyncTimer=null,cloudSyncBusy=false,cloudSyncAgain=false;
@@ -1972,8 +1972,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(cloudSyncTimer){clearTimeout(cloudSyncTimer);cloudSyncTimer=null;}
   authUser=user;activeAccountId=nextId;setUserStore(user);
   if(user){
-   try{await syncCloudChats();await syncCloudTrash();}
-   catch(error){toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
+   // Keep the interface responsive: cloud history must never hold up app startup or sign-in.
+   (async()=>{try{await syncCloudChats();await syncCloudTrash()}
+    catch(error){if(authUser?.id===user.id)toast('Could not sync cloud history or Trash: '+(error.message||'Check the database setup.'))}
+   })();
   }
   currentId=null;renderList();renderMessages();
   if(user){loadNotificationData().then(subscribeNotificationUpdates)}else{if(notificationChannel){supabaseClient?.removeChannel(notificationChannel);notificationChannel=null}notificationItems=[];renderNotificationBell()}
@@ -3220,7 +3222,39 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   else if(sidebar.classList.contains('open')&&touchStartX<310&&dx<0)closeSide();
  },{passive:true});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const picker=document.getElementById('unityPickerLayer');if(picker?.classList.contains('open')){window.unityAIClosePicker?.(false);return}if(!$('deleteConfirmBackdrop').hidden){closeDeleteConfirmation();return}if(!$('settingsBackdrop').hidden){closeSettingsScreen();return}if(!$('trashBackdrop').hidden){closeTrashScreen();return}if(sidebar.classList.contains('open')){closeSide();return}if($('contextMenu').style.display==='block'){hideMenu();return}if(!authRequired)$('modalBackdrop').classList.remove('show')});
- load();loadTrash();loadAppSettings();applyTheme(localStorage.getItem(THEME)||'dark',false);renderList();renderMessages();initAuth();
+ load();loadTrash();loadAppSettings();applyTheme(localStorage.getItem(THEME)||'dark',false);renderList();renderMessages();
+ // Start the app shell immediately, then load Supabase without blocking page parsing.
+ if(supabaseClient){initAuth();}
+ else{
+  const authScript=document.createElement('script');
+  authScript.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  authScript.async=true;
+  let authLoadFinished=false;
+  const authLoadTimeout=setTimeout(()=>{
+   if(authLoadFinished)return;
+   authLoadFinished=true;
+   showAuthModal(true);
+   setAuthMessage('Sign-in is taking too long to load. Check your internet connection and reload; your saved chats remain on this device.',true);
+  },12000);
+  authScript.onload=()=>{
+   if(authLoadFinished)return;
+   authLoadFinished=true;clearTimeout(authLoadTimeout);
+   if(window.supabase?.createClient){
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    initAuth();
+   }else{
+    showAuthModal(true);
+    setAuthMessage('The sign-in service could not start. Please reload when your connection is stable.',true);
+   }
+  };
+  authScript.onerror=()=>{
+   if(authLoadFinished)return;
+   authLoadFinished=true;clearTimeout(authLoadTimeout);
+   showAuthModal(true);
+   setAuthMessage('Could not load the sign-in service. Check your internet connection and reload.',true);
+  };
+  document.head.appendChild(authScript);
+ }
 })();
 </script>
 
