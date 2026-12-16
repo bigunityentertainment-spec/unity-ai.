@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unity-ai-shell-v40';
+const CACHE_NAME = 'unity-ai-shell-v41';
 
 const APP_SHELL = [
   './',
