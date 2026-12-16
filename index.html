@@ -2008,18 +2008,29 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   await activateAccount(null);showAuthModal(true);toast('You have been logged out.');
  }
  async function initAuth(){
-  if(!supabaseClient){showAuthModal(true);setAuthMessage('Could not load the authentication service. Reload when you have internet.',true);return}
-  const {data,error}=await supabaseClient.auth.getSession();
-  if(error){showAuthModal(true);setAuthMessage(error.message,true);return}
-  await activateAccount(data.session?.user||null);authRequired=!authUser;
+  if(!supabaseClient){authRequired=true;showAuthModal(true);setAuthMessage('Could not load the authentication service. Reload when you have internet.',true);return}
+  // Register the auth listener first; a slow session lookup must not strand the app on its welcome screen.
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    const nextUser=session?.user||null;
    if(nextUser?.id!==authUser?.id){
-    activateAccount(nextUser).then(()=>{if(authUser){$('modalBackdrop').classList.remove('show');playWelcomeSplash()}else showAuthModal(true)});
+    activateAccount(nextUser).then(()=>{authRequired=!authUser;if(authUser){$('modalBackdrop').classList.remove('show')}else showAuthModal(true)}).catch(error=>{showAuthModal(true);setAuthMessage(error.message||'Account setup failed. Please try again.',true)});
    }
    if(window.location.hash.includes('type=recovery')){authMode='recovery';showAuthModal(true);renderAuthMode();setAuthMessage('Enter your new password below.');}
   });
-  if(!authUser)showAuthModal(true);
+  try{
+   const result=await Promise.race([
+    supabaseClient.auth.getSession(),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Sign-in is taking too long to respond. Check your connection and try again.')),8000))
+   ]);
+   if(result.error)throw result.error;
+   await activateAccount(result.data?.session?.user||null);
+   authRequired=!authUser;
+   if(!authUser)showAuthModal(true);
+  }catch(error){
+   authRequired=true;
+   showAuthModal(true);
+   setAuthMessage(error.message||'Could not check your sign-in session. Please try again.',true);
+  }
  }
  const CHAT_IMAGE_DB='unity_ai_chat_images_v1';
  let chatImageDbPromise=null;
