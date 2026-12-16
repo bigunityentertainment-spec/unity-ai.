@@ -2298,7 +2298,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   });
   if(activeRequests.has(c.id)){
    const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
-   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='UNITY AI is working on this conversation...';
+   const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Thinking 🤔';
    waiting.append(createAiMark(),bubble);messages.append(waiting);
   }
   $('chatScroll').scrollTop=$('chatScroll').scrollHeight;
