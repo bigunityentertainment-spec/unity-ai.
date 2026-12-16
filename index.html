@@ -2074,6 +2074,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function load(){
   try{const x=JSON.parse(localStorage.getItem(STORE)||'[]');chats=Array.isArray(x)?x:[];}
   catch{chats=[]}
+  // Migrate older conversations that still contain inline Base64 images.
+  if(chats.some(chat=>(chat.messages||[]).some(message=>messageImages(message).length)))save();
   restoreChatImages();
  }
  function save(){
