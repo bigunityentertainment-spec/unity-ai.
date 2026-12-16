@@ -3313,8 +3313,26 @@ window.addEventListener('appinstalled', () => {
   unityInstallPrompt = null; if (unityInstallButton) unityInstallButton.hidden = true;
 });
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('UNITY AI offline support could not be registered:', error));
+  window.addEventListener('load', async () => {
+    try {
+      // Force installed PWAs to check GitHub Pages for the newest shell instead of
+      // continuing to open an older cached copy.
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      registration.update().catch(error => console.warn('UNITY AI update check failed:', error));
+      const refreshKey = 'unity_ai_sw_refresh_pending';
+      try {
+        if (sessionStorage.getItem(refreshKey) === '1') sessionStorage.removeItem(refreshKey);
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          try {
+            if (sessionStorage.getItem(refreshKey) === '1') return;
+            sessionStorage.setItem(refreshKey, '1');
+          } catch {}
+          window.location.reload();
+        });
+      } catch {}
+    } catch (error) {
+      console.warn('UNITY AI offline support could not be registered:', error);
+    }
   });
 }
 </script>
