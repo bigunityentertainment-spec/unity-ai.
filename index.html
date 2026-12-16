@@ -2019,24 +2019,74 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   });
   if(!authUser)showAuthModal(true);
  }
+ const CHAT_IMAGE_DB='unity_ai_chat_images_v1';
+ let chatImageDbPromise=null;
+ function openChatImageDb(){
+  if(!('indexedDB' in window))return Promise.reject(new Error('Image storage is not supported by this browser.'));
+  if(!chatImageDbPromise)chatImageDbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open(CHAT_IMAGE_DB,1);
+   request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('images'))db.createObjectStore('images',{keyPath:'id'})};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>reject(request.error||new Error('Could not open image storage.'));
+  });
+  return chatImageDbPromise;
+ }
+ function imageMessageId(message){
+  if(!message.imageStorageId)message.imageStorageId=(window.crypto?.randomUUID?.()||('img_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2)));
+  return message.imageStorageId;
+ }
+ async function persistChatImages(){
+  const records=[];
+  chats.forEach(chat=>(chat.messages||[]).forEach(message=>{
+   const images=messageImages(message);
+   if(images.length)records.push({id:imageMessageId(message),images});
+  }));
+  if(!records.length)return;
+  const db=await openChatImageDb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');
+   records.forEach(record=>store.put(record));
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Could not save image attachments.'));tx.onabort=()=>reject(tx.error||new Error('Image saving was interrupted.'));
+  });
+ }
+ async function restoreChatImages(){
+  try{
+   const db=await openChatImageDb();
+   const records=await new Promise((resolve,reject)=>{
+    const tx=db.transaction('images','readonly'),request=tx.objectStore('images').getAll();
+    request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error);
+   });
+   const byId=new Map(records.map(record=>[record.id,record.images]));
+   let changed=false;
+   chats.forEach(chat=>(chat.messages||[]).forEach(message=>{
+    if(message.imageStorageId&&byId.has(message.imageStorageId)){
+     const images=byId.get(message.imageStorageId);
+     if(Array.isArray(images)&&images.length){
+      message.imageData=images.length===1?images[0]:undefined;
+      message.imageDataList=images.length>1?images:undefined;
+      changed=true;
+     }
+    }
+   }));
+   if(changed){if(currentId)renderMessages();renderList()}
+  }catch(error){console.warn('UNITY AI could not restore locally stored image attachments:',error)}
+ }
  function load(){
   try{const x=JSON.parse(localStorage.getItem(STORE)||'[]');chats=Array.isArray(x)?x:[];}
   catch{chats=[]}
+  restoreChatImages();
  }
  function save(){
-  try{localStorage.setItem(STORE,JSON.stringify(chats))}
-  catch{
-   let saved=false;
-   for(const chat of [...chats].reverse()){
-    for(const message of chat.messages){
-     if(message.imageData&&message.role!=='user'){
-      delete message.imageData;
-      try{localStorage.setItem(STORE,JSON.stringify(chats));toast('Older image attachments were cleared to make room.');saved=true;break}catch{}
-     }
-    }
-    if(saved)break;
-   }
-   if(!saved)toast('Could not save chats. Device storage may be full.');
+  try{
+   const snapshot=chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{
+    const copy={...message};
+    if(messageImages(message).length){imageMessageId(message);delete copy.imageData;delete copy.imageDataList;}
+    return copy;
+   })}));
+   localStorage.setItem(STORE,JSON.stringify(snapshot));
+   persistChatImages().catch(error=>{console.warn('UNITY AI image attachment save failed:',error);toast('Chat text was saved, but an image attachment could not be stored on this device.')});
+  }catch(error){
+   toast('Could not save chat text on this device: '+(error?.name==='QuotaExceededError'?'browser storage limit reached':(error?.message||'storage error')));
   }
   queueCloudSync();
  }
