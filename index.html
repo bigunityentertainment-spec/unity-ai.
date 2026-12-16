@@ -1816,7 +1816,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
  let notificationItems=[],notificationAdmin=false,notificationChannel=null;
  const imageSearchCursors=new Map();
- let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,activeRequests=new Set(),editTarget=null,pendingImageData=[],recognition=null,listening=false;
+ let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,activeRequests=new Set(),silentRequests=new Set(),editTarget=null,pendingImageData=[],recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
  let pendingRenameId=null;
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
@@ -2296,7 +2296,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     const holder=document.createElement('div');holder.className='assistant-message-wrap';holder.append(row,tools);messages.append(holder);
    }
   });
-  if(activeRequests.has(c.id)){
+  if(activeRequests.has(c.id)&&!silentRequests.has(c.id)){
    const waiting=document.createElement('div');waiting.className='message assistant';waiting.id='waitingMessage';
    const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent='Thinking 🤔';
    waiting.append(createAiMark(),bubble);messages.append(waiting);
@@ -2318,6 +2318,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function requestReply(chatId){
   if(activeRequests.has(chatId))return;
   const c=chats.find(x=>x.id===chatId);if(!c)return;
+  const latestUser=[...c.messages].reverse().find(message=>message.role==='user');
+  const quickText=String(latestUser?.text||'').trim().toLowerCase().replace(/[.!?,;:…]+$/g,'').replace(/\s+/g,' ');
+  const quickReply=!messageImages(latestUser).length&&/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|habari|habari yako|jambo|mambo|niaje|sasa|salama|shikamoo|thanks|thank you|thank you so much|asante|asante sana|okay|ok|alright|sure|cool|goodbye|bye|see you|kwaheri|poa)$/.test(quickText);
+  if(quickReply)silentRequests.add(chatId);else silentRequests.delete(chatId);
   activeRequests.add(chatId);syncSendButton();
   const requestStartedAt=Date.now();
   if(currentId===chatId){renderMessages();$('chatScroll').scrollTop=$('chatScroll').scrollHeight}
@@ -2380,7 +2384,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(error instanceof TypeError)errorMessage='Network connection failed. Check the Supabase function URL, CORS settings and internet connection.';
    const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',text:'UNITY AI connection error: '+errorMessage,at:now()});live.updatedAt=now();save()}
   }
-  activeRequests.delete(chatId);syncSendButton();
+  activeRequests.delete(chatId);silentRequests.delete(chatId);syncSendButton();
   renderList();if(currentId===chatId)renderMessages();
  }
  async function addMessage(text,imageData=null){
