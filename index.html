@@ -2288,10 +2288,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     m.imageResults.slice(0,8).forEach(result=>{
      if(!result||typeof result.thumb!=='string'||typeof result.source!=='string')return;
      let thumbUrl,sourceUrl;try{thumbUrl=new URL(result.thumb);sourceUrl=new URL(result.source)}catch{return}
-     if(thumbUrl.protocol!=='https:'||!['upload.wikimedia.org','api.openverse.org'].includes(thumbUrl.hostname)||sourceUrl.protocol!=='https:')return;
+     if(thumbUrl.protocol!=='https:'||sourceUrl.protocol!=='https:')return;
      const card=document.createElement('div');card.className='image-search-card';
      const link=document.createElement('a');link.href=sourceUrl.href;link.target='_blank';link.rel='noopener noreferrer';link.title='Open original photo and licence details';
-     const image=document.createElement('img');image.src=thumbUrl.href;image.alt=String(result.title||'Photo');image.loading='lazy';image.referrerPolicy='no-referrer';
+     const image=document.createElement('img');image.src=thumbUrl.href;image.alt=String(result.title||'Photo');image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer';image.addEventListener('error',()=>card.remove(),{once:true});
      link.append(image);card.append(link);
      const caption=document.createElement('div');caption.className='image-search-caption';
      const title=document.createElement('strong');title.textContent=String(result.title||'Photo');caption.append(title);
@@ -2546,7 +2546,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
   const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value);
   const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual;
-  const subjectBeforeVisual=/^[\s\S]{2,90}\s+(photos?|pictures?|images?|photographs?)[?.!]*$/i.test(value)&&!/^i\s+(like|love|prefer|collect)\b/i.test(value);
+  const subjectBeforeVisual=/^[\s\S]{2,500}\s+(photos?|pictures?|images?|photographs?)[?.!]*$/i.test(value)&&!/^i\s+(like|love|prefer|collect)\b/i.test(value);
   const asksToSeeSubject=/^(can|could|may)\s+i\s+(see|view)\s+[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,4}[?.!]*$/iu.test(value);
   const directVisualSubject=/^(show me|find me|let me see)\s+(?!how\b|why\b|what\b|where\b)[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,4}[?.!]*$/iu.test(value);
   return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals||subjectBeforeVisual)||asksToSeeSubject||directVisualSubject||!!getImageSearchFollowup(value,chat);
@@ -2557,7 +2557,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   activeRequests.add(chatId);syncSendButton();
   const addResult=(message)=>{const live=chats.find(x=>x.id===chatId);if(live){live.messages.push({role:'assistant',...message,at:now()});live.updatedAt=now();save()}};
   try{
-   const searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring|can\s+i\s+see)\s+(me\s+)?/i,'').replace(/^(latest|recent|current|new)\s+/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').replace(/\s+(photos?|pictures?|images?|photographs?)$/i,'').trim()||String(query||'').trim();
+   let searchTerms=String(query||'').trim().replace(/^(please\s+)?(show|find|search|look\s+for|get|fetch|display|bring|can\s+i\s+see)\s+(me\s+)?/i,'').replace(/^(latest|recent|current|new)\s+/i,'').replace(/^(photos?|pictures?|images?|photographs?)\s+(of|for)\s+/i,'').replace(/\s+(photos?|pictures?|images?|photographs?)$/i,'').trim()||String(query||'').trim();\n   const namedPlace=searchTerms.match(/\\b(?:is|called|named)\\s+([^().!?]{2,80}\\b(?:stadium|arena|ground|park|court|theatre|museum|bridge|tower|airport|hotel|church|cathedral|palace|university))\\b/i);\n   if(namedPlace)searchTerms=namedPlace[1].trim();
    const safeText=(value)=>String(value||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g,' ').trim().slice(0,180);
    const searchOpenverse=async()=>{
     const params=new URLSearchParams({q:searchTerms,page:String(page),page_size:'8',mature:'false'});
