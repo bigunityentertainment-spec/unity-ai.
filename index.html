@@ -2441,8 +2441,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageEditRequest(text){
   const value=String(text||'').trim();
-  const action=/\b(edit|change|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|improve|beautify|polish|fix|adjust|brighten|lighten|darken|crop|blur|sharpen|redesign|recolor|recolour|clean\s*up|make|give|create|apply|upgrade|restore|repair|smooth|whiten|remove|background|outfit|clothes|hairstyle)\b/i;
-  const visualCue=/\b(it|this|that|me|my|photo|picture|image|face|skin|hair|background|lighting|colour|color|look|style|portrait|selfie|outfit|clothes|professional|beautiful|better|nicer|smart|cinematic|cinema|film|movie|polished|quality)\b/i;
+  const action=/\b(edit|change|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|improve|beautify|polish|fix|adjust|brighten|lighten|darken|crop|blur|sharpen|redesign|recolor|recolour|clean\s*up|make|create|apply|upgrade|restore|repair|smooth|whiten|background|outfit|clothes|hairstyle)\b/i;
+  const visualCue=/\b(it|this|that|my|photo|picture|image|face|skin|hair|background|lighting|colour|color|look|style|portrait|selfie|outfit|clothes|professional|beautiful|better|nicer|smart|cinematic|cinema|film|movie|polished|quality)\b/i;
   return (action.test(value)&&visualCue.test(value)) ||
    /\b(make|give|turn)\b.{0,70}\b(better|nicer|beautiful|professional|smart|cleaner|brighter|sharper|cinematic|polished|attractive|handsome|pretty)\b/i.test(value);
  }
