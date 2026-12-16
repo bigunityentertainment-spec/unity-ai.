@@ -2387,13 +2387,25 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   activeRequests.delete(chatId);silentRequests.delete(chatId);syncSendButton();
   renderList();if(currentId===chatId)renderMessages();
  }
+ function getInstantReply(text,hasImages=false){
+  if(hasImages)return null;
+  const value=String(text||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’']/g,"'").replace(/[^a-z0-9\\s']/g,' ').replace(/\\s+/g,' ').trim();
+  if(/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|habari|habari yako|jambo|mambo|niaje|sasa|salama|shikamoo)( unity ai)?( how are you| how are you doing| whats up| what is up)?$/.test(value))return 'Hello! 😊 I’m here and ready to help. How can I help you today?';
+  if(/^(thanks|thank you|thank you so much|asante|asante sana|much appreciated)$/.test(value))return 'You’re welcome! 😊';
+  if(/^(okay|ok|alright|sure|cool|poa)$/.test(value))return 'Alright! I’m here whenever you need me.';
+  if(/^(goodbye|bye|see you|kwaheri)$/.test(value))return 'Goodbye! Take care. 😊';
+  return null;
+ }
  async function addMessage(text,imageData=null){
   if(activeRequests.has(currentId))return;
   let c=current();if(!c){createChat();c=current()}
   const chatId=c.id;const images=Array.isArray(imageData)?imageData.filter(Boolean):(imageData?[imageData]:[]);
   c.messages.push({role:'user',text,imageData:images.length===1?images[0]:undefined,imageDataList:images.length>1?images:undefined,at:now()});
-  if(c.title==='New chat')c.title=text.trim().replace(/\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
-  c.updatedAt=now();save();renderList();renderMessages();await requestReply(chatId);
+  if(c.title==='New chat')c.title=text.trim().replace(/\\s+/g,' ').slice(0,38)+(text.trim().length>38?'…':'');
+  c.updatedAt=now();
+  const instantReply=getInstantReply(text,images.length>0);
+  if(instantReply){c.messages.push({role:'assistant',text:instantReply,at:now()});c.updatedAt=now();save();renderList();renderMessages();return}
+  save();renderList();renderMessages();await requestReply(chatId);
  }
  function beginEdit(chatId,index){
   if(activeRequests.has(chatId)){toast('Please wait for this conversation to finish responding.');return}
