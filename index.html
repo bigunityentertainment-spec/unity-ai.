@@ -2389,7 +2389,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function getInstantReply(text,hasImages=false){
   if(hasImages)return null;
-  const value=String(text||'').toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[’']/g,"'").replace(/[^a-z0-9\\s']/g,' ').replace(/\\s+/g,' ').trim();
+  const value=String(text||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim();
   if(/^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|habari|habari yako|jambo|mambo|niaje|sasa|salama|shikamoo)( unity ai)?( how are you| how are you doing| whats up| what is up)?$/.test(value))return 'Hello! 😊 I’m here and ready to help. How can I help you today?';
   if(/^(thanks|thank you|thank you so much|asante|asante sana|much appreciated)$/.test(value))return 'You’re welcome! 😊';
   if(/^(okay|ok|alright|sure|cool|poa)$/.test(value))return 'Alright! I’m here whenever you need me.';
