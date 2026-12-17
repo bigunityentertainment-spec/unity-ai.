@@ -1431,6 +1431,22 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 .notification-admin textarea{resize:vertical;min-height:90px}
 .notification-admin .setting-save{width:100%}
 @media(max-width:700px){.notifications-panel{width:100%;max-height:96dvh;min-height:82dvh;overflow:auto;padding:24px 18px calc(22px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0}.notification-list{max-height:48dvh;min-height:22dvh;gap:10px}.notification-item{padding:16px 38px 16px 16px;gap:8px}.notification-item strong{font-size:15px}.notification-item span:not(.notification-unread-dot){font-size:14px;line-height:1.6}.notification-toolbar{padding:16px 0}.notification-admin{max-height:none}}
+
+/* OneApp-inspired notification centre: clear categories and compact cards. */
+.notification-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 2px}
+.notification-tab{min-height:42px;border:0;border-radius:24px;background:#292929;color:#aeb0b4;font-size:13px;font-weight:600}
+.notification-tab[aria-selected="true"]{background:#249e4b;color:#fff}
+.notification-list{gap:14px;max-height:54dvh;padding:4px 1px 12px}
+.notification-item{min-height:118px;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;row-gap:5px;padding:16px 14px 16px 16px;border:1px solid rgba(190,54,54,.62);border-radius:16px;background:#202020;color:#eee;text-align:left}
+.notification-item.unread{border-color:#bd3333;background:#202020}
+.notification-card-icon{grid-row:1 / span 2;align-self:start;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#303030;color:#35b85b;font-size:23px}
+.notification-card-main{min-width:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.notification-card-title{font-size:14px;font-weight:600;line-height:1.45;color:#f0f0f0}
+.notification-card-time{flex:0 0 auto;font-size:11px;color:#a4a4a4;white-space:nowrap}
+.notification-card-body{grid-column:2;font-size:13px;line-height:1.55;color:#aaa;white-space:pre-wrap}
+.notification-unread-dot{right:auto;left:7px;top:8px;width:9px;height:9px;background:#32b65b;box-shadow:0 0 0 2px #202020}
+.notification-item:not(.unread) .notification-card-icon{color:#8b8b8b}
+@media(max-width:700px){.notification-tabs{gap:8px;margin:8px 0 4px}.notification-tab{min-height:44px;font-size:13px}.notification-list{max-height:55dvh;min-height:22dvh;gap:13px}.notification-item{min-height:118px;grid-template-columns:46px minmax(0,1fr);column-gap:12px;padding:16px 12px 16px 15px}.notification-card-icon{width:44px;height:44px;font-size:22px}.notification-card-title{font-size:14px}.notification-card-time{font-size:10px}.notification-card-body{font-size:13px;line-height:1.55}.notifications-panel{background:#111}}
 </style>
 </head>
 <body>
@@ -1554,7 +1570,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <div><h2 id="notificationsTitle">Notifications</h2><p>Updates and important information from UNITY AI.</p></div>
    <button class="feature-close" id="closeNotifications" type="button" aria-label="Close notifications">×</button>
   </header>
-  <div class="notification-toolbar"><span id="notificationSummary">Your latest updates</span><button class="secondary" id="markAllNotificationsRead" type="button">Mark all read</button></div>
+  <nav class="notification-tabs" id="notificationTabs" aria-label="Notification categories">
+   <button class="notification-tab" type="button" data-notification-filter="transaction" aria-selected="false">Transaction</button>
+   <button class="notification-tab" type="button" data-notification-filter="promotions" aria-selected="true">Promotions</button>
+   <button class="notification-tab" type="button" data-notification-filter="system" aria-selected="false">System</button>
+  </nav>
+  <div class="notification-toolbar"><span id="notificationSummary">Your latest updates</span><button class="secondary" id="markAllNotificationsRead" type="button">Mark all as Read</button></div>
   <div class="notification-list" id="notificationList"><div class="notification-empty">Your notifications will appear here.</div></div>
   <section class="setting-section notification-admin" id="announcementAdminPanel" hidden>
    <h3>Publish an announcement</h3>
@@ -1811,6 +1832,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  const API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai';
  const IMAGE_API_URL='https://kftfqqswyemqypbzokjc.supabase.co/functions/v1/unity-ai-images';
  let notificationItems=[],notificationAdmin=false,notificationChannel=null;
+  let notificationFilter='promotions';
  const imageSearchCursors=new Map();
  let chats=[],trashItems=[],themeMode='system',appPrefs={accent:'orange',nickname:'',language:'system',visualAnswers:'default',homepageSuggestions:true},currentId=null,menuChatId=null,touchStartX=0,touchStartY=0,activeRequests=new Set(),silentRequests=new Set(),editTarget=null,pendingImageData=[],recognition=null,listening=false;
  let workspaceMeta={chatMeta:{},projects:[]},pendingProjectChatId=null,pendingLockChatId=null,activeProjectId=null;
@@ -2813,19 +2835,42 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const unread=notificationItems.filter(item=>!item.read_at).length;
   count.textContent=unread>9?'9+':String(unread);count.hidden=unread===0;
  }
+
+ function notificationCategory(item){
+  const kind=String(item.kind||'announcement').toLowerCase();
+  if(kind==='payment')return 'transaction';
+  if(kind==='account'||kind==='maintenance')return 'system';
+  return 'promotions';
+ }
  function renderNotificationList(){
   const list=$('notificationList');if(!list)return;list.innerHTML='';
   const unread=notificationItems.filter(item=>!item.read_at).length;
-  $('notificationSummary').textContent=unread?unread+' unread update'+(unread===1?'':'s'):'You are all caught up';
+  const visible=notificationItems.filter(item=>notificationCategory(item)===notificationFilter);
+  $('notificationSummary').textContent=unread?unread+' unread notification'+(unread===1?'':'s'):'You are all caught up';
   $('markAllNotificationsRead').disabled=unread===0;
-  if(!notificationItems.length){const empty=document.createElement('div');empty.className='notification-empty';empty.textContent='Your notifications will appear here.';list.append(empty);return}
-  notificationItems.forEach(item=>{
+  document.querySelectorAll('[data-notification-filter]').forEach(tab=>{
+   tab.setAttribute('aria-selected',String(tab.dataset.notificationFilter===notificationFilter));
+  });
+  if(!visible.length){
+   const empty=document.createElement('div');empty.className='notification-empty';
+   empty.textContent=notificationItems.length?'No '+notificationFilter+' notifications yet.':'Your notifications will appear here.';
+   list.append(empty);return;
+  }
+  visible.forEach(item=>{
    const button=document.createElement('button');button.type='button';button.className='notification-item'+(item.read_at?'':' unread');
-   const heading=document.createElement('strong');heading.textContent=item.title||'UNITY AI update';
-   const body=document.createElement('span');body.textContent=item.body||'';
-   const meta=document.createElement('small');meta.textContent=new Date(item.created_at).toLocaleString();
+   const category=notificationCategory(item);
+   const icon=document.createElement('span');icon.className='notification-card-icon';
+   icon.textContent=category==='transaction'?'▣':category==='system'?'⚙':'🎁';
+   icon.setAttribute('aria-hidden','true');
+   const head=document.createElement('span');head.className='notification-card-main';
+   const heading=document.createElement('strong');heading.className='notification-card-title';heading.textContent=item.title||'UNITY AI update';
+   const meta=document.createElement('small');meta.className='notification-card-time';
+   const created=new Date(item.created_at);const today=new Date();
+   meta.textContent=created.toDateString()===today.toDateString()?created.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):created.toLocaleDateString();
+   head.append(heading,meta);
+   const body=document.createElement('span');body.className='notification-card-body';body.textContent=item.body||'';
    const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
-   button.append(heading,body,meta,dot);button.onclick=()=>markNotificationRead(item.id);list.append(button);
+   button.append(icon,head,body,dot);button.onclick=()=>markNotificationRead(item.id);list.append(button);
   });
  }
  async function markNotificationRead(id){
@@ -2939,6 +2984,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('closeNotifications').onclick=closeNotifications;
  $('notificationsBackdrop').addEventListener('click',e=>{if(e.target===$('notificationsBackdrop'))closeNotifications()});
  $('markAllNotificationsRead').onclick=markAllNotificationsRead;
+  $('notificationTabs')?.addEventListener('click',e=>{const tab=e.target.closest('[data-notification-filter]');if(!tab)return;notificationFilter=tab.dataset.notificationFilter;renderNotificationList()});
  $('emailUpdatesToggle').addEventListener('change',saveNotificationPreferences);
  $('pushNotificationsButton').addEventListener('click',managePushNotifications);
  $('publishAnnouncement').onclick=publishAnnouncement;
