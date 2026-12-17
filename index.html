@@ -1432,22 +1432,18 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 .notification-admin .setting-save{width:100%}
 @media(max-width:700px){.notifications-panel{width:100%;max-height:96dvh;min-height:82dvh;overflow:auto;padding:24px 18px calc(22px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0}.notification-list{max-height:48dvh;min-height:22dvh;gap:10px}.notification-item{padding:16px 38px 16px 16px;gap:8px}.notification-item strong{font-size:15px}.notification-item span:not(.notification-unread-dot){font-size:14px;line-height:1.6}.notification-toolbar{padding:16px 0}.notification-admin{max-height:none}}
 
-/* OneApp-inspired notification centre: clear categories and compact cards. */
-.notification-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 2px}
-.notification-tab{min-height:42px;border:0;border-radius:24px;background:#292929;color:#aeb0b4;font-size:13px;font-weight:600}
-.notification-tab[aria-selected="true"]{background:#249e4b;color:#fff}
-.notification-list{gap:14px;max-height:54dvh;min-height:0;align-items:stretch;overflow-y:auto;overflow-x:hidden;padding:4px 1px 12px}
-.notification-item{position:relative;display:grid!important;flex:0 0 auto!important;flex-shrink:0!important;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"icon head" "icon body";align-items:start;align-content:start;gap:7px 12px;width:100%;height:auto!important;min-height:132px!important;max-height:none!important;box-sizing:border-box;overflow:visible;padding:16px 14px 16px 16px;border:1px solid rgba(190,54,54,.62);border-radius:16px;background:#202020;color:#eee;text-align:left;white-space:normal}
-.notification-item.unread{border-color:#bd3333;background:#202020}
-.notification-item .notification-card-icon{grid-area:icon;align-self:start;width:46px;height:46px;min-width:46px;display:grid;place-items:center;border-radius:50%;background:#303030;color:#35b85b;font-size:23px}
-.notification-item .notification-card-main{grid-area:head;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0;width:100%}
-.notification-item .notification-card-title{display:block;min-width:0;flex:1;font-size:14px;font-weight:600;line-height:1.45;color:#f0f0f0;overflow-wrap:anywhere}
-.notification-item .notification-card-time{display:block;flex:0 0 auto;font-size:11px;color:#a4a4a4;white-space:nowrap}
-.notification-item .notification-card-body{grid-area:body;display:block;min-width:0;width:100%;max-width:100%;font-size:13px;line-height:1.55;color:#aaa;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
-.notification-item .notification-unread-dot{position:absolute;right:auto;left:7px;top:8px;width:9px;height:9px;background:#32b65b;box-shadow:0 0 0 2px #202020}
-.notification-item:not(.unread) .notification-card-icon{color:#8b8b8b}
-
-@media(max-width:700px){.notification-tabs{gap:8px;margin:8px 0 4px}.notification-tab{min-height:44px;font-size:13px}.notification-list{max-height:55dvh;min-height:22dvh;gap:13px}.notification-item{min-height:118px;grid-template-columns:46px minmax(0,1fr);column-gap:12px;padding:16px 12px 16px 15px}.notification-card-icon{width:44px;height:44px;font-size:22px}.notification-card-title{font-size:14px}.notification-card-time{font-size:10px}.notification-card-body{font-size:13px;line-height:1.55}.notifications-panel{background:#111}}
+/* Notification cards: flow layout avoids grid/flex clipping on mobile. */
+#notificationList{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;max-height:55dvh;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;padding:4px 3px 14px!important}
+#notificationList>button.notification-item{position:relative!important;display:block!important;flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow:visible!important;padding:16px 14px 16px 70px!important;margin:0!important;border:1px solid rgba(190,54,54,.62)!important;border-radius:17px!important;background:#202020!important;color:#eee!important;text-align:left!important;white-space:normal!important;line-height:1.5!important}
+#notificationList>button.notification-item.unread{border-color:#bd3333!important}
+#notificationList>button.notification-item>.notification-card-icon{position:absolute!important;left:14px!important;top:16px!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;margin:0!important;border-radius:50%!important;background:#303030!important;color:#35b85b!important;font-size:22px!important}
+#notificationList>button.notification-item>.notification-card-main{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 8px!important}
+#notificationList>button.notification-item .notification-card-title{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;color:#f0f0f0!important;font-size:14px!important;font-weight:600!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#notificationList>button.notification-item .notification-card-time{display:block!important;flex:0 0 auto!important;margin:0!important;color:#a4a4a4!important;font-size:11px!important;line-height:1.4!important;white-space:nowrap!important}
+#notificationList>button.notification-item>.notification-card-body{display:block!important;position:static!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;color:#aaa!important;font-size:13px!important;line-height:1.6!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#notificationList>button.notification-item>.notification-unread-dot{position:absolute!important;left:7px!important;right:auto!important;top:8px!important;width:9px!important;height:9px!important}
+#notificationList>button.notification-item:not(.unread)>.notification-unread-dot{display:none!important}
+@media(max-width:700px){#notificationList{max-height:56dvh!important;gap:13px!important}#notificationList>button.notification-item{padding:16px 12px 16px 68px!important}#notificationList>button.notification-item>.notification-card-icon{left:13px!important;top:16px!important}#notificationList>button.notification-item .notification-card-title{font-size:14px!important}#notificationList>button.notification-item>.notification-card-body{font-size:13px!important;line-height:1.6!important}}
 </style>
 </head>
 <body>
