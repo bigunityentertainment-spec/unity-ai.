@@ -1,0 +1,69 @@
+name: Build UNITY AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android-apk-build
+    paths:
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out UNITY AI
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+
+      - name: Configure UNITY AI Android app
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.bigunityentertainment.unityai",
+            "appName": "UNITY AI",
+            "webDir": "www",
+            "server": {
+              "url": "https://bigunityentertainment-spec.github.io/unity-ai./",
+              "cleartext": false
+            }
+          }
+          EOF
+          mkdir -p www
+          printf '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=https://bigunityentertainment-spec.github.io/unity-ai./"></head><body>Opening UNITY AI…</body></html>' > www/index.html
+
+      - name: Create Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNITY-AI-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
