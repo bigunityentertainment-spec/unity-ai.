@@ -60,7 +60,7 @@ jobs:
           python3 -m pip install --quiet pillow
           mkdir -p android/app/src/main/res
           curl -L --fail --silent --show-error \
-            "https://raw.githubusercontent.com/bigunityentertainment-spec/unity-ai./android-apk-build/icons/unity-ai-512-splash.png" \
+            "https://raw.githubusercontent.com/bigunityentertainment-spec/unity-ai./android-apk-build/unity-ai-logo.png" \
             -o /tmp/unity-ai-icon.png
           python3 - <<'PY'
           from PIL import Image, ImageOps, ImageDraw
