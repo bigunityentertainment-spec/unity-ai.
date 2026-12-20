@@ -1445,6 +1445,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 .notification-item .notification-card-time{display:block;flex:0 0 auto;font-size:11px;color:#a4a4a4;white-space:nowrap}
 .notification-item .notification-card-body{grid-area:body;display:block;min-width:0;width:100%;max-width:100%;font-size:13px;line-height:1.55;color:#aaa;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
 .notification-item .notification-open-link{grid-column:2;display:block;margin-top:2px;color:#d8b65b;font-size:11px;font-weight:650;line-height:1.3}
+.notification-toolbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notification-delete{position:absolute;right:10px;top:10px;border:1px solid #555;border-radius:8px;background:#292929;color:#ddd;padding:6px 8px;font-size:11px;cursor:pointer}
+.notification-delete:active{background:#444}
 .notification-item .notification-unread-dot{position:absolute;right:auto;left:7px;top:8px;width:9px;height:9px;background:#32b65b;box-shadow:0 0 0 2px #202020}
 .notification-item:not(.unread) .notification-card-icon{color:#8b8b8b}
 @media(max-width:700px){.notification-tabs{gap:8px;margin:8px 0 4px}.notification-tab{min-height:44px;font-size:13px}.notification-list{max-height:55dvh;min-height:22dvh;gap:13px}.notification-item{min-height:118px;grid-template-columns:46px minmax(0,1fr);column-gap:12px;padding:16px 12px 16px 15px}.notification-card-icon{width:44px;height:44px;font-size:22px}.notification-card-title{font-size:14px}.notification-card-time{font-size:10px}.notification-card-body{font-size:13px;line-height:1.55}.notifications-panel{background:#111}}
@@ -1576,7 +1579,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <button class="notification-tab" type="button" data-notification-filter="promotions" aria-selected="true">Promotions</button>
    <button class="notification-tab" type="button" data-notification-filter="system" aria-selected="false">System</button>
   </nav>
-  <div class="notification-toolbar"><span id="notificationSummary">Your latest updates</span><button class="secondary" id="markAllNotificationsRead" type="button">Mark all as Read</button></div>
+  <div class="notification-toolbar"><span id="notificationSummary">Your latest updates</span><div class="notification-toolbar-actions"><button class="secondary" id="markAllNotificationsRead" type="button">Mark all as Read</button><button class="secondary" id="deleteAllNotifications" type="button">Delete all</button></div></div>
   <div class="notification-list" id="notificationList"><div class="notification-empty">Your notifications will appear here.</div></div>
   <section class="setting-section notification-admin" id="announcementAdminPanel" hidden>
    <h3>Publish an announcement</h3>
@@ -2822,7 +2825,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function loadNotificationData(){
   if(!authUser||!supabaseClient){notificationItems=[];notificationAdmin=false;renderNotificationBell();return}
   const [noticeResult,prefResult,adminResult]=await Promise.all([
-   supabaseClient.from('unity_ai_notifications').select('id,title,body,kind,url,created_at,read_at').order('created_at',{ascending:false}).limit(50),
+   supabaseClient.from('unity_ai_notifications').select('id,title,body,kind,url,created_at,read_at').gt('created_at',new Date(Date.now()-24*60*60*1000).toISOString()).order('created_at',{ascending:false}).limit(50),
    supabaseClient.from('unity_ai_notification_preferences').select('email_updates').eq('user_id',authUser.id).maybeSingle(),
    supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-status'}})
   ]);
@@ -2860,7 +2863,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    list.append(empty);return;
   }
   visible.forEach(item=>{
-   const button=document.createElement('button');button.type='button';button.className='notification-item'+(item.read_at?'':' unread');
+   const button=document.createElement('div');button.className='notification-item'+(item.read_at?'':' unread');button.setAttribute('role','button');button.tabIndex=0;button.onclick=()=>openNotificationDestination(item);button.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNotificationDestination(item)}};
    const category=notificationCategory(item);
    const icon=document.createElement('span');icon.className='notification-card-icon';
    icon.textContent=category==='transaction'?'▣':category==='system'?'⚙':'🎁';
@@ -2873,7 +2876,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    head.append(heading,meta);
    const body=document.createElement('span');body.className='notification-card-body';body.textContent=item.body||'';
    const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
-   button.append(icon,head,body,dot);button.onclick=()=>openNotificationDestination(item);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.');const linkHint=document.createElement('small');linkHint.className='notification-open-link';linkHint.textContent='Tap to open link ↗';button.append(linkHint)}else{button.onclick=()=>markNotificationRead(item.id)}list.append(button);
+   button.append(icon,head,body,dot);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.');const linkHint=document.createElement('small');linkHint.className='notification-open-link';linkHint.textContent='Tap to open link ↗';button.append(linkHint)}
+   const del=document.createElement('button');del.type='button';del.className='notification-delete';del.textContent='Delete';del.setAttribute('aria-label','Delete notification: '+(item.title||'UNITY AI notification'));del.onclick=e=>{e.stopPropagation();deleteNotification(item.id)};button.append(del);list.append(button);
   });
  }
  function safeNotificationUrl(value){
@@ -2886,6 +2890,19 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const parsed=new URL(target,window.location.href);
   if(parsed.origin===window.location.origin)window.location.assign(target);
   else window.open(target,'_blank','noopener,noreferrer');
+ }
+ async function deleteNotification(id){
+  if(!authUser)return;
+  const {error}=await supabaseClient.from('unity_ai_notifications').delete().eq('id',id).eq('user_id',authUser.id);
+  if(error){toast('Could not delete this notification.');return}
+  notificationItems=notificationItems.filter(item=>item.id!==id);renderNotificationBell();renderNotificationList();toast('Notification deleted.');
+ }
+ async function deleteAllNotifications(){
+  if(!authUser||!notificationItems.length)return;
+  if(!window.confirm('Delete all your notifications? This cannot be undone.'))return;
+  const {error}=await supabaseClient.from('unity_ai_notifications').delete().eq('user_id',authUser.id);
+  if(error){toast('Could not delete your notifications.');return}
+  notificationItems=[];renderNotificationBell();renderNotificationList();toast('All notifications deleted.');
  }
  async function markNotificationRead(id){
   if(!authUser)return;
@@ -3000,6 +3017,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  $('closeNotifications').onclick=closeNotifications;
  $('notificationsBackdrop').addEventListener('click',e=>{if(e.target===$('notificationsBackdrop'))closeNotifications()});
  $('markAllNotificationsRead').onclick=markAllNotificationsRead;
+ $('deleteAllNotifications').onclick=deleteAllNotifications;
   $('notificationTabs')?.addEventListener('click',e=>{const tab=e.target.closest('[data-notification-filter]');if(!tab)return;notificationFilter=tab.dataset.notificationFilter;renderNotificationList()});
  $('emailUpdatesToggle').addEventListener('change',saveNotificationPreferences);
  $('pushNotificationsButton').addEventListener('click',managePushNotifications);
