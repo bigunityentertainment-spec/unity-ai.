@@ -1444,6 +1444,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 .notification-item .notification-card-title{display:block;min-width:0;flex:1;font-size:14px;font-weight:600;line-height:1.45;color:#f0f0f0;overflow-wrap:anywhere}
 .notification-item .notification-card-time{display:block;flex:0 0 auto;font-size:11px;color:#a4a4a4;white-space:nowrap}
 .notification-item .notification-card-body{grid-area:body;display:block;min-width:0;width:100%;max-width:100%;font-size:13px;line-height:1.55;color:#aaa;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.notification-item .notification-open-link{grid-column:2;display:block;margin-top:2px;color:#d8b65b;font-size:11px;font-weight:650;line-height:1.3}
 .notification-item .notification-unread-dot{position:absolute;right:auto;left:7px;top:8px;width:9px;height:9px;background:#32b65b;box-shadow:0 0 0 2px #202020}
 .notification-item:not(.unread) .notification-card-icon{color:#8b8b8b}
 @media(max-width:700px){.notification-tabs{gap:8px;margin:8px 0 4px}.notification-tab{min-height:44px;font-size:13px}.notification-list{max-height:55dvh;min-height:22dvh;gap:13px}.notification-item{min-height:118px;grid-template-columns:46px minmax(0,1fr);column-gap:12px;padding:16px 12px 16px 15px}.notification-card-icon{width:44px;height:44px;font-size:22px}.notification-card-title{font-size:14px}.notification-card-time{font-size:10px}.notification-card-body{font-size:13px;line-height:1.55}.notifications-panel{background:#111}}
@@ -2872,7 +2873,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    head.append(heading,meta);
    const body=document.createElement('span');body.className='notification-card-body';body.textContent=item.body||'';
    const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
-   button.append(icon,head,body,dot);button.onclick=()=>openNotificationDestination(item);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.')}else{button.onclick=()=>markNotificationRead(item.id)}list.append(button);
+   button.append(icon,head,body,dot);button.onclick=()=>openNotificationDestination(item);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.');const linkHint=document.createElement('small');linkHint.className='notification-open-link';linkHint.textContent='Tap to open link ↗';button.append(linkHint)}else{button.onclick=()=>markNotificationRead(item.id)}list.append(button);
   });
  }
  function safeNotificationUrl(value){
