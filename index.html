@@ -2880,7 +2880,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    const created=new Date(item.created_at);const today=new Date();
    meta.textContent=created.toDateString()===today.toDateString()?created.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):created.toLocaleDateString();
    head.append(heading,meta);
-   const body=document.createElement('span');body.className='notification-card-body';body.textContent=item.body||'';
+   const body=document.createElement('span');body.className='notification-card-body';renderNotificationBody(body,item.body,item);
    const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
    button.append(icon,head,body,dot);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.');const linkHint=document.createElement('small');linkHint.className='notification-open-link';linkHint.textContent='Tap to open link ↗';button.append(linkHint)}
    const del=document.createElement('button');del.type='button';del.className='notification-delete';del.textContent=notificationAdmin?'Delete for everyone':'Delete';del.setAttribute('aria-label',(notificationAdmin?'Delete notification for everyone: ':'Delete notification: ')+(item.title||'UNITY AI notification'));del.onclick=e=>{e.stopPropagation();deleteNotification(item.id)};button.append(del);list.append(button);
@@ -2890,12 +2890,33 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const raw=String(value||'').trim();if(!raw)return null;
   try{const parsed=new URL(raw,window.location.href);if(!['https:','http:'].includes(parsed.protocol))return null;if(parsed.origin!==window.location.origin&&parsed.protocol!=='https:')return null;return parsed.href}catch{return null}
  }
+ function notificationLinksFromText(value){
+  const matches=String(value||'').match(/https?:\/\/[^\s<>"']+/gi)||[];
+  return matches.map(raw=>raw.replace(/[),.!?;:]+$/,'')).map(safeNotificationUrl).filter(Boolean);
+ }
  function openNotificationDestination(item){
   markNotificationRead(item.id);
-  const target=safeNotificationUrl(item.url);if(!target)return;
+  const target=safeNotificationUrl(item.url)||notificationLinksFromText(item.body)[0];if(!target)return;
   const parsed=new URL(target,window.location.href);
   if(parsed.origin===window.location.origin)window.location.assign(target);
   else window.open(target,'_blank','noopener,noreferrer');
+ }
+ function renderNotificationBody(element,value,item){
+  const textValue=String(value||'');
+  const pattern=/https?:\/\/[^\s<>"']+/gi;
+  let cursor=0,match;
+  while((match=pattern.exec(textValue))){
+   const trimmed=match[0].replace(/[),.!?;:]+$/,'');
+   const safe=safeNotificationUrl(trimmed);
+   if(!safe)continue;
+   element.append(document.createTextNode(textValue.slice(cursor,match.index)));
+   const link=document.createElement('a');link.href=safe;link.target='_blank';link.rel='noopener noreferrer';link.textContent=trimmed;
+   link.addEventListener('click',event=>{event.stopPropagation();markNotificationRead(item.id)});
+   element.append(link);
+   cursor=match.index+trimmed.length;
+   pattern.lastIndex=cursor;
+  }
+  element.append(document.createTextNode(textValue.slice(cursor)));
  }
  async function deleteNotification(id){
   if(!authUser||!supabaseClient)return;
