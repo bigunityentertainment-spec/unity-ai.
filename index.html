@@ -1586,6 +1586,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <input class="setting-input" id="announcementTitle" maxlength="140" placeholder="What's new in UNITY AI?">
    <label class="setting-label" for="announcementMessage">Message</label>
    <textarea class="setting-input" id="announcementMessage" rows="4" maxlength="2000" placeholder="Write your update for users..."></textarea>
+   <label class="setting-label" for="announcementUrl">Destination link (optional)</label>
+   <input class="setting-input" id="announcementUrl" type="url" maxlength="1000" inputmode="url" placeholder="https://example.com or /settings">
    <button class="gold-btn setting-save" id="publishAnnouncement" type="button">Publish announcement</button>
    <button class="secondary setting-save" id="sendTestEmail" type="button">Send test email to admin</button>
    <p class="setting-help" id="announcementStatus" role="status" aria-live="polite"></p>
@@ -2819,7 +2821,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function loadNotificationData(){
   if(!authUser||!supabaseClient){notificationItems=[];notificationAdmin=false;renderNotificationBell();return}
   const [noticeResult,prefResult,adminResult]=await Promise.all([
-   supabaseClient.from('unity_ai_notifications').select('id,title,body,kind,created_at,read_at').order('created_at',{ascending:false}).limit(50),
+   supabaseClient.from('unity_ai_notifications').select('id,title,body,kind,url,created_at,read_at').order('created_at',{ascending:false}).limit(50),
    supabaseClient.from('unity_ai_notification_preferences').select('email_updates').eq('user_id',authUser.id).maybeSingle(),
    supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-status'}})
   ]);
@@ -2870,8 +2872,19 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    head.append(heading,meta);
    const body=document.createElement('span');body.className='notification-card-body';body.textContent=item.body||'';
    const dot=document.createElement('span');dot.className='notification-unread-dot';dot.setAttribute('aria-hidden','true');
-   button.append(icon,head,body,dot);button.onclick=()=>markNotificationRead(item.id);list.append(button);
+   button.append(icon,head,body,dot);button.onclick=()=>openNotificationDestination(item);if(item.url){button.title='Tap to open: '+item.url;button.setAttribute('aria-label',(item.title||'UNITY AI notification')+'. Tap to open linked destination.')}else{button.onclick=()=>markNotificationRead(item.id)}list.append(button);
   });
+ }
+ function safeNotificationUrl(value){
+  const raw=String(value||'').trim();if(!raw)return null;
+  try{const parsed=new URL(raw,window.location.href);if(!['https:','http:'].includes(parsed.protocol))return null;if(parsed.origin!==window.location.origin&&parsed.protocol!=='https:')return null;return parsed.href}catch{return null}
+ }
+ function openNotificationDestination(item){
+  markNotificationRead(item.id);
+  const target=safeNotificationUrl(item.url);if(!target)return;
+  const parsed=new URL(target,window.location.href);
+  if(parsed.origin===window.location.origin)window.location.assign(target);
+  else window.open(target,'_blank','noopener,noreferrer');
  }
  async function markNotificationRead(id){
   if(!authUser)return;
@@ -2965,14 +2978,16 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function publishAnnouncement(){
   if(!authUser||!notificationAdmin)return;
-  const title=$('announcementTitle').value.trim(),message=$('announcementMessage').value.trim();
+  const title=$('announcementTitle').value.trim(),message=$('announcementMessage').value.trim(),rawUrl=$('announcementUrl').value.trim();
+  const url=rawUrl?safeNotificationUrl(rawUrl):null;
+  if(rawUrl&&!url){$('announcementStatus').textContent='Enter a valid HTTPS link or an app-relative path.';return}
   if(!title||!message){$('announcementStatus').textContent='Enter both a title and a message.';return}
   const button=$('publishAnnouncement');button.disabled=true;$('announcementStatus').textContent='Publishing announcement...';
   try{
-   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'broadcast',title,message,kind:$('announcementKind').value}});
+   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'broadcast',title,message,url,kind:$('announcementKind').value}});
    if(error)throw error;if(data?.error)throw new Error(data.error);
    $('announcementStatus').textContent='Published in-app to '+data.notificationsCreated+' verified accounts. '+(data.emailDeliveryConfigured?'Email sent to '+data.emailsSent+' opted-in users.':'Email delivery still needs setup.');
-   $('announcementTitle').value='';$('announcementMessage').value='';await loadNotificationData();
+   $('announcementTitle').value='';$('announcementMessage').value='';$('announcementUrl').value='';await loadNotificationData();
   }catch(error){$('announcementStatus').textContent=error.message||'The announcement could not be published.'}
   finally{button.disabled=false}
  }
