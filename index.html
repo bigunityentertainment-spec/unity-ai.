@@ -2820,6 +2820,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
      renderNotificationBell();renderNotificationList();
      toast(payload.new.title||'New UNITY AI notification');
     }
+   })
+   .on('postgres_changes',{event:'DELETE',schema:'public',table:'unity_ai_notifications'},payload=>{
+    if(authUser?.id!==subscribedUserId||!payload.old?.id)return;
+    const before=notificationItems.length;
+    notificationItems=notificationItems.filter(item=>item.id!==payload.old.id);
+    if(notificationItems.length!==before){renderNotificationBell();renderNotificationList();}
    }).subscribe();
  }
  async function loadNotificationData(){
