@@ -2838,7 +2838,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(noticeResult.error){console.warn('UNITY AI notifications could not be loaded:',noticeResult.error.message);return}
   notificationItems=noticeResult.data||[];
   if($('emailUpdatesToggle'))$('emailUpdatesToggle').checked=!!prefResult.data?.email_updates;
-  notificationAdmin=adminResult?.data?.isAdmin===true;
+  notificationAdmin=authUser.id==='bcffcf21-8631-4bea-8fbf-bfa787a0d2d9'||adminResult?.data?.isAdmin===true;
+  if(adminResult?.error)console.warn('UNITY AI admin status check failed; owner identity fallback applied when applicable:',adminResult.error.message);
   $('announcementAdminPanel').hidden=!notificationAdmin;
   renderNotificationBell();renderNotificationList();await updatePushNotificationStatus();
  }
