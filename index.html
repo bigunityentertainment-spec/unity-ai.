@@ -3892,7 +3892,9 @@ body { overflow:hidden; }
     overflow:hidden;
     overscroll-behavior:none;
   }
-  .app,.main {
+  .app {
+    display:flex;
+    flex-direction:row;
     width:100%;
     max-width:none;
     height:var(--unity-visible-height,100dvh);
@@ -3900,9 +3902,20 @@ body { overflow:hidden; }
     border-radius:0;
     overflow:hidden;
   }
-  .topbar { flex:0 0 62px; }
-  .chat-scroll { min-height:0; }
-  .composer-wrap { flex-shrink:0; }
+  .main {
+    display:flex;
+    flex:1 1 0;
+    flex-direction:column;
+    width:100%;
+    max-width:none;
+    height:100%;
+    min-height:0;
+    border-radius:0;
+    overflow:hidden;
+  }
+  .topbar { flex:0 0 62px; min-height:62px; }
+  .chat-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; }
+  .composer-wrap { flex:0 0 auto; flex-shrink:0; }
   .main {
     padding-top:env(safe-area-inset-top);
     padding-bottom:env(safe-area-inset-bottom);
@@ -3948,58 +3961,7 @@ body { overflow:hidden; }
   .disclaimer { max-width:100%;padding-left:8px;padding-right:8px; }
 }
 </style>
-<style id="unity-mobile-composer-visibility-recovery">
-@media (max-width:700px) {
-  .app {
-    display:flex !important;
-    width:100% !important;
-    height:100dvh !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-  }
-  .main {
-    display:flex !important;
-    flex:1 1 auto !important;
-    flex-direction:column !important;
-    width:100% !important;
-    height:100dvh !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-  .topbar { flex:0 0 62px !important; }
-  .chat-scroll { flex:1 1 auto !important; min-height:0 !important; }
-  .composer-wrap {
-    display:block !important;
-    position:relative !important;
-    flex:0 0 auto !important;
-    flex-shrink:0 !important;
-    width:100% !important;
-    min-height:0 !important;
-    visibility:visible !important;
-    opacity:1 !important;
-    z-index:50 !important;
-  }
-  .composer {
-    display:grid !important;
-    grid-template-columns:40px minmax(0,1fr) 36px 42px !important;
-    grid-template-rows:auto !important;
-    align-items:center !important;
-    column-gap:4px !important;
-    width:100% !important;
-    visibility:visible !important;
-    opacity:1 !important;
-  }
-  .composer-bottom, .composer-tools { display:contents !important; }
-  .composer textarea { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
-  .composer .attachment-wrap { grid-column:1 !important; grid-row:1 !important; }
-  .composer .voice-button { grid-column:3 !important; grid-row:1 !important; }
-  .composer .send-btn { grid-column:4 !important; grid-row:1 !important; }
-  #prompt, #sendButton { visibility:visible !important; opacity:1 !important; }
-  #themeTop { display:none !important; }
-}
-</style>
+
 
 <style id="unity-chatgpt-style-navigation">
 /* Compact, flat navigation controls: keep actions, remove oversized oval buttons. */
