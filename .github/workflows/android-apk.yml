@@ -1,4 +1,5 @@
 name: Build UNITY AI Android APK
+# Rebuild requested for the current hosted UNITY AI mobile layout.
 
 on:
   workflow_dispatch:
