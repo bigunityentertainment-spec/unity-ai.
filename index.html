@@ -2744,11 +2744,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(images.length&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
    addImageActionMessage(messageText,images,'edit');return
   }
+  // Explicit creation requests must take priority over incidental words such as
+  // "food images" inside a poster brief. Search is only for requests to find
+  // existing photos; it must never intercept a request to create a new design.
+  if(!images.length&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
   const imageFollowup=!images.length&&text?getImageSearchFollowup(text,chats.find(c=>c.id===currentId)):null;
   if(!images.length&&text&&(isImageSearchRequest(text,chats.find(c=>c.id===currentId))||imageFollowup)){
    addImageSearchMessage(messageText,imageFollowup?.query||messageText,imageFollowup?.page||1);return
   }
-  if(!images.length&&text&&isImageGenerationRequest(text)){addImageActionMessage(messageText,null,'generate');return}
   // Ordinary text must always reach chat, even if it contains words such as
   // "make", "change", "improve", or "my". Only show the missing-photo prompt
   // when the user explicitly names a visual asset they want edited.
