@@ -3990,5 +3990,42 @@ body { overflow:hidden; }
   #prompt, #sendButton { visibility:visible !important; opacity:1 !important; }
 }
 </style>
+
+<style id="unity-chatgpt-style-navigation">
+/* Compact, flat navigation controls: keep actions, remove oversized oval buttons. */
+.topbar { padding-left:16px !important; padding-right:16px !important; }
+.top-left { gap:0 !important; }
+#openSidebar {
+  width:40px !important; height:40px !important; min-width:40px !important;
+  border:0 !important; border-radius:10px !important;
+  background:transparent !important; box-shadow:none !important;
+}
+#openSidebar:before { width:19px !important; height:13px !important; }
+#openSidebar:after { width:19px !important; }
+.top-actions { gap:2px !important; }
+.top-actions .icon-btn {
+  width:40px !important; height:40px !important; min-width:40px !important;
+  padding:0 !important; border:0 !important; border-radius:10px !important;
+  background:transparent !important; box-shadow:none !important;
+  display:grid !important; place-items:center !important;
+}
+.top-actions .icon-btn svg {
+  width:22px !important; height:22px !important;
+}
+.top-actions .icon-btn:active,
+.top-actions .icon-btn:hover,
+#openSidebar:active,
+#openSidebar:hover {
+  background:var(--panel2) !important;
+}
+.notification-bell { position:relative !important; }
+@media(max-width:700px) {
+  .topbar { height:60px !important; flex:0 0 60px !important; padding-left:12px !important; padding-right:12px !important; }
+  .top-actions { gap:0 !important; }
+  .top-actions .icon-btn, #openSidebar {
+    width:40px !important; height:40px !important; min-width:40px !important;
+  }
+}
+</style>
 </body>
 </html>
