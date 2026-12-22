@@ -3982,12 +3982,22 @@ body { overflow:hidden; }
     z-index:50 !important;
   }
   .composer {
-    display:block !important;
+    display:grid !important;
+    grid-template-columns:40px minmax(0,1fr) 36px 42px !important;
+    grid-template-rows:auto !important;
+    align-items:center !important;
+    column-gap:4px !important;
     width:100% !important;
     visibility:visible !important;
     opacity:1 !important;
   }
+  .composer-bottom, .composer-tools { display:contents !important; }
+  .composer textarea { grid-column:2 !important; grid-row:1 !important; min-width:0 !important; }
+  .composer .attachment-wrap { grid-column:1 !important; grid-row:1 !important; }
+  .composer .voice-button { grid-column:3 !important; grid-row:1 !important; }
+  .composer .send-btn { grid-column:4 !important; grid-row:1 !important; }
   #prompt, #sendButton { visibility:visible !important; opacity:1 !important; }
+  #themeTop { display:none !important; }
 }
 </style>
 
