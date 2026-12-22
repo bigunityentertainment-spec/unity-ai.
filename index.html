@@ -2672,10 +2672,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageGenerationRequest(text){
   const value=String(text||'').trim();
-  const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene|graphic|flyer|profile picture|avatar)\b/i.test(value);
-  const creationVerb=/\b(generate|create|draw|design|make|produce|illustrate|paint|craft|compose|render|build)\b/i.test(value);
-  const naturalCreation=/\b(give me|make me|create me|design me|draw me|produce me)\b.{0,100}\b(photo|picture|image|portrait|poster|logo|artwork|illustration|banner|wallpaper|visual|graphic|flyer|avatar)\b/i.test(value);
-  const styleCreation=/\b(create|make|generate|give me|design|render|turn|convert)\b.{0,100}\b(in|with|as|into)\b.{0,60}\b(style|look|aesthetic|portrait|studio|cinematic|anime|cartoon|watercolor|watercolour|3d|realistic|professional|vintage|fashion)\b/i.test(value);
+  // Include business-design assets so menu, price-list and catalogue requests
+  // reach the image generator instead of the ordinary text assistant.
+  const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene|graphic|flyer|profile picture|avatar|menu|menu board|price list|catalogue|catalog|brochure|business card|advert|advertisement|label|packaging|invitation|certificate)\b/i.test(value);
+  const creationVerb=/\b(generate|create|draw|design|make|produce|illustrate|paint|craft|compose|render|build|prepare)\b/i.test(value);
+  const naturalCreation=/\b(give me|make me|create me|design me|draw me|produce me|prepare me)\b.{0,120}\b(photo|picture|image|portrait|poster|logo|artwork|illustration|banner|wallpaper|visual|graphic|flyer|avatar|menu|price list|catalogue|catalog|brochure|business card|advertisement)\b/i.test(value);
+  const styleCreation=/\b(create|make|generate|give me|design|render|turn|convert|prepare)\b.{0,120}\b(in|with|as|into)\b.{0,60}\b(style|look|aesthetic|portrait|studio|cinematic|anime|cartoon|watercolor|watercolour|3d|realistic|professional|vintage|fashion)\b/i.test(value);
   const explicitImageRequest=hasImageSubject&&creationVerb;
   return explicitImageRequest||naturalCreation||styleCreation;
  }
