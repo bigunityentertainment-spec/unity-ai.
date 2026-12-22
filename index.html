@@ -3895,12 +3895,14 @@ body { overflow:hidden; }
   .app,.main {
     width:100%;
     max-width:none;
-    height:100%;
-    height:100dvh;
+    height:var(--unity-visible-height,100dvh);
     min-height:0;
     border-radius:0;
     overflow:hidden;
   }
+  .topbar { flex:0 0 62px; }
+  .chat-scroll { min-height:0; }
+  .composer-wrap { flex-shrink:0; }
   .main {
     padding-top:env(safe-area-inset-top);
     padding-bottom:env(safe-area-inset-bottom);
