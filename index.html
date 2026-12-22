@@ -2544,10 +2544,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageEditRequest(text){
   const value=String(text||'').trim();
-  const action=/\b(edit|change|modify|replace|remove|erase|add|put|turn|transform|retouch|enhance|improve|beautify|polish|fix|adjust|brighten|lighten|darken|crop|blur|sharpen|redesign|recolor|recolour|clean\s*up|make|create|apply|upgrade|restore|repair|smooth|whiten|background|outfit|clothes|hairstyle)\b/i;
-  const visualCue=/\b(it|this|that|my|photo|picture|image|face|skin|hair|background|lighting|colour|color|look|style|portrait|selfie|outfit|clothes|professional|beautiful|better|nicer|smart|cinematic|cinema|film|movie|polished|quality)\b/i;
+  const action=/\b(edit|change|modify|replace|remove|erase|add|put|turn|transform|stylize|style|restyle|reimagine|convert|retouch|enhance|improve|beautify|polish|fix|adjust|brighten|lighten|darken|crop|blur|sharpen|redesign|recolor|recolour|clean\s*up|make|create|apply|upgrade|restore|repair|smooth|whiten|background|outfit|clothes|hairstyle)\b/i;
+  const visualCue=/\b(it|this|that|my|photo|picture|image|face|skin|hair|background|lighting|colour|color|look|style|portrait|selfie|outfit|clothes|professional|beautiful|better|nicer|smart|cinematic|cinema|film|movie|polished|quality|studio|anime|cartoon|vintage|fashion|passport|headshot)\b/i;
   return (action.test(value)&&visualCue.test(value)) ||
-   /\b(make|give|turn)\b.{0,70}\b(better|nicer|beautiful|professional|smart|cleaner|brighter|sharper|cinematic|polished|attractive|handsome|pretty)\b/i.test(value);
+   /\b(make|give|turn|convert)\b.{0,90}\b(look|style|portrait|studio|cinematic|professional|anime|cartoon|vintage|fashion|beautiful|better|nicer|sharper|polished)\b/i.test(value);
  }
  function isImageAnalysisRequest(text){
   return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many|compare|comparison|differences?|similarities|which photo|these photos|these images|all photos|all images|between these)\b/i.test(String(text||''));
@@ -2591,16 +2591,18 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isImageSearchRequest(text,chat){
   const value=String(text||'').trim();
-  const asksForVisual=/\b(show|find|search|look\s+for|get|fetch|display|bring|see|view|want|need)\b/i.test(value);
-  const namesVisual=/\b(photos?|pictures?|images?|photographs?)\b/i.test(value);
-  const hasSubject=/\b(of|for|featuring|showing|about)\b/i.test(value);
-  const asksVisualsDirectly=/^\s*(photos?|pictures?|images?)\s+(of|for)\b/i.test(value);
-  const requestsRecentVisuals=/\b(latest|recent|current|new)\s+(photos?|pictures?|images?|photographs?)\b/i.test(value);
-  const asksToSeeVisuals=/\b(can|could|may)\s+i\s+(see|view)\b/i.test(value)&&namesVisual;
-  const subjectBeforeVisual=/^[\s\S]{2,500}\s+(photos?|pictures?|images?|photographs?)[?.!]*$/i.test(value)&&!/^i\s+(like|love|prefer|collect)\b/i.test(value);
-  const asksToSeeSubject=/^(can|could|may)\s+i\s+(see|view)\s+[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,4}[?.!]*$/iu.test(value);
-  const directVisualSubject=/^(show me|find me|let me see)\s+(?!how\b|why\b|what\b|where\b)[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,4}[?.!]*$/iu.test(value);
-  return namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals||subjectBeforeVisual)||asksToSeeSubject||directVisualSubject||!!getImageSearchFollowup(value,chat);
+  const asksForVisual=/\b(show|find|search|look\s+for|look\s+up|get|fetch|display|bring|pull\s+up|see|view|want|need|send|share)\b/i.test(value);
+  const namesVisual=/\b(photos?|pictures?|images?|photographs?|visuals?|snapshots?|wallpapers?)\b/i.test(value);
+  const hasSubject=/\b(of|for|featuring|showing|about|from)\b/i.test(value);
+  const asksVisualsDirectly=/^\s*(photos?|pictures?|images?|photographs?|visuals?)\s+(of|for|from)\b/i.test(value);
+  const requestsRecentVisuals=/\b(latest|recent|current|new|real|actual)\s+(photos?|pictures?|images?|photographs?|visuals?)\b/i.test(value);
+  const asksToSeeVisuals=/\b(can|could|may|would)\s+i\s+(see|view|get)\b/i.test(value)&&namesVisual;
+  const broadSearchPhrases=/\b(show|find|pull\s+up|bring\s+up|look\s+up)\b.{0,45}\b(what\s+.+\s+looks?\s+like|how\s+.+\s+looks?)\b/i.test(value);
+  const subjectBeforeVisual=/^[\s\S]{2,500}\s+(photos?|pictures?|images?|photographs?|visuals?)[?.!]*$/i.test(value)&&!/^i\s+(like|love|prefer|collect)\b/i.test(value);
+  const asksToSeeSubject=/^(can|could|may|would)\s+i\s+(see|view)\s+[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,5}[?.!]*$/iu.test(value);
+  const directVisualSubject=/^(show me|find me|let me see|pull up|bring up)\s+(?!how\b|why\b|what\b|where\b)[\p{L}][\p{L}\p{M}'’-]*(?:\s+[\p{L}][\p{L}\p{M}'’-]*){0,5}[?.!]*$/iu.test(value);
+  const explicitPhotoSearch=/\b(any|some|more|the)\s+(photos?|pictures?|images?)\s+(of|from|showing)\b/i.test(value);
+  return (namesVisual&&(asksForVisual&&hasSubject||asksVisualsDirectly||requestsRecentVisuals||asksToSeeVisuals||subjectBeforeVisual||explicitPhotoSearch))||asksToSeeSubject||directVisualSubject||broadSearchPhrases||!!getImageSearchFollowup(value,chat);
  }
  async function requestImageSearch(chatId,query,page=1){
   if(activeRequests.has(chatId))return;
@@ -2669,11 +2671,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   c.updatedAt=now();save();renderList();renderMessages();await requestImageSearch(chatId,searchQuery,page);
  }
  function isImageGenerationRequest(text){
-  const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text);
-  const hasCreationVerb=/\b(generate|create|draw|design|make|produce|illustrate|paint)\b/i.test(text);
-  const explicitImageRequest=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene)\b/i.test(text) &&
-   /\b(generate|create|draw|design|make|produce|illustrate|paint)\b/i.test(text);
-  return hasImageSubject && hasCreationVerb || explicitImageRequest;
+  const value=String(text||'').trim();
+  const hasImageSubject=/\b(image|picture|photo|photograph|portrait|headshot|poster|logo|artwork|illustration|banner|thumbnail|cover|wallpaper|visual|render|scene|graphic|flyer|profile picture|avatar)\b/i.test(value);
+  const creationVerb=/\b(generate|create|draw|design|make|produce|illustrate|paint|craft|compose|render|build)\b/i.test(value);
+  const naturalCreation=/\b(give me|make me|create me|design me|draw me|produce me)\b.{0,100}\b(photo|picture|image|portrait|poster|logo|artwork|illustration|banner|wallpaper|visual|graphic|flyer|avatar)\b/i.test(value);
+  const styleCreation=/\b(create|make|generate|give me|design|render|turn|convert)\b.{0,100}\b(in|with|as|into)\b.{0,60}\b(style|look|aesthetic|portrait|studio|cinematic|anime|cartoon|watercolor|watercolour|3d|realistic|professional|vintage|fashion)\b/i.test(value);
+  const explicitImageRequest=hasImageSubject&&creationVerb;
+  return explicitImageRequest||naturalCreation||styleCreation;
  }
  async function resizeImageForEdit(dataUrl){
   const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
