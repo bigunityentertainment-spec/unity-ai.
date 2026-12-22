@@ -1852,11 +1852,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  const sidebar=$('sidebar'),overlay=$('overlay'),messages=$('messages'),welcome=$('welcome'),prompt=$('prompt');
  function updateVisibleAppHeight(){
   if(!window.matchMedia('(max-width:700px)').matches)return;
-  const viewport=window.visualViewport;
-  const visibleHeight=viewport?viewport.height:window.innerHeight;
-  const viewportOffsetTop=viewport?viewport.offsetTop:0;
+  const visibleHeight=window.visualViewport?window.visualViewport.height:window.innerHeight;
   document.documentElement.style.setProperty('--unity-visible-height',Math.round(visibleHeight)+'px');
-  document.documentElement.style.setProperty('--unity-visual-offset-top',Math.round(viewportOffsetTop)+'px');
  }
  updateVisibleAppHeight();
  if(window.visualViewport){window.visualViewport.addEventListener('resize',updateVisibleAppHeight);window.visualViewport.addEventListener('scroll',updateVisibleAppHeight)}
@@ -3951,51 +3948,46 @@ body { overflow:hidden; }
   .disclaimer { max-width:100%;padding-left:8px;padding-right:8px; }
 }
 </style>
-<style id="unity-keyboard-viewport-layout-fix">
-/* Keep the header and its actions inside the visible Android viewport when the keyboard opens. */
+<style id="unity-mobile-composer-visibility-recovery">
 @media (max-width:700px) {
-  html, body { width:100%; overflow:hidden; }
-  body {
-    position:fixed;
-    inset:auto 0 auto 0;
-    top:var(--unity-visual-offset-top,0px);
-    height:var(--unity-visible-height,100dvh);
-    min-height:0;
-  }
   .app {
-    width:100%;
-    height:100% !important;
-    min-height:0;
-    overflow:hidden;
+    display:flex !important;
+    width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
   }
   .main {
-    height:auto !important;
-    min-height:0;
-    flex:1 1 0 !important;
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
+    display:flex !important;
+    flex:1 1 auto !important;
+    flex-direction:column !important;
+    width:100% !important;
+    height:100dvh !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    padding-top:env(safe-area-inset-top);
+    padding-bottom:env(safe-area-inset-bottom);
   }
-  .topbar {
-    position:relative;
-    z-index:30;
-    flex:0 0 56px !important;
-    min-height:56px !important;
-    height:56px !important;
+  .topbar { flex:0 0 62px !important; }
+  .chat-scroll { flex:1 1 auto !important; min-height:0 !important; }
+  .composer-wrap {
+    display:block !important;
+    position:relative !important;
+    flex:0 0 auto !important;
+    flex-shrink:0 !important;
+    width:100% !important;
+    min-height:0 !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    z-index:50 !important;
   }
-  .top-actions {
-    flex:0 0 auto;
-    min-width:0;
+  .composer {
+    display:block !important;
+    width:100% !important;
     visibility:visible !important;
     opacity:1 !important;
   }
-  .top-actions .icon-btn, #openSidebar {
-    flex:0 0 40px;
-    visibility:visible !important;
-    opacity:1 !important;
-  }
-  .chat-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; }
-  .composer-wrap { flex:0 0 auto; position:relative; z-index:31; }
+  #prompt, #sendButton { visibility:visible !important; opacity:1 !important; }
 }
 </style>
 </body>
