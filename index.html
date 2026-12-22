@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="UNITY AI — your intelligent assistant by BIG UNITY ENTERTAINMENT.">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3847,135 +3847,9 @@ body.theme-light .attachment-menu button{
 .message-tools .image-action-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:700px){.message-tools .image-action-btn{width:auto;display:inline-flex;min-height:34px;padding:6px 8px;font-size:11px;gap:5px}.message-tools .image-action-btn svg{width:17px;height:17px}}
 
-/* Full-screen app shell and wider conversation layout. */
-html,body {
-  width:100%;
-  min-width:0;
-  min-height:100%;
-  margin:0;
-}
-body { overflow:hidden; }
-.app {
-  width:100%;
-  max-width:none;
-  min-width:0;
-  height:100vh;
-  height:100dvh;
-  min-height:0;
-  margin:0;
-  border:0;
-  border-radius:0;
-  overflow:hidden;
-}
-.main { width:100%;min-width:0;max-width:none; }
-.chat-scroll { width:100%;min-width:0; }
-.messages {
-  width:100%;
-  max-width:1120px;
-  margin-left:auto;
-  margin-right:auto;
-}
-.composer-wrap { width:100%; }
-.composer { width:100%;max-width:1120px; }
-@media (min-width:701px) {
-  .chat-scroll { padding-left:clamp(20px,3vw,42px);padding-right:clamp(20px,3vw,42px); }
-  .composer-wrap { padding-left:clamp(20px,3vw,42px);padding-right:clamp(20px,3vw,42px); }
-  .messages { max-width:1120px; }
-  .composer { max-width:1120px; }
-}
-@media (max-width:700px) {
-  html,body {
-    width:100%;
-    height:100%;
-    height:100dvh;
-    min-height:0;
-    overflow:hidden;
-    overscroll-behavior:none;
-  }
-  .app,.main {
-    width:100%;
-    max-width:none;
-    height:100%;
-    height:100dvh;
-    min-height:0;
-    border-radius:0;
-    overflow:hidden;
-  }
-  .main {
-    padding-top:env(safe-area-inset-top);
-    padding-bottom:env(safe-area-inset-bottom);
-  }
-  .topbar { width:100%;padding-left:10px;padding-right:10px; }
-  .chat-scroll {
-    width:100%;
-    min-width:0;
-    padding:14px 8px 8px;
-  }
-  .messages {
-    width:100%;
-    max-width:none;
-    margin:0;
-    gap:20px;
-  }
-  .message,.message.assistant,.assistant-message-wrap {
-    width:100%;
-    max-width:100%;
-    min-width:0;
-  }
-  .assistant .bubble {
-    width:100%;
-    max-width:100%;
-    padding-left:0;
-    padding-right:0;
-    overflow-wrap:anywhere;
-  }
-  .user .bubble {
-    max-width:min(94%,94vw);
-  }
-  .composer-wrap {
-    width:100%;
-    flex:0 0 auto;
-    padding:7px 8px calc(8px + env(safe-area-inset-bottom));
-  }
-  .composer {
-    width:100%;
-    max-width:none;
-    margin:0;
-    border-radius:22px;
-  }
-  .disclaimer { max-width:100%;padding-left:8px;padding-right:8px; }
-}
+
 </style>
 
-<style id="unity-standalone-keyboard-viewport-fix">
-/* Installed app only: keep the mobile header and chat area visible when Android opens its keyboard. */
-@media (display-mode:standalone) and (max-width:700px) {
-  .app {
-    height:var(--unity-visible-height,100dvh) !important;
-    min-height:0 !important;
-  }
-  .main {
-    display:flex !important;
-    flex:1 1 0 !important;
-    flex-direction:column !important;
-    height:100% !important;
-    min-height:0 !important;
-    overflow:hidden !important;
-  }
-  .topbar {
-    flex:0 0 78px !important;
-    min-height:78px !important;
-  }
-  .chat-scroll {
-    flex:1 1 auto !important;
-    min-height:0 !important;
-    overflow-y:auto !important;
-  }
-  .composer-wrap {
-    flex:0 0 auto !important;
-    flex-shrink:0 !important;
-  }
-}
-</style>
+
 </body>
 </html>
