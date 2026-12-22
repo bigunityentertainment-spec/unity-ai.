@@ -211,6 +211,10 @@ body.dark{--bg:#212121;--panel:#2b2b2b;--panel2:#353535;--line:#414141;--user:#3
 .auth-email-panel #forgotPassword{display:block;margin:18px auto 0!important;color:#aaa}
 .auth-email-panel #authMessage{min-height:22px;text-align:center}
 .auth-provider-note{font-size:13px;color:#888!important;margin:3px 0 16px}
+.auth-legal-consent{display:flex;align-items:flex-start;gap:10px;margin:14px 0;color:#bbb;font-size:12px;line-height:1.5}
+.auth-legal-consent[hidden]{display:none!important}.auth-legal-consent input{width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#d6a43b}
+.auth-legal-consent a,.auth-legal-note a{color:#e8b74c}.auth-legal-note{max-width:420px;margin:16px auto;color:#999;font-size:12px;line-height:1.55;text-align:center}
+.legal-settings-links .settings-row{display:flex;text-decoration:none;color:var(--text)}.legal-settings-links .settings-row:hover{background:#ffffff08}
 @media(max-width:480px){.auth-email-panel{padding:18px 8px}.auth-email-panel .account-modal-heading h2{font-size:27px}.auth-choice{width:100%;padding-top:9vh}}
 @media(max-height:650px){.auth-choice{padding-top:5vh}.auth-brand img{width:78px;height:78px}.auth-choice-button{min-height:58px}}
 /* UNITY AI opening splash animation */
@@ -1562,10 +1566,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
 <div class="auth-choice-actions">
 <button class="auth-choice-button auth-account-choice" id="continueAccount" type="button"><span class="auth-account-avatar" id="rememberedAvatar">U</span><span class="auth-choice-copy"><strong id="continueAccountTitle">Continue with this account</strong><small id="rememberedEmail">Use your saved email</small></span></button>
 <button class="auth-choice-button auth-google-choice" id="continueGoogle" type="button"><span class="google-g">G</span><strong>Continue with Google</strong></button>
-<button class="auth-choice-button auth-another-choice" id="loginAnotherWay" type="button">Log in another way</button></div><p class="auth-choice-message" id="authChoiceMessage" role="status" aria-live="polite"></p></section>
+<button class="auth-choice-button auth-another-choice" id="loginAnotherWay" type="button">Log in another way</button></div><p class="auth-legal-note">By continuing with Google, you agree to the <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms and Conditions</a> and acknowledge the <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p><p class="auth-choice-message" id="authChoiceMessage" role="status" aria-live="polite"></p></section>
 <section class="auth-email-panel" id="authEmailPanel" hidden><div class="auth-email-brand"><img src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo"><span>UNITY AI</span></div><button class="auth-back" id="authBackToChoices" type="button">← Back</button>
 <div class="account-modal-heading"><h2 id="modalTitle">Welcome back</h2></div><p id="modalDescription">Log in to continue to UNITY AI.</p>
 <div id="authForm"><input id="accountName" placeholder="Your name" autocomplete="name" hidden><input id="accountEmail" type="email" placeholder="Email address" autocomplete="email" inputmode="email" required><p class="auth-provider-note">Use any email address: iCloud, Yahoo, Outlook, Gmail, or another provider.</p><input id="accountPassword" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
+<label id="signupTermsRow" class="auth-legal-consent" hidden><input id="acceptSignupTerms" type="checkbox"><span>I agree to the <a href="./terms.html" target="_blank" rel="noopener noreferrer">Terms and Conditions</a> and have read the <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span></label>
 <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap"><button class="secondary" id="authModeToggle" type="button">Create account</button><button class="gold-btn" id="authSubmit" type="button">Log in</button></div><button class="side-action" id="forgotPassword" type="button" style="margin-top:8px">Forgot password?</button></div>
 <div id="signedInPanel" hidden><p id="signedInEmail"></p><div class="modal-actions"><button class="secondary" id="closeModal" type="button">Close</button><button class="gold-btn" id="logoutButton" type="button">Log out</button></div></div><p id="authMessage" role="status" aria-live="polite"></p></section></div></div>
 <div class="feature-backdrop" id="notificationsBackdrop" hidden>
@@ -1698,6 +1703,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     </div>
    </section>
    <p class="settings-footnote" id="settingsMessage">Your preferences are saved on this device. Sign in to sync supported preferences with your account.</p>
+   <section class="settings-block legal-settings-links"><h3 class="settings-section-label">Legal</h3><div class="settings-card"><a class="settings-row settings-row-button" href="./terms.html" target="_blank" rel="noopener noreferrer"><span>Terms and Conditions</span><span class="settings-value">Open ↗</span></a><a class="settings-row settings-row-button" href="./privacy.html" target="_blank" rel="noopener noreferrer"><span>Privacy Policy</span><span class="settings-value">Open ↗</span></a></div></section>
   </div>
  </section>
 </div>
@@ -1873,6 +1879,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   $('authSubmit').textContent=authMode==='signup'?'Create account':authMode==='reset'?'Send reset link':authMode==='recovery'?'Save new password':'Log in';
   $('authModeToggle').hidden=authMode==='reset'||authMode==='recovery';$('authModeToggle').textContent=authMode==='signup'?'I already have an account':'Create account';
   $('forgotPassword').hidden=authMode!=='login';
+  $('signupTermsRow').hidden=authMode!=='signup';
+  if(authMode!=='signup')$('acceptSignupTerms').checked=false;
   $('accountEmail').hidden=authMode==='recovery';
   if(authMode==='recovery')$('accountPassword').placeholder='New password (at least 8 characters)';setAuthMessage('');
  }
@@ -2016,11 +2024,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(authMode!=='recovery'&&!email){setAuthMessage('Enter your email address.',true);return}
   if(authMode!=='reset'&&password.length<8){setAuthMessage('Password must be at least 8 characters.',true);return}
   if(authMode==='signup'&&!name){setAuthMessage('Enter your name.',true);return}
+  if(authMode==='signup'&&!$('acceptSignupTerms').checked){setAuthMessage('Please agree to the Terms and Conditions and read the Privacy Policy before creating your account.',true);return}
   authBusy=true;$('authSubmit').disabled=true;
   try{
    let result;
    if(authMode==='recovery')result=await supabaseClient.auth.updateUser({password});
-   else if(authMode==='signup')result=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});
+   else if(authMode==='signup')result=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name,terms_version:'1.0',terms_accepted_at:new Date().toISOString()},emailRedirectTo:location.origin+location.pathname}});
    else if(authMode==='reset')result=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
    else result=await supabaseClient.auth.signInWithPassword({email,password});
    if(authMode==='login')localStorage.setItem('unity_ai_last_email',email);
