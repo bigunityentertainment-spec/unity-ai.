@@ -2934,30 +2934,60 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function deleteNotification(id){
   if(!authUser||!supabaseClient)return;
-  if(notificationAdmin){
-   if(!window.confirm('Delete this notification for EVERYONE? It will disappear from all users accounts. This cannot be undone.'))return;
-   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-delete-notification',notificationId:id}});
-   if(error||!data?.success){toast(data?.error||error?.message||'Could not delete this notification for everyone.');return}
-   notificationItems=notificationItems.filter(item=>item.id!==id);renderNotificationBell();renderNotificationList();toast('Notification deleted for everyone.');return;
+  if(notificationAdmin&&!window.confirm('Delete this notification for EVERYONE? It will disappear from all users accounts. This cannot be undone.'))return;
+  const requestUserId=authUser.id;
+  const originalIndex=notificationItems.findIndex(item=>item.id===id);
+  if(originalIndex<0)return;
+  const removedItem=notificationItems[originalIndex];
+  // Remove it from the screen immediately; persistence continues in the background.
+  notificationItems=notificationItems.filter(item=>item.id!==id);
+  renderNotificationBell();renderNotificationList();
+  toast('Deleting notification…');
+  try{
+   if(notificationAdmin){
+    const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-delete-notification',notificationId:id}});
+    if(error||!data?.success)throw new Error(data?.error||error?.message||'Could not delete this notification for everyone.');
+    toast('Notification deleted for everyone.');
+   }else{
+    const {error}=await supabaseClient.from('unity_ai_notifications').delete().eq('id',id).eq('user_id',requestUserId);
+    if(error)throw error;
+    toast('Notification deleted from your account.');
+   }
+  }catch(error){
+   if(authUser?.id===requestUserId&&!notificationItems.some(item=>item.id===id)){
+    notificationItems.splice(Math.min(originalIndex,notificationItems.length),0,removedItem);
+    renderNotificationBell();renderNotificationList();
+   }
+   toast(error?.message||'Could not delete this notification. Please try again.');
   }
-  const {data,error}=await supabaseClient.from('unity_ai_notifications').delete().eq('id',id).eq('user_id',authUser.id).select('id');
-  if(error||!data?.length){toast(error?.message||'Could not delete this notification.');return}
-  notificationItems=notificationItems.filter(item=>item.id!==id);renderNotificationBell();renderNotificationList();toast('Notification deleted from your account.');
- }
- async function deleteAllNotifications(){
+}
+async function deleteAllNotifications(){
   if(!authUser||!notificationItems.length)return;
   if(notificationAdmin){
    if(!window.confirm('Delete ALL notifications for EVERYONE? This cannot be undone.'))return;
-   const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-delete-all-notifications'}});
-   if(error||!data?.success){toast(data?.error||error?.message||'Could not clear notifications for everyone.');return}
-   notificationItems=[];renderNotificationBell();renderNotificationList();toast('All notifications deleted for everyone.');return;
+  }else if(!window.confirm('Delete all your notifications? This cannot be undone.'))return;
+  const requestUserId=authUser.id;
+  const previousItems=notificationItems.slice();
+  notificationItems=[];renderNotificationBell();renderNotificationList();
+  toast('Deleting notifications…');
+  try{
+   if(notificationAdmin){
+    const {data,error}=await supabaseClient.functions.invoke('unity-ai-notifications',{body:{action:'admin-delete-all-notifications'}});
+    if(error||!data?.success)throw new Error(data?.error||error?.message||'Could not clear notifications for everyone.');
+    toast('All notifications deleted for everyone.');
+   }else{
+    const {error}=await supabaseClient.from('unity_ai_notifications').delete().eq('user_id',requestUserId);
+    if(error)throw error;
+    toast('All your notifications deleted.');
+   }
+  }catch(error){
+   if(authUser?.id===requestUserId&&notificationItems.length===0){
+    notificationItems=previousItems;renderNotificationBell();renderNotificationList();
+   }
+   toast(error?.message||'Could not delete notifications. Please try again.');
   }
-  if(!window.confirm('Delete all your notifications? This cannot be undone.'))return;
-  const {data,error}=await supabaseClient.from('unity_ai_notifications').delete().eq('user_id',authUser.id).select('id');
-  if(error){toast('Could not delete your notifications: '+error.message);return}
-  notificationItems=[];renderNotificationBell();renderNotificationList();toast('All your notifications deleted.');
- }
- async function markNotificationRead(id){
+}
+async function markNotificationRead(id){
   if(!authUser)return;
   const {error}=await supabaseClient.from('unity_ai_notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',authUser.id);
   if(error){toast('Could not update this notification.');return}
