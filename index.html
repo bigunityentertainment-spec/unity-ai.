@@ -3946,5 +3946,36 @@ body { overflow:hidden; }
   .disclaimer { max-width:100%;padding-left:8px;padding-right:8px; }
 }
 </style>
+
+<style id="unity-standalone-keyboard-viewport-fix">
+/* Installed app only: keep the mobile header and chat area visible when Android opens its keyboard. */
+@media (display-mode:standalone) and (max-width:700px) {
+  .app {
+    height:var(--unity-visible-height,100dvh) !important;
+    min-height:0 !important;
+  }
+  .main {
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    height:100% !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+  }
+  .topbar {
+    flex:0 0 78px !important;
+    min-height:78px !important;
+  }
+  .chat-scroll {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+  }
+  .composer-wrap {
+    flex:0 0 auto !important;
+    flex-shrink:0 !important;
+  }
+}
+</style>
 </body>
 </html>
