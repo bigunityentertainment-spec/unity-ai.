@@ -1900,7 +1900,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  function cloudChatRow(chat,userId){
   return {
    user_id:userId,id:String(chat.id),title:String(chat.title||'New chat'),
-   messages:(Array.isArray(chat.messages)?chat.messages:[]).map(m=>({role:m.role==='assistant'?'assistant':'user',text:String(m.text||''),at:m.at||chat.updatedAt||now(),...(m.imageStorageId?{imageStorageId:String(m.imageStorageId)}:{})})),
+   messages:(Array.isArray(chat.messages)?chat.messages:[]).map(m=>({role:m.role==='assistant'?'assistant':'user',text:String(m.text||''),at:m.at||chat.updatedAt||now(),})),
    pinned:!!chat.pinned,created_at:chat.createdAt||now(),updated_at:chat.updatedAt||now()
   };
  }
@@ -1937,7 +1937,6 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   chats=[...merged.values()].sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
   currentId=null;
   try{localStorage.setItem(STORE,JSON.stringify(chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const copy={...message};if(messageImages(message).length){imageMessageId(message);delete copy.imageData;delete copy.imageDataList;}return copy;})})))}catch{}
-  await restoreChatImages();
   renderList();renderMessages();
   if(chats.length)await pushCloudChats(userId);
  }
@@ -2554,8 +2553,6 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   toast('Message updated. Getting a new response...');
   if(retainedImages.length&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
    await requestImageAction(target.chatId,text,retainedImages,'edit');
-  }else if(!retainedImages.length&&isImageGenerationRequest(text)){
-   await requestImageAction(target.chatId,text,null,'generate');
   }else{
    await requestReply(target.chatId);
   }
@@ -3949,5 +3946,24 @@ body { overflow:hidden; }
   .disclaimer { max-width:100%;padding-left:8px;padding-right:8px; }
 }
 </style>
+<style id="unity-ai-mobile-layout-recovery">
+@media(max-width:700px){
+ html,body{width:100%!important;max-width:100%!important;overflow:hidden!important}
+ .app,.main{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+ .topbar{width:100%!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+ .top-left{min-width:0!important;flex:1 1 auto!important}
+ .top-actions{width:auto!important;min-width:0!important;max-width:112px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important}
+ .top-actions .icon-btn,#openSidebar{width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;flex:0 0 40px!important;padding:0!important}
+ .top-actions .icon-btn svg{width:20px!important;height:20px!important}
+ #topMoreMenu{position:fixed!important;top:calc(env(safe-area-inset-top) + 62px)!important;right:10px!important;left:auto!important;width:min(220px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:65dvh!important;overflow-y:auto!important;z-index:10020!important}
+ .context-menu{position:fixed!important;width:min(224px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:65dvh!important;overflow-y:auto!important;z-index:10030!important}
+ .context-menu button{width:100%!important;min-width:0!important;min-height:44px!important}
+ .composer-wrap,.composer{width:100%!important;min-width:0!important;max-width:100%!important}
+ .composer textarea,#prompt{font-size:16px!important;min-width:0!important}
+ .composer .send-btn{width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px!important;pointer-events:auto!important}
+ .composer .send-btn svg{width:22px!important;height:22px!important;display:block!important}
+}
+</style>
+
 </body>
 </html>
