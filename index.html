@@ -2577,6 +2577,12 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   return (action.test(value)&&visualCue.test(value)) ||
    /\b(make|give|turn|convert)\b.{0,90}\b(look|style|portrait|studio|cinematic|professional|anime|cartoon|vintage|fashion|beautiful|better|nicer|sharper|polished)\b/i.test(value);
  }
+ function isIdentityPreservationRequest(text){
+  const value=String(text||'');
+  return /\\b(preserve|keep|maintain|don't change|do not change|don't replace|do not replace|same)\\b.{0,100}\\b(identity|face|facial features|person|my face)\\b/i.test(value) ||
+   /\\b(identity|face|facial features)\\b.{0,100}\\b(unchanged|exact same|same person|recognizable|recognisable)\\b/i.test(value) ||
+   /\\b(don't make me look like another person|do not make me look like another person|don't change my identity|do not change my identity)\\b/i.test(value);
+ }
  function isImageAnalysisRequest(text){
   return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many|compare|comparison|differences?|similarities|which photo|these photos|these images|all photos|all images|between these)\b/i.test(String(text||''));
  }
@@ -2758,10 +2764,17 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   if(editTarget){if(!text)return;saveEditedMessage(text);return}
   if(!text&&!pendingImageData.length)return;
   let images=pendingImageData.slice();
-  if(!images.length&&text&&(isImageEditRequest(text)||isImageAnalysisRequest(text))){
+  const identityPreservationRequest=isIdentityPreservationRequest(text);
+  if(!images.length&&text&&(isImageEditRequest(text)||isImageAnalysisRequest(text)||identityPreservationRequest)){
    const activeChat=chats.find(c=>c.id===currentId);
    const previousImage=[...(activeChat?.messages||[])].reverse().find(m=>messageImages(m).length);
    if(previousImage)images=messageImages(previousImage);
+  }
+  // Never send an identity-preservation request to text-to-image generation.
+  // Without a real reference photo, ask for the photo instead of inventing a new person.
+  if(!images.length&&identityPreservationRequest){
+   toast('To preserve your real face and identity, please attach the original photo first. I will not generate a different person.');
+   return;
   }
   const messageText=text||(images.length?'Please describe these '+images.length+' photos.':'');
   if(images.length&&text&&isImageEditRequest(text)&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)&&images.length>4){
