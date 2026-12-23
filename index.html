@@ -2579,9 +2579,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  function isIdentityPreservationRequest(text){
   const value=String(text||'');
-  return /\\b(preserve|keep|maintain|don't change|do not change|don't replace|do not replace|same)\\b.{0,100}\\b(identity|face|facial features|person|my face)\\b/i.test(value) ||
-   /\\b(identity|face|facial features)\\b.{0,100}\\b(unchanged|exact same|same person|recognizable|recognisable)\\b/i.test(value) ||
-   /\\b(don't make me look like another person|do not make me look like another person|don't change my identity|do not change my identity)\\b/i.test(value);
+  return /\b(preserve|keep|maintain|don't change|do not change|don't replace|do not replace|same)\b.{0,100}\b(identity|face|facial features|person|my face)\b/i.test(value) ||
+   /\b(identity|face|facial features)\b.{0,100}\b(unchanged|exact same|same person|recognizable|recognisable)\b/i.test(value) ||
+   /\b(don't make me look like another person|do not make me look like another person|don't change my identity|do not change my identity)\b/i.test(value);
  }
  function isImageAnalysisRequest(text){
   return /\b(what(?:'s| is) (?:in|inside|shown in)|what do you see|describe|analyse|analyze|identify|recognize|recognise|read (?:the|any) text|extract text|translate the text|caption|explain (?:this|the) (?:image|photo|picture)|tell me about (?:this|the) (?:image|photo|picture)|is this (?:a|an)|how many|compare|comparison|differences?|similarities|which photo|these photos|these images|all photos|all images|between these)\b/i.test(String(text||''));
