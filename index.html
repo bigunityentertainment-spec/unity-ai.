@@ -2122,7 +2122,18 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
      message.imageData=restored.length===1?restored[0]:undefined;message.imageDataList=restored.length>1?restored:undefined;changed=true;
     }catch(error){console.warn('UNITY AI could not restore a cloud image:',error?.message||error)}
    }
-   if(changed){try{localStorage.setItem(STORE,JSON.stringify(chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{const copy={...message};if(messageImages(message).length){delete copy.imageData;delete copy.imageDataList}return copy})})))}catch{}if(currentId)renderMessages();renderList()}
+   if(changed){
+    try{
+     const storedChats=chats.map(chat=>({...chat,messages:(chat.messages||[]).map(message=>{
+      const copy={...message};
+      if(messageImages(message).length){delete copy.imageData;delete copy.imageDataList}
+      return copy;
+     })}));
+     localStorage.setItem(STORE,JSON.stringify(storedChats));
+    }catch{}
+    if(currentId)renderMessages();
+    renderList();
+   }
   }catch(error){console.warn('UNITY AI could not restore image attachments:',error)}
  }
  function load(){
