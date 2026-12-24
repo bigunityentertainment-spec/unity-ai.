@@ -29,10 +29,6 @@
   let micMuted = false;
   let live = false;
 
-  const voiceSelect = $("uniaLiveVoice");
-  const languageSelect = $("uniaLiveLanguage");
-  const startButton = $("uniaLiveStart");
-  const activeControls = $("uniaLiveActiveControls");
   const muteButton = $("uniaLiveMute");
   const endButton = $("uniaLiveEnd");
   const status = $("uniaLiveStatus");
@@ -142,9 +138,7 @@
     if (stream) { stream.getTracks().forEach((track) => track.stop()); stream = null; }
     if (audioContext) { const ctx = audioContext; audioContext = null; ctx.close().catch(() => {}); }
     orb.classList.remove("active");
-    startButton.hidden = false;
-    activeControls.hidden = true;
-    muteButton.textContent = "Mute microphone";
+    muteButton.textContent = "Mute";
   }
   function stopLive() {
     ending = true;
@@ -163,7 +157,12 @@
     catch (_) { return; }
     if (message.setupComplete) {
       sessionReady = true;
-      setStatus(micMuted ? "Microphone muted" : "Listening — speak naturally");
+      setStatus("UNIA is here — listening");
+      if (!window.uniaGreetingSent && socket && socket.readyState === WebSocket.OPEN) {
+        window.uniaGreetingSent = true;
+        socket.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:"Greet the user aloud warmly: Hello! I'm UNIA, your voice assistant from UNITY AI. I'm here and listening. What would you like to talk about? Then continue naturally."}]}],turnComplete:true}}));
+        setStatus("UNIA is introducing itself…");
+      }
       return;
     }
     if (message.error || message.serverError) {
@@ -200,7 +199,6 @@
       setStatus("Live Voice needs a modern browser with microphone support.");
       return;
     }
-    startButton.disabled = true;
     setStatus("Connecting to UNIA…");
     try {
       const mediaPromise = navigator.mediaDevices.getUserMedia({
@@ -221,8 +219,9 @@
       const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + token;
       socket = new WebSocket(url);
       socket.onopen = () => {
-        const selectedLanguage = languageSelect.value;
-        const selectedVoice = voiceMap[voiceSelect.value] || "Kore";
+        const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
+        const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
+        const selectedVoice = voiceMap[selectedVoiceId] || "Kore";
         const languageCode = selectedLanguage === "auto" ? "" : selectedLanguage === "sw-KE" ? "sw" : selectedLanguage;
         const speechConfig = {
           voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } }
@@ -232,7 +231,7 @@
           "You are UNIA, the live voice assistant inside UNITY AI, created by BIG UNITY ENTERTAINMENT in Kenya.",
           "Be warm, natural, concise, helpful, and conversational. Do not sound like a scripted call centre.",
           "Your name is UNIA. If asked who you are, say you are UNIA by UNITY AI.",
-          "Voice identity selected by the user: " + voiceSelect.options[voiceSelect.selectedIndex].text + ".",
+          "Use the selected UNIA voice identity.",
           languagePrompts[selectedLanguage] || languagePrompts.auto,
           "The user may interrupt you at any time. Stop speaking immediately when interrupted.",
           "Do not claim you can access phone controls or perform actions unless a connected tool actually allows it."
@@ -258,41 +257,34 @@
           setStatus("Disconnected. Tap Start conversation to reconnect.");
         }
       };
-      startButton.hidden = true;
-      activeControls.hidden = false;
       orb.classList.add("active");
       setStatus("Opening your live conversation…");
     } catch (error) {
       cleanupMedia();
       setStatus(error?.message || "UNIA Live Voice could not start. Please try again.");
-    } finally {
-      startButton.disabled = false;
     }
   }
 
   function openPanel() {
-    const savedVoice = localStorage.getItem("unity_unia_live_voice_v1");
-    const savedLanguage = localStorage.getItem("unity_unia_live_language_v1");
-    if (savedVoice && voiceMap[savedVoice]) voiceSelect.value = savedVoice;
-    if (savedLanguage && languagePrompts[savedLanguage]) languageSelect.value = savedLanguage;
     backdrop.hidden = false;
-    setStatus("Ready when you are");
+    transcript.innerHTML = '<p class="unia-live-hint">UNIA is getting ready to talk with you.</p>';
+    window.uniaGreetingSent = false;
+    setStatus("Connecting to UNIA…");
+    startLive();
   }
   $("uniaLiveOpen")?.addEventListener("click", openPanel);
   $("uniaLiveClose")?.addEventListener("click", () => { stopLive(); backdrop.hidden = true; });
   backdrop.addEventListener("click", (event) => {
     if (event.target === backdrop) { stopLive(); backdrop.hidden = true; }
   });
-  startButton.addEventListener("click", startLive);
   endButton.addEventListener("click", stopLive);
   muteButton.addEventListener("click", () => {
     if (!live) return;
     micMuted = !micMuted;
-    muteButton.textContent = micMuted ? "Unmute microphone" : "Mute microphone";
+    muteButton.textContent = micMuted ? "Unmute" : "Mute";
+    muteButton.setAttribute("aria-label", micMuted ? "Unmute microphone" : "Mute microphone");
     setStatus(micMuted ? "Microphone muted" : "Listening — speak naturally");
   });
-  voiceSelect.addEventListener("change", () => localStorage.setItem("unity_unia_live_voice_v1", voiceSelect.value));
-  languageSelect.addEventListener("change", () => localStorage.setItem("unity_unia_live_language_v1", languageSelect.value));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !backdrop.hidden) { stopLive(); backdrop.hidden = true; }
   });
