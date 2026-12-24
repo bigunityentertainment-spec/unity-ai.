@@ -2715,6 +2715,27 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   const explicitImageRequest=hasImageSubject&&creationVerb;
   return explicitImageRequest||naturalCreation||styleCreation;
  }
+ function isUnityPromoRequest(text){
+  const value=String(text||'');
+  return /\bUNITY\s*AI\b/i.test(value)&&
+   /\bBIG\s+UNITY\s+ENTERTAINMENT\b/i.test(value)&&
+   /\b(promotional|promo|advertisement|advert|graphic|poster)\b/i.test(value);
+ }
+ async function resizeLogoReference(dataUrl){
+  const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
+  let scale=Math.min(1,900/bitmap.width,900/bitmap.height),result='';
+  for(let attempt=0;attempt<5;attempt++){
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const context=canvas.getContext('2d');if(!context)throw new Error('Could not prepare an original logo image.');
+   context.clearRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   result=canvas.toDataURL('image/png');
+   if(result.length<=1750000){bitmap.close?.();return result}
+   scale*=.72;
+  }
+  bitmap.close?.();
+  throw new Error('One of the logo images is too large. Please upload a smaller PNG or JPG logo.');
+ }
  async function resizeImageForEdit(dataUrl){
   const response=await fetch(dataUrl);const blob=await response.blob();const bitmap=await createImageBitmap(blob);
   const scale=Math.min(1,510/bitmap.width,510/bitmap.height);
@@ -2731,8 +2752,11 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    if(!authUser||!supabaseClient)throw new Error('Please sign in to create or edit images.');
    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
    if(sessionError||!sessionData.session?.access_token)throw new Error('Your login session has expired. Please sign in again.');
-   const editImages=action==='edit'?await Promise.all((Array.isArray(imageData)?imageData:[imageData]).slice(0,4).map(resizeImageForEdit)):undefined;
-   const response=await fetch(IMAGE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({action,prompt:text,steps:4,imageDataList:editImages})});
+   const sourceImages=Array.isArray(imageData)?imageData.filter(Boolean):(imageData?[imageData]:[]);
+   let referenceImages;
+   if(action==='edit')referenceImages=await Promise.all(sourceImages.slice(0,4).map(resizeImageForEdit));
+   else if(action==='generate'&&isUnityPromoRequest(text))referenceImages=await Promise.all(sourceImages.slice(0,2).map(resizeLogoReference));
+   const response=await fetch(IMAGE_API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},body:JSON.stringify({action,prompt:text,steps:4,imageDataList:referenceImages})});
    const responseText=await response.text();let data;
    try{data=responseText?JSON.parse(responseText):{}}catch{throw new Error('The image service returned an invalid response. Please try again.')}
    if(!response.ok||!data.success){
@@ -2781,7 +2805,13 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    toast('The photo editor currently supports up to 4 reference photos. Remove one photo to edit.');
    return;
   }
+  const unityPromoRequest=!!text&&isUnityPromoRequest(text);
+  if(unityPromoRequest&&images.length!==2){
+   toast(images.length?'For this UNITY AI promotional graphic, attach exactly two logos: UNITY AI first, BIG UNITY ENTERTAINMENT second.':'Attach the two original logos first: UNITY AI logo, then BIG UNITY ENTERTAINMENT logo.');
+   return;
+  }
   pendingImageData=[];clearImagePreview();prompt.value='';prompt.style.height='auto';
+  if(unityPromoRequest){addImageActionMessage(messageText,images,'generate');return}
   if(images.length&&text&&!isImageAnalysisRequest(text)&&!isCasualImageMessage(text)){
    addImageActionMessage(messageText,images,'edit');return
   }
