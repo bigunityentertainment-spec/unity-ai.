@@ -210,8 +210,8 @@
       if (typeof window.unityGetLiveSessionToken !== "function") {
         throw new Error("Please reload UNITY AI and try again.");
       }
-      const [media, credentials] = await Promise.all([mediaPromise, window.unityGetLiveSessionToken()]);
-      stream = media;
+      stream = await mediaPromise;
+      const credentials = await window.unityGetLiveSessionToken();
       audioContext = new AudioContext({ latencyHint: "interactive" });
       await audioContext.resume();
       live = true;
@@ -223,6 +223,11 @@
       socket.onopen = () => {
         const selectedLanguage = languageSelect.value;
         const selectedVoice = voiceMap[voiceSelect.value] || "Kore";
+        const languageCode = selectedLanguage === "auto" ? "" : selectedLanguage === "sw-KE" ? "sw" : selectedLanguage;
+        const speechConfig = {
+          voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } }
+        };
+        if (languageCode) speechConfig.languageCode = languageCode;
         const prompt = [
           "You are UNIA, the live voice assistant inside UNITY AI, created by BIG UNITY ENTERTAINMENT in Kenya.",
           "Be warm, natural, concise, helpful, and conversational. Do not sound like a scripted call centre.",
@@ -237,7 +242,7 @@
             model: credentials.model || "models/gemini-live-1",
             generationConfig: {
               responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } } }
+              speechConfig
             },
             inputAudioTranscription: {},
             outputAudioTranscription: {},
