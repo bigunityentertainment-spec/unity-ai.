@@ -29,6 +29,9 @@
   let micMuted = false;
   let live = false;
 
+  const voiceSelect = $("uniaLiveVoice");
+  const languageSelect = $("uniaLiveLanguage");
+  const settingsSheet = $("uniaLiveSettingsSheet");
   const muteButton = $("uniaLiveMute");
   const endButton = $("uniaLiveEnd");
   const status = $("uniaLiveStatus");
@@ -219,8 +222,8 @@
       const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + token;
       socket = new WebSocket(url);
       socket.onopen = () => {
-        const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
-        const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
+        const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || languageSelect.value || "auto";
+        const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || voiceSelect.value || "comfort";
         const selectedVoice = voiceMap[selectedVoiceId] || "Kore";
         const languageCode = selectedLanguage === "auto" ? "" : selectedLanguage === "sw-KE" ? "sw" : selectedLanguage;
         const speechConfig = {
@@ -273,6 +276,18 @@
     startLive();
   }
   $("uniaLiveOpen")?.addEventListener("click", openPanel);
+  $("uniaLiveSettingsToggle")?.addEventListener("click", () => {
+    const savedVoice = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
+    const savedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
+    voiceSelect.value = voiceMap[savedVoice] ? savedVoice : "comfort";
+    languageSelect.value = languagePrompts[savedLanguage] ? savedLanguage : "auto";
+    settingsSheet.hidden = !settingsSheet.hidden;
+  });
+  $("uniaLiveSettingsDone")?.addEventListener("click", () => {
+    localStorage.setItem("unity_unia_live_voice_v1", voiceSelect.value);
+    localStorage.setItem("unity_unia_live_language_v1", languageSelect.value);
+    settingsSheet.hidden = true;
+  });
   $("uniaLiveClose")?.addEventListener("click", () => { stopLive(); backdrop.hidden = true; });
   backdrop.addEventListener("click", (event) => {
     if (event.target === backdrop) { stopLive(); backdrop.hidden = true; }
