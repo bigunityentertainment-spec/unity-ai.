@@ -3911,6 +3911,35 @@ body.theme-light .attachment-menu button{
  body.keyboard-open .welcome p{font-size:12px!important;margin-bottom:0!important}
  body.keyboard-open .welcome .suggestions{display:none!important}
 }
+
+/* Image visibility: show the complete result clearly on phones and desktop. */
+.message-image{
+ display:block;
+ width:auto;
+ height:auto;
+ max-width:100%;
+ max-height:min(72vh,720px);
+ object-fit:contain;
+ object-position:center;
+ background:transparent;
+ margin:8px 0 10px;
+ border-radius:12px;
+}
+.assistant .bubble .message-image{
+ max-width:100%;
+ max-height:min(72vh,720px);
+ object-fit:contain;
+}
+@media(max-width:640px){
+ .assistant-message-wrap,.assistant .bubble{min-width:0;width:100%;max-width:100%}
+ .assistant .bubble .message-image{
+  width:auto;
+  max-width:100%;
+  max-height:72vh;
+  height:auto;
+  object-fit:contain;
+ }
+}
 </style>
 </body>
 </html>
