@@ -1747,6 +1747,18 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
      <button type="button" class="gold-btn setting-save" id="saveProfile">Save profile</button>
     </div>
    </section>
+   <section class="settings-block account-deletion-block">
+    <h3 class="settings-section-label">Close account</h3>
+    <div class="settings-card">
+     <div class="settings-row settings-row-button" style="display:block;padding:16px">
+      <strong>Delete UNITY AI account</strong>
+      <p class="settings-explainer" style="margin:8px 0">Permanently delete your account, saved conversations, Trash, connected accounts, notification data and stored profile/chat images. This cannot be undone.</p>
+      <p class="settings-explainer" style="margin:8px 0">For payment reconciliation, minimal M-Pesa transaction details may be retained without your account ID, phone number or callback data.</p>
+      <button type="button" class="secondary setting-save" id="deleteAccountButton" style="color:#b42318;border:1px solid #b42318">Delete my account</button>
+      <p class="setting-help" id="deleteAccountStatus" role="status" aria-live="polite"></p>
+     </div>
+    </div>
+   </section>
    <p class="settings-footnote" id="settingsMessage">Your preferences are saved on this device. Sign in to sync supported preferences with your account.</p>
    <section class="settings-block legal-settings-links"><h3 class="settings-section-label">Legal</h3><div class="settings-card"><a class="settings-row settings-row-button" href="./terms.html" target="_blank" rel="noopener noreferrer"><span>Terms and Conditions</span><span class="settings-value">Open ↗</span></a><a class="settings-row settings-row-button" href="./privacy.html" target="_blank" rel="noopener noreferrer"><span>Privacy Policy</span><span class="settings-value">Open ↗</span></a><a class="settings-row settings-row-button" href="./safety.html" target="_blank" rel="noopener noreferrer"><span>Safety & Policies</span><span class="settings-value">Open ↗</span></a></div></section>
   </div>
@@ -2089,6 +2101,52 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   }catch(error){setAuthMessage(error.message||'Authentication failed. Please try again.',true)}
   finally{authBusy=false;$('authSubmit').disabled=false}
  }
+ async function deleteOwnAccount(){
+  if(!authUser||!supabaseClient){toast('Please sign in before deleting your account.');return}
+  const confirmed=window.confirm('Permanently delete your UNITY AI account and associated personal data? This cannot be undone.');
+  if(!confirmed)return;
+  const typed=window.prompt('To confirm, type DELETE in capital letters.');
+  if(typed!=='DELETE'){toast('Account deletion was cancelled.');return}
+  const button=$('deleteAccountButton'),status=$('deleteAccountStatus');
+  button.disabled=true;button.textContent='Deleting account…';status.textContent='Removing your account and associated data. Please keep UNITY AI open.';
+  try{
+   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+   const accessToken=sessionData?.session?.access_token;
+   if(sessionError||!accessToken)throw new Error('Your sign-in session has expired. Please sign in again and retry.');
+   const response=await fetch(SUPABASE_URL+'/functions/v1/unity-ai-delete-account',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+accessToken},
+    body:JSON.stringify({confirmation:'DELETE'})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||!result.success)throw new Error(result.error||'Account deletion could not be completed.');
+   const userId=authUser.id;
+   const imageIds=[];
+   chats.forEach(chat=>(chat.messages||[]).forEach(message=>{if(message.imageStorageId)imageIds.push(message.imageStorageId)}));
+   try{
+    const db=await openChatImageDb();
+    await new Promise((resolve,reject)=>{
+     const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');
+     imageIds.forEach(id=>store.delete(id));
+     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Local image cleanup failed.'));
+     tx.onabort=()=>reject(tx.error||new Error('Local image cleanup was interrupted.'));
+    });
+   }catch(cleanupError){console.warn('UNITY AI could not fully clear local image cache:',cleanupError)}
+   [BASE_STORE+'_'+userId,TRASH_BASE+'_'+userId,PREFS_BASE+'_'+userId,THEME+'_'+userId,'unity_ai_workspace_meta_v1_'+userId].forEach(key=>localStorage.removeItem(key));
+   localStorage.removeItem('unity_ai_last_email');
+   try{await supabaseClient.auth.signOut({scope:'local'})}catch{}
+   await activateAccount(null);
+   closeSettingsScreen();
+   showAuthModal(true);
+   toast('Your UNITY AI account has been deleted.');
+  }catch(error){
+   console.error('UNITY AI account deletion request failed:',error);
+   status.textContent=error.message||'Account deletion failed. Please try again.';
+   button.disabled=false;button.textContent='Delete my account';
+   return;
+  }
+ }
+ $('deleteAccountButton').onclick=deleteOwnAccount;
  async function signOut(){
   if(!supabaseClient)return;const {error}=await supabaseClient.auth.signOut();if(error){setAuthMessage(error.message,true);return}
   await activateAccount(null);showAuthModal(true);toast('You have been logged out.');
