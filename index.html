@@ -3692,7 +3692,7 @@ async function markNotificationRead(id){
  }
 
   // UNIA Live Voice uses a short-lived token; the permanent API key never reaches the browser.
-  window.unityGetLiveSessionToken = async function () {
+  window.unityGetLiveSessionToken = async function (voice, language) {
     if (!supabaseClient) throw new Error("UNITY AI sign-in is unavailable. Please reload the app.");
     const sessionResult = await supabaseClient.auth.getSession();
     if (sessionResult.error) throw new Error("Please sign in to UNITY AI again.");
@@ -3705,7 +3705,7 @@ async function markNotificationRead(id){
         "apikey": SUPABASE_PUBLISHABLE_KEY,
         "Authorization": "Bearer " + accessToken
       },
-      body: "{}"
+      body: JSON.stringify({ voice: voice || "Kore", language: language || "auto" })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.token) throw new Error(data.error || "UNIA Live Voice could not start. Please try again.");
@@ -4168,9 +4168,9 @@ body.theme-light .attachment-menu button{
 
 <div class="unia-live-backdrop" id="uniaLiveBackdrop" hidden>
 <section class="unia-live-panel" role="dialog" aria-modal="true" aria-labelledby="uniaLiveTitle">
-<header class="unia-live-header"><button class="unia-live-close" id="uniaLiveClose" type="button" aria-label="Close">×</button><div class="unia-live-brand"><strong>UNITY AI</strong><small>Voice conversation</small></div><button class="unia-live-header-mark" id="uniaLiveSettingsToggle" type="button" aria-label="Voice settings" title="Voice settings">⚙</button></header>
-<div class="unia-live-settings-sheet" id="uniaLiveSettingsSheet" hidden><label>Voice identity<select id="uniaLiveVoice"><optgroup label="Female voices"><option value="comfort">Comfort</option><option value="joy">Joy</option><option value="leah">Leah</option><option value="betty">Betty</option><option value="sasha">Sasha</option></optgroup><optgroup label="Male voices"><option value="reborns">Reborns</option><option value="jayden">Jayden</option><option value="peter">Peter</option><option value="ray">Ray</option><option value="kelvin">Kelvin</option></optgroup></select></label><label>Language<select id="uniaLiveLanguage"><option value="auto">Automatic — English, French, Kiswahili &amp; Sheng</option><option value="en-US">English (United States)</option><option value="en-GB">English (United Kingdom)</option><option value="fr-FR">French</option><option value="sw-KE">Kiswahili</option></select></label><button id="uniaLiveSettingsDone" type="button">Done</button></div><div class="unia-live-main"><div class="unia-live-orb" id="uniaLiveOrb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><h1 id="uniaLiveTitle">UNIA</h1><p class="unia-live-subtitle">Your voice companion</p><div class="unia-live-status" id="uniaLiveStatus" role="status" aria-live="polite">Connecting…</div><div class="unia-live-transcript" id="uniaLiveTranscript" aria-live="polite"><p class="unia-live-hint">UNIA is getting ready to talk with you.</p></div><div class="unia-live-controls"><button class="unia-live-mute" id="uniaLiveMute" type="button" aria-label="Mute microphone">⌁</button><button class="unia-live-end" id="uniaLiveEnd" type="button" aria-label="End conversation">×</button></div><p class="unia-live-footnote">Speak naturally. You can interrupt UNIA at any time.</p></div></section></div>
-<script src="./unity-live-voice.js" defer></script>
+<header class="unia-live-header"><button class="unia-live-close" id="uniaLiveClose" type="button" aria-label="Close">×</button><div class="unia-live-brand"><strong>UNITY AI</strong><small>Voice mode</small></div><button class="unia-live-header-mark" id="uniaLiveSettingsToggle" type="button" aria-label="Voice settings" title="Voice settings">⚙</button></header>
+<div class="unia-live-settings-sheet" id="uniaLiveSettingsSheet" hidden><label>Voice identity<select id="uniaLiveVoice"><optgroup label="Female voices"><option value="comfort">Comfort</option><option value="joy">Joy</option><option value="leah">Leah</option><option value="betty">Betty</option><option value="sasha">Sasha</option></optgroup><optgroup label="Male voices"><option value="reborns">Reborns</option><option value="jayden">Jayden</option><option value="peter">Peter</option><option value="ray">Ray</option><option value="kelvin">Kelvin</option></optgroup></select></label><label>Language<select id="uniaLiveLanguage"><option value="auto">Automatic — English, French, Kiswahili &amp; Sheng</option><option value="en-US">English (United States)</option><option value="en-GB">English (United Kingdom)</option><option value="fr-FR">French</option><option value="sw-KE">Kiswahili</option></select></label><button id="uniaLiveSettingsDone" type="button">Done</button></div><div class="unia-live-main"><div class="unia-live-orb" id="uniaLiveOrb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><h1 id="uniaLiveTitle">UNIA</h1><p class="unia-live-subtitle">Talk naturally with UNIA</p><div class="unia-live-status" id="uniaLiveStatus" role="status" aria-live="polite">Starting voice mode…</div><div class="unia-live-transcript" id="uniaLiveTranscript" aria-live="polite"><p class="unia-live-hint">UNIA is getting ready to talk with you.</p></div><div class="unia-live-controls"><button class="unia-live-mute" id="uniaLiveMute" type="button" aria-label="Pause microphone"><span aria-hidden="true">♩</span><span>Pause microphone</span></button></div><p class="unia-live-footnote">Voice mode · Speak naturally and interrupt UNIA whenever you like.</p></div></section></div>
+<script src="./unity-live-voice.js?v=72" defer></script>
 
 <div class="account-delete-backdrop" id="deleteAccountConfirmBackdrop" hidden>
  <section class="account-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteAccountConfirmTitle" aria-describedby="deleteAccountConfirmDescription" tabindex="-1">
