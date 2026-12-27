@@ -6,8 +6,8 @@
   if (!backdrop) return;
 
   const voiceMap = {
-    comfort: "Kore", joy: "Aoede", leah: "Zephyr", betty: "Autonoe", sasha: "Erinome",
-    reborns: "Charon", jayden: "Fenrir", peter: "Orus", ray: "Algieba", kelvin: "Schedar"
+    comfort: "Kore", joy: "Laomedeia", leah: "Achernar", betty: "Gacrux", sasha: "Sulafat",
+    reborns: "Algenib", jayden: "Fenrir", peter: "Charon", ray: "Algieba", kelvin: "Sadaltager"
   };
 
   const status = $("uniaLiveStatus");
