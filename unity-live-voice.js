@@ -378,7 +378,9 @@
         setStatus("Voice is connected. Tap the screen once to enable sound.");
       }
 
+      if (credentials.model !== "gemini-live-duplex-1") {
       await liveSession.send("Speak your opening greeting aloud immediately, without waiting for the user to speak first. Introduce yourself by your selected voice identity: Hello, I'm " + preferences.identity + " from UNITY AI. Ask warmly what the user would like to talk about today. Keep your assigned accent and voice character throughout the conversation.");
+      }
     } catch (error) {
       const name = error && error.name ? error.name : "";
       let message = error && error.message ? error.message : "UNIA voice mode could not start.";
@@ -486,6 +488,10 @@
     if (!message) return;
     if (!liveSession) {
       setStatus("UNIA is still connecting. You can speak as soon as the connection is ready.");
+      return;
+    }
+    if (warmSessionData?.model === "gemini-live-duplex-1") {
+      setStatus("This live English session accepts spoken input. Please speak instead of typing.");
       return;
     }
     const line = document.createElement("p");
