@@ -7,7 +7,7 @@
 
   const voiceMap = {
     comfort: "Kore", joy: "Laomedeia", leah: "Achernar", betty: "Gacrux", sasha: "Sulafat",
-    reborns: "Algenib", jayden: "Fenrir", peter: "Charon", ray: "Algieba", kelvin: "Sadaltager"
+    reborns: "Algenib", jayden: "Enceladus", peter: "Charon", ray: "Algieba", kelvin: "Iapetus"
   };
 
   const status = $("uniaLiveStatus");
