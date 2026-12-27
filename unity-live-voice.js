@@ -18,6 +18,72 @@
   const settingsSheet = $("uniaLiveSettingsSheet");
   const closeButton = $("uniaLiveClose");
   const settingsToggle = $("uniaLiveSettingsToggle");
+  const choiceLayer = $("uniaLiveChoiceLayer");
+  const choiceTitle = $("uniaLiveChoiceTitle");
+  const choiceList = $("uniaLiveChoiceList");
+  const voiceChoiceButton = $("uniaLiveVoiceChoice");
+  const languageChoiceButton = $("uniaLiveLanguageChoice");
+  const voiceOptions = [
+    {group:"Female voices",items:[["comfort","Comfort","British English"],["joy","Joy","American English"],["leah","Leah","Australian English"],["betty","Betty","South African English"],["sasha","Sasha","French-accented English"]]},
+    {group:"Male voices",items:[["reborns","Reborns","Indian English"],["jayden","Jayden","American English"],["peter","Peter","British English"],["ray","Ray","Australian English"],["kelvin","Kelvin","Kenyan English"]]}
+  ];
+  const languageOptions = [
+    ["auto","Automatic","English, French, Kiswahili & Sheng"],
+    ["en-US","English (US)","United States"],
+    ["en-GB","English (UK)","United Kingdom"],
+    ["fr-FR","French","Français"],
+    ["sw-KE","Kiswahili","Kenya"]
+  ];
+  function closeChoiceLayer() {
+    if (choiceLayer) choiceLayer.hidden = true;
+  }
+  function openChoiceLayer(kind) {
+    if (!choiceLayer || !choiceList) return;
+    const isVoice = kind === "voice";
+    choiceTitle.textContent = isVoice ? "Choose your voice" : "Choose conversation language";
+    choiceList.innerHTML = "";
+    const selected = isVoice ? voiceSelect.value : languageSelect.value;
+    const groups = isVoice ? voiceOptions : [{group:"Available languages",items:languageOptions}];
+    groups.forEach(group => {
+      const heading = document.createElement("div");
+      heading.className = "unia-choice-group";
+      heading.textContent = group.group;
+      choiceList.appendChild(heading);
+      group.items.forEach(item => {
+        const [value,label,detail] = item;
+        const option = document.createElement("button");
+        option.type = "button";
+        option.className = "unia-choice-option";
+        option.setAttribute("aria-pressed",value === selected ? "true" : "false");
+        option.innerHTML = '<span class="unia-choice-copy"><strong></strong><small></small></span><span class="unia-choice-check" aria-hidden="true"></span>';
+        option.querySelector("strong").textContent = label;
+        option.querySelector("small").textContent = detail;
+        option.addEventListener("click",() => {
+          if (isVoice) voiceSelect.value = value;
+          else languageSelect.value = value;
+          updateChoiceLabels();
+          closeChoiceLayer();
+        });
+        choiceList.appendChild(option);
+      });
+    });
+    choiceLayer.hidden = false;
+  }
+  function updateChoiceLabels() {
+    if (voiceChoiceButton) {
+      const selected = voiceOptions.flatMap(group => group.items).find(item => item[0] === voiceSelect.value);
+      voiceChoiceButton.textContent = selected ? selected[1] + " — " + selected[2] : "Choose a voice";
+    }
+    if (languageChoiceButton) {
+      const selected = languageOptions.find(item => item[0] === languageSelect.value);
+      languageChoiceButton.textContent = selected ? selected[1] + (selected[2] ? " — " + selected[2] : "") : "Choose a language";
+    }
+  }
+  voiceChoiceButton?.addEventListener("click",() => openChoiceLayer("voice"));
+  languageChoiceButton?.addEventListener("click",() => openChoiceLayer("language"));
+  $("uniaLiveChoiceClose")?.addEventListener("click",closeChoiceLayer);
+  choiceLayer?.addEventListener("click",event => { if (event.target === choiceLayer) closeChoiceLayer(); });
+
   const controls = document.querySelector(".unia-live-controls");
 
   let mediaStream = null;
@@ -447,6 +513,7 @@
     const prefs = getPreferences();
     voiceSelect.value = voiceMap[prefs.identityId] ? prefs.identityId : "comfort";
     languageSelect.value = prefs.language;
+    updateChoiceLabels();
     settingsSheet.hidden = !settingsSheet.hidden;
     settingsToggle.setAttribute("aria-pressed", settingsSheet.hidden ? "false" : "true");
   });
