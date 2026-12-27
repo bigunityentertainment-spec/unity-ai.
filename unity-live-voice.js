@@ -250,28 +250,6 @@
     return warmSessionPromise;
   }
 
-  let prewarmRetryTimer = null;
-  let prewarmAttempts = 0;
-  function prewarmVoiceSession() {
-    if (document.hidden || typeof window.unityGetLiveSessionToken !== "function") return Promise.resolve(null);
-    const preferences = getPreferences();
-    return getWarmSession(preferences).then((data) => {
-      prewarmAttempts = 0;
-      if (prewarmRetryTimer) clearTimeout(prewarmRetryTimer);
-      prewarmRetryTimer = null;
-      return data;
-    }).catch((error) => {
-      const message = error && error.message ? error.message : String(error || "");
-      console.debug("UNIA session prewarm deferred:", message);
-      if (/sign-in is unavailable|service is unavailable/i.test(message) && prewarmAttempts < 12) {
-        prewarmAttempts += 1;
-        if (prewarmRetryTimer) clearTimeout(prewarmRetryTimer);
-        prewarmRetryTimer = setTimeout(prewarmVoiceSession, 1200);
-      }
-      return null;
-    });
-  }
-
   function getPreferences() {
     const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
     const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
@@ -396,6 +374,12 @@
         getWarmSession(preferences),
         loadSdk()
       ]);
+      // Each provider interaction is single-use. Do not reuse its token on a later call.
+      if (warmSessionData === credentials) {
+        warmSessionData = null;
+        warmSessionKey = "";
+        warmSessionAt = 0;
+      }
       mediaStream = streamResult;
       mediaStream.getAudioTracks().forEach((track) => { track.enabled = !micMuted; });
 
@@ -527,8 +511,7 @@
     settingsToggle.setAttribute("aria-pressed", "false");
     warmSessionData = null;
     warmSessionKey = "";
-    prewarmAttempts = 0;
-    void prewarmVoiceSession();
+    warmSessionAt = 0;
     setStatus("Voice preferences saved for the next session");
   });
 
@@ -601,18 +584,6 @@
     sdkPromise = null;
   });
 
-  // Pre-create the authenticated session as soon as the app and sign-in
-  // client are ready, retrying the brief auth-initialisation race.
-  const beginVoicePrewarm = () => {
-    setTimeout(() => { void prewarmVoiceSession(); }, 350);
-  };
-  if (document.readyState === "complete") beginVoicePrewarm();
-  else window.addEventListener("load", beginVoicePrewarm, { once: true });
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && (!warmSessionData || Date.now() - warmSessionAt > 30000)) {
-      prewarmAttempts = 0;
-      setTimeout(() => { void prewarmVoiceSession(); }, 250);
-    }
-  });
+  // Create a provider interaction only after the user starts live voice.
+  // This avoids unused background sessions consuming provider capacity.
 })();
