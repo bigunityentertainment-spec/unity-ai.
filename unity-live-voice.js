@@ -37,33 +37,55 @@
     const style = document.createElement("style");
     style.id = "unia-live-chat-style";
     style.textContent = [
-      ".unia-live-backdrop{background:#05070c!important;align-items:stretch!important}",
-      ".unia-live-panel{min-height:100dvh!important;background:radial-gradient(ellipse at 50% 38%,#172f4d 0%,#0a1320 45%,#05070c 82%)!important;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))!important}",
-      ".unia-live-header{grid-template-columns:44px 1fr 38px!important}",
-      ".unia-live-close{width:42px!important;height:42px!important;border-radius:14px!important;background:#111d2c!important;border:1px solid #314762!important}",
-      ".unia-live-header small{color:#9eb2c9!important}",
-      ".unia-live-main{max-width:700px!important;min-height:calc(100dvh - 90px)!important;justify-content:center!important;padding:20px 0!important}",
-      ".unia-live-orb{width:178px!important;height:178px!important;margin:0 auto 24px!important}",
-      ".unia-live-orb.active{box-shadow:0 0 100px #368ee977,inset 0 0 45px #6dbaff45!important}",
-      ".unia-live-main h1{font-size:34px!important;letter-spacing:2px!important}",
-      ".unia-live-subtitle{margin-top:8px!important;color:#b1c2d7!important;font-size:14px!important}",
-      ".unia-live-status{min-height:24px!important;margin:18px 0 12px!important;color:#91c9ff!important;font-size:14px!important}",
-      ".unia-live-transcript{width:100%!important;max-width:600px!important;min-height:90px!important;max-height:28dvh!important;margin:6px 0 24px!important;padding:16px!important;background:#081321aa!important;border:1px solid #263b54!important;border-radius:18px!important}",
-      ".unia-live-hint{color:#91a5bd!important;font-size:13px!important}",
-      ".unia-live-line{margin:0 0 12px!important;color:#edf4fc!important;font-size:14px!important;line-height:1.6!important}",
-      ".unia-live-line b{color:#8fc7ff!important}",
-      ".unia-live-controls{width:100%!important;display:flex!important;justify-content:center!important;gap:10px!important}",
-      ".unia-live-mute{width:max-content!important;min-width:190px!important;max-width:100%!important;min-height:54px!important;height:54px!important;padding:0 23px!important;border-radius:999px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:11px!important;white-space:nowrap!important;background:#1a2b42!important;border:1px solid #476487!important;color:#fff!important;font-size:14px!important;font-weight:650!important;box-shadow:0 8px 26px #0003!important}",
-      ".unia-live-mute svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}",
-      ".unia-live-end{display:none!important}",
-      ".unia-live-footnote{margin-top:17px!important;color:#7e93ad!important;font-size:11px!important}",
-      ".unia-live-settings-sheet{position:absolute!important;z-index:3!important;top:calc(68px + env(safe-area-inset-top))!important;right:18px!important;width:min(320px,calc(100vw - 36px))!important;padding:16px!important;border:1px solid #344a64!important;border-radius:18px!important;background:#101b2a!important;box-shadow:0 16px 50px #0009!important}",
+      ".unia-live-backdrop{position:fixed!important;inset:0!important;z-index:12000!important;background:#000!important;color:#fff!important;overflow:hidden!important;align-items:stretch!important}",
+      ".unia-live-panel{position:relative!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#000!important;padding:calc(13px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))!important}",
+      ".unia-live-header{position:relative!important;z-index:5!important;flex:0 0 58px!important;width:100%!important;max-width:900px!important;margin:0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}",
+      ".unia-live-close{width:48px!important;height:48px!important;flex:0 0 48px!important;border:0!important;border-radius:50%!important;background:#242427!important;color:#fff!important;font-size:0!important;display:grid!important;place-items:center!important}",
+      ".unia-live-close:before{content:''!important;width:20px!important;height:14px!important;border-top:2px solid #fff!important;border-bottom:2px solid #fff!important;display:block!important}",
+      ".unia-live-close:after{content:''!important;position:absolute!important;width:20px!important;border-top:2px solid #fff!important}",
+      ".unia-live-brand{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;text-align:center!important;white-space:nowrap!important}",
+      ".unia-live-brand strong{display:block!important;color:#fff!important;font-size:13px!important;letter-spacing:2px!important}",
+      ".unia-live-brand small{display:block!important;margin-top:3px!important;color:#9b9ba3!important;font-size:10px!important}",
+      ".unia-live-header-actions{display:flex!important;align-items:center!important;gap:4px!important;padding:4px!important;border-radius:999px!important;background:#242427!important}",
+      ".unia-live-header-mark,.unia-live-captions-toggle{width:44px!important;height:44px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#fff!important;font-size:21px!important}",
+      ".unia-live-header-mark svg,.unia-live-captions-toggle svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}",
+      ".unia-live-main{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:8px 0 18px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:hidden!important}",
+      ".unia-live-orb{position:relative!important;isolation:isolate!important;flex:0 0 auto!important;width:clamp(190px,54vw,270px)!important;height:clamp(190px,54vw,270px)!important;margin:0 auto 26px!important;overflow:hidden!important;border:1px solid #7eafff33!important;border-radius:50%!important;background:radial-gradient(ellipse at 70% 30%,#9ac8ff 0%,#5797fa 35%,#dceeff 62%,#8fb7f2 100%)!important;box-shadow:0 0 55px #3d82ed22!important}",
+      ".unia-live-orb:before{content:''!important;position:absolute!important;inset:-20%!important;border-radius:50%!important;background:radial-gradient(ellipse at 28% 73%,#fff 0%,#f1f8ffdd 18%,transparent 48%),radial-gradient(ellipse at 72% 28%,#9dccffdd 0%,transparent 46%),radial-gradient(ellipse at 55% 70%,#c6e3ffdd 0%,transparent 55%)!important;filter:blur(7px)!important;animation:uniaOrbDrift 8s ease-in-out infinite alternate!important;z-index:-1!important}",
+      ".unia-live-orb:after{content:''!important;position:absolute!important;inset:8%!important;border-radius:50%!important;background:radial-gradient(ellipse at 38% 42%,#ffffff88 0%,transparent 42%)!important;filter:blur(14px)!important;animation:uniaOrbGlow 4s ease-in-out infinite alternate!important}",
+      ".unia-live-orb span{display:none!important}",
+      ".unia-live-orb.active{box-shadow:0 0 85px #4b92ff40!important;animation:uniaOrbPulse 2.8s ease-in-out infinite!important}",
+      "@keyframes uniaOrbDrift{0%{transform:translate(-5%,-2%) rotate(-8deg) scale(1)}100%{transform:translate(6%,4%) rotate(9deg) scale(1.08)}}",
+      "@keyframes uniaOrbGlow{0%{opacity:.5;transform:scale(.92)}100%{opacity:1;transform:scale(1.08)}}",
+      "@keyframes uniaOrbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}",
+      ".unia-live-main h1{margin:0!important;color:#fff!important;font-size:28px!important;font-weight:650!important;letter-spacing:1px!important}",
+      ".unia-live-subtitle{margin:8px 0 0!important;color:#b4b4bc!important;font-size:14px!important}",
+      ".unia-live-status{min-height:22px!important;margin:16px 0 0!important;color:#d2d2da!important;font-size:14px!important}",
+      ".unia-live-transcript{width:min(100%,600px)!important;max-height:23dvh!important;min-height:54px!important;margin:16px 0 0!important;padding:12px 14px!important;overflow:auto!important;text-align:left!important;border:1px solid #33343a!important;border-radius:16px!important;background:#17171a!important}",
+      ".unia-live-transcript[hidden]{display:none!important}",
+      ".unia-live-hint{margin:0!important;color:#a4a4ac!important;text-align:center!important;font-size:12px!important}",
+      ".unia-live-line{color:#f1f1f4!important;font-size:13px!important;line-height:1.55!important}",
+      ".unia-live-line b{color:#b8d8ff!important}",
+      ".unia-live-footnote{display:none!important}",
+      ".unia-live-bottom-controls{position:relative!important;z-index:5!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:8px 4px 4px!important}",
+      ".unia-live-composer{flex:1 1 auto!important;min-width:0!important;min-height:58px!important;display:flex!important;align-items:center!important;gap:10px!important;padding:5px 13px!important;border:1px solid #39393e!important;border-radius:999px!important;background:#242427!important;transition:border-radius .2s ease!important}",
+      ".unia-live-composer.expanded{align-items:flex-end!important;border-radius:22px!important}",
+      ".unia-live-expand{width:36px!important;height:42px!important;flex:0 0 36px!important;border:0!important;background:transparent!important;color:#fff!important;font-size:29px!important;font-weight:300!important;display:grid!important;place-items:center!important}",
+      ".unia-live-text-input{width:100%!important;min-width:0!important;max-height:110px!important;min-height:36px!important;resize:none!important;overflow-y:auto!important;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font:inherit!important;font-size:15px!important;line-height:1.4!important;padding:8px 0!important}",
+      ".unia-live-text-input::placeholder{color:#a6a6ad!important;opacity:1!important}",
+      ".unia-live-mute,.unia-live-end{width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;flex:0 0 58px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;font-size:0!important}",
+      ".unia-live-mute{background:#29292d!important;color:#fff!important;border:1px solid #44444b!important}",
+      ".unia-live-mute.muted{background:#d33143!important;border-color:#d33143!important}",
+      ".unia-live-mute svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}",
+      ".unia-live-end{background:#fff!important;color:#111!important;font-size:30px!important;font-weight:300!important}",
+      ".unia-live-settings-sheet{position:absolute!important;z-index:10!important;top:calc(74px + env(safe-area-inset-top))!important;right:16px!important;width:min(330px,calc(100vw - 32px))!important;padding:16px!important;border:1px solid #3b3b42!important;border-radius:18px!important;background:#242427!important;box-shadow:0 16px 50px #000b!important}",
       ".unia-live-settings-sheet[hidden]{display:none!important}",
-      ".unia-live-settings-sheet label{display:flex!important;flex-direction:column!important;gap:7px!important;margin-bottom:13px!important;color:#bdc9d8!important;font-size:12px!important}",
-      ".unia-live-settings-sheet select{height:42px!important;padding:0 10px!important;border:1px solid #334861!important;border-radius:10px!important;background:#0b1420!important;color:#f4f7fb!important}",
-      ".unia-live-settings-sheet button{padding:9px 18px!important;border:1px solid #4773a0!important;border-radius:10px!important;background:#1b3b5c!important;color:#fff!important}",
-      "@media(max-width:480px){.unia-live-panel{padding-left:15px!important;padding-right:15px!important}.unia-live-orb{width:158px!important;height:158px!important}.unia-live-transcript{max-height:26dvh!important}}",
-      "@media(prefers-reduced-motion:reduce){.unia-live-orb span{animation:none!important}}"
+      ".unia-live-settings-sheet label{display:flex!important;flex-direction:column!important;gap:7px!important;margin-bottom:13px!important;color:#eee!important;font-size:12px!important}",
+      ".unia-live-settings-sheet select{height:44px!important;padding:0 10px!important;border:1px solid #494951!important;border-radius:10px!important;background:#17171a!important;color:#fff!important}",
+      ".unia-live-settings-sheet button{height:40px!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:#fff!important;color:#111!important;font-weight:700!important}",
+      ".unia-live-header-mark[aria-pressed=true],.unia-live-captions-toggle[aria-pressed=true]{background:#44444b!important}",
+      "@media(max-width:420px){.unia-live-panel{padding-left:12px!important;padding-right:12px!important}.unia-live-orb{width:clamp(176px,54vw,218px)!important;height:clamp(176px,54vw,218px)!important}.unia-live-bottom-controls{gap:7px!important;padding-left:0!important;padding-right:0!important}.unia-live-mute,.unia-live-end{width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;flex-basis:54px!important}.unia-live-composer{min-height:54px!important;padding:4px 10px!important}.unia-live-header-mark,.unia-live-captions-toggle{width:40px!important;height:40px!important}}",
+      "@media(prefers-reduced-motion:reduce){.unia-live-orb,.unia-live-orb:before,.unia-live-orb:after{animation:none!important}}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -160,9 +182,16 @@
       comfort: "Comfort", joy: "Joy", leah: "Leah", betty: "Betty", sasha: "Sasha",
       reborns: "Reborns", jayden: "Jayden", peter: "Peter", ray: "Ray", kelvin: "Kelvin"
     };
+    const accentNames = {
+      comfort: "British English", joy: "American English", leah: "Australian English",
+      betty: "South African English", sasha: "French-accented English",
+      reborns: "Indian English", jayden: "American English", peter: "British English",
+      ray: "Australian English", kelvin: "Kenyan English"
+    };
     return {
       voice: voiceMap[selectedVoiceId] || "Kore",
       identity: identityNames[selectedVoiceId] || "Comfort",
+      accent: accentNames[selectedVoiceId] || "British English",
       identityId: Object.prototype.hasOwnProperty.call(identityNames, selectedVoiceId) ? selectedVoiceId : "comfort",
       language: ["auto", "en-US", "en-GB", "fr-FR", "sw-KE"].includes(selectedLanguage) ? selectedLanguage : "auto"
     };
@@ -189,10 +218,12 @@
   function updateMicButton() {
     const button = $("uniaLiveMute");
     if (!button) return;
-    button.setAttribute("aria-label", micMuted ? "Resume microphone" : "Pause microphone");
+    button.classList.toggle("muted", micMuted);
+    button.setAttribute("aria-label", micMuted ? "Unmute microphone" : "Mute microphone");
+    button.setAttribute("title", micMuted ? "Unmute microphone" : "Mute microphone");
     button.innerHTML = micMuted
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5.2 2"/><path d="M15 9V5a3 3 0 0 0-5.8-1"/><path d="M5 11v1a7 7 0 0 0 12 4.9M19 11v1"/><path d="m3 3 18 18"/><path d="M12 19v3M8 22h8"/></svg><span>Resume microphone</span>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Pause microphone</span>';
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path d="m3 3 18 18"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>';
   }
 
   async function stopLive(hidePanel, finalStatus) {
@@ -269,6 +300,7 @@
         loadSdk()
       ]);
       mediaStream = streamResult;
+      mediaStream.getAudioTracks().forEach((track) => { track.enabled = !micMuted; });
 
       if (!credentials || !credentials.interactionId || !credentials.authToken) {
         throw new Error("The voice service did not return a valid session.");
@@ -337,7 +369,12 @@
 
   function openPanel() {
     backdrop.hidden = false;
-    showHint("UNIA is joining the conversation…");
+    const preferences = getPreferences();
+    const identity = $("uniaLiveIdentity");
+    if (identity) identity.textContent = preferences.identity + " · " + preferences.accent;
+    const captionsButton = $("uniaLiveCaptionsToggle");
+    if (captionsButton) captionsButton.setAttribute("aria-pressed", transcript.hidden ? "false" : "true");
+    showHint("Your live captions will appear here.");
     setStatus("Starting voice mode…");
     startLive();
   }
@@ -356,27 +393,87 @@
 
   const muteButton = $("uniaLiveMute");
   muteButton?.addEventListener("click", () => {
-    if (!liveSession || !liveSession.transport) return;
     micMuted = !micMuted;
-    liveSession.transport.setAudioEnabled(!micMuted);
+    if (liveSession && liveSession.transport) {
+      liveSession.transport.setAudioEnabled(!micMuted);
+    }
+    if (mediaStream) {
+      mediaStream.getAudioTracks().forEach((track) => { track.enabled = !micMuted; });
+    }
     updateMicButton();
-    setStatus(micMuted ? "Microphone paused" : "Listening — speak naturally");
+    setStatus(micMuted ? "Microphone muted" : "Listening — speak naturally");
   });
 
   $("uniaLiveOpen")?.addEventListener("click", openPanel);
-  closeButton?.addEventListener("click", () => { void stopLive(true); });
+  closeButton?.addEventListener("click", async () => {
+    await stopLive(true);
+    $("openSidebar")?.click();
+  });
+  $("uniaLiveEnd")?.addEventListener("click", () => { void stopLive(true); });
   settingsToggle?.addEventListener("click", () => {
     const prefs = getPreferences();
-    const voiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
-    voiceSelect.value = voiceMap[voiceId] ? voiceId : "comfort";
+    voiceSelect.value = voiceMap[prefs.identityId] ? prefs.identityId : "comfort";
     languageSelect.value = prefs.language;
     settingsSheet.hidden = !settingsSheet.hidden;
+    settingsToggle.setAttribute("aria-pressed", settingsSheet.hidden ? "false" : "true");
   });
   $("uniaLiveSettingsDone")?.addEventListener("click", () => {
     localStorage.setItem("unity_unia_live_voice_v1", voiceSelect.value);
     localStorage.setItem("unity_unia_live_language_v1", languageSelect.value);
+    const prefs = getPreferences();
+    const identity = $("uniaLiveIdentity");
+    if (identity) identity.textContent = prefs.identity + " · " + prefs.accent;
     settingsSheet.hidden = true;
+    settingsToggle.setAttribute("aria-pressed", "false");
     setStatus("Voice preferences saved for the next session");
+  });
+
+  $("uniaLiveCaptionsToggle")?.addEventListener("click", () => {
+    transcript.hidden = !transcript.hidden;
+    $("uniaLiveCaptionsToggle").setAttribute("aria-pressed", transcript.hidden ? "false" : "true");
+    $("uniaLiveCaptionsToggle").setAttribute("aria-label", transcript.hidden ? "Show captions" : "Hide captions");
+  });
+
+  const textInput = $("uniaLiveTextInput");
+  const composer = $("uniaLiveComposer");
+  $("uniaLiveTextExpand")?.addEventListener("click", () => {
+    composer?.classList.toggle("expanded");
+    textInput?.focus();
+  });
+  textInput?.addEventListener("input", () => {
+    textInput.style.height = "36px";
+    textInput.style.height = Math.min(textInput.scrollHeight, 110) + "px";
+  });
+  textInput?.addEventListener("keydown", async (event) => {
+    if (event.key !== "Enter" || event.shiftKey) return;
+    event.preventDefault();
+    const message = textInput.value.trim();
+    if (!message) return;
+    if (!liveSession) {
+      setStatus("UNIA is still connecting. You can speak as soon as the connection is ready.");
+      return;
+    }
+    const line = document.createElement("p");
+    line.className = "unia-live-line";
+    const label = document.createElement("b");
+    label.textContent = "You: ";
+    line.appendChild(label);
+    line.appendChild(document.createTextNode(message));
+    const hint = transcript.querySelector(".unia-live-hint");
+    if (hint) hint.remove();
+    transcript.appendChild(line);
+    transcript.hidden = false;
+    $("uniaLiveCaptionsToggle")?.setAttribute("aria-pressed", "true");
+    try {
+      await liveSession.send(message);
+      textInput.value = "";
+      textInput.style.height = "36px";
+      composer?.classList.remove("expanded");
+      setStatus("Listening — speak naturally");
+    } catch (error) {
+      setStatus("Your message could not be sent. Please try again.");
+      console.warn("UNIA text turn failed:", error);
+    }
   });
 
   document.addEventListener("keydown", (event) => {
