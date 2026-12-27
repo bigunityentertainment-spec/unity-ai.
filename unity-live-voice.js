@@ -114,6 +114,45 @@
     return sdkPromise;
   }
 
+  let warmSessionPromise = null;
+  let warmSessionData = null;
+  let warmSessionKey = "";
+  let warmSessionAt = 0;
+
+  function preferenceKey(preferences) {
+    return [preferences.voice, preferences.language, preferences.identityId].join("|");
+  }
+
+  async function getWarmSession(preferences) {
+    const key = preferenceKey(preferences);
+    if (warmSessionData && warmSessionKey === key && Date.now() - warmSessionAt < 45000) {
+      const expiry = warmSessionData.expiresAt ? new Date(warmSessionData.expiresAt).getTime() : 0;
+      if (!expiry || expiry > Date.now() + 15000) return warmSessionData;
+    }
+    if (warmSessionPromise && warmSessionKey === key) return warmSessionPromise;
+    warmSessionKey = key;
+    warmSessionPromise = window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId)
+      .then((data) => {
+        warmSessionData = data;
+        warmSessionAt = Date.now();
+        return data;
+      })
+      .catch((error) => {
+        warmSessionData = null;
+        throw error;
+      })
+      .finally(() => { warmSessionPromise = null; });
+    return warmSessionPromise;
+  }
+
+  function prewarmVoiceSession() {
+    if (document.hidden || typeof window.unityGetLiveSessionToken !== "function") return;
+    const preferences = getPreferences();
+    getWarmSession(preferences).catch((error) => {
+      console.debug("UNIA session prewarm deferred:", error && error.message ? error.message : error);
+    });
+  }
+
   function getPreferences() {
     const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
     const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
@@ -226,7 +265,7 @@
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
           video: false
         }),
-        window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId),
+        getWarmSession(preferences),
         loadSdk()
       ]);
       mediaStream = streamResult;
@@ -357,5 +396,18 @@
   loadSdk().catch((error) => {
     console.warn("UNIA voice engine preload will retry when voice mode opens:", error);
     sdkPromise = null;
+  });
+
+  // Create a short-lived, user-authenticated session before the user taps voice mode.
+  // The selected identity is included, so each voice can be prewarmed separately.
+  if (document.readyState === "complete") {
+    setTimeout(prewarmVoiceSession, 1200);
+  } else {
+    window.addEventListener("load", () => setTimeout(prewarmVoiceSession, 1200), { once: true });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && (!warmSessionData || Date.now() - warmSessionAt > 30000)) {
+      setTimeout(prewarmVoiceSession, 300);
+    }
   });
 })();
