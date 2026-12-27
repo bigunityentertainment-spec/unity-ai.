@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unity-ai-shell-v71';
+const CACHE_NAME = 'unity-ai-shell-v72';
 
 
 
