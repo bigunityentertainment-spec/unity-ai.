@@ -4189,5 +4189,90 @@ body.theme-light .attachment-menu button{
  </section>
 </div>
 
+
+<style id="unity-settings-reference-refinement">
+/* Final compact Settings sizing based on the supplied mobile reference.
+   Presentation-only: setting IDs, controls and handlers remain unchanged. */
+#settingsBackdrop .settings-screen{
+ padding-top:calc(10px + env(safe-area-inset-top));
+ padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+#settingsBackdrop .settings-topbar{
+ height:56px;
+ grid-template-columns:44px minmax(0,1fr) 44px;
+ margin-bottom:25px;
+}
+#settingsBackdrop .settings-back,
+#settingsBackdrop .settings-topbar-spacer{
+ width:44px;
+ height:44px;
+}
+#settingsBackdrop .settings-back{font-size:27px}
+#settingsBackdrop .settings-topbar h2{font-size:19px}
+#settingsBackdrop .settings-block{margin-bottom:26px}
+#settingsBackdrop .settings-card{border-radius:25px}
+#settingsBackdrop .settings-row{
+ min-height:54px;
+ padding:13px 18px;
+ gap:12px;
+ font-size:16px;
+ line-height:1.35;
+}
+#settingsBackdrop .settings-value{gap:9px;font-size:16px}
+#settingsBackdrop .settings-value select{max-width:170px}
+#settingsBackdrop .settings-chevron{font-size:20px}
+#settingsBackdrop .settings-value:has(> select.settings-native-hidden) > .settings-chevron{display:none!important}
+#settingsBackdrop .accent-dot{width:12px;height:12px;flex-basis:12px}
+#settingsBackdrop .settings-pill-input{
+ min-height:54px;
+ padding:0 18px;
+ border-radius:28px;
+ font-size:16px;
+}
+#settingsBackdrop .settings-explainer{margin:9px 18px 0;font-size:13px;line-height:1.55}
+#settingsBackdrop .settings-card-single,
+#settingsBackdrop .settings-card-stacked{margin-top:25px}
+#settingsBackdrop .settings-toggle-row{min-height:56px}
+#settingsBackdrop .settings-toggle-row>div{gap:4px}
+#settingsBackdrop .settings-toggle-row>div small{font-size:11px;line-height:1.4}
+#settingsBackdrop .settings-switch{
+ flex-basis:54px;
+ width:54px;
+ height:32px;
+}
+#settingsBackdrop .settings-switch-track{
+ width:54px;
+ height:32px;
+ border-radius:20px;
+}
+#settingsBackdrop .settings-switch-track:after{
+ top:4px;
+ left:4px;
+ width:24px;
+ height:24px;
+}
+#settingsBackdrop .settings-switch input:checked+.settings-switch-track:after{transform:translateX(22px)}
+#settingsBackdrop .account-settings-block{margin-top:32px}
+#settingsBackdrop .profile-settings-card{padding:17px 18px 20px;border-radius:25px}
+#settingsBackdrop .profile-settings-card .setting-input{min-height:48px}
+#settingsBackdrop .settings-footnote{margin:18px 18px 4px}
+#settingsBackdrop .settings-card .settings-row-button{min-height:54px}
+@media(max-width:700px){
+ #settingsBackdrop .settings-screen{padding-left:16px;padding-right:16px}
+ #settingsBackdrop .settings-topbar{height:54px;margin-bottom:25px;grid-template-columns:44px minmax(0,1fr) 44px}
+ #settingsBackdrop .settings-back,
+ #settingsBackdrop .settings-topbar-spacer{width:44px;height:44px}
+ #settingsBackdrop .settings-row{min-height:54px;padding:13px 18px}
+ #settingsBackdrop .settings-pill-input{min-height:54px;padding:0 18px}
+ #settingsBackdrop .settings-switch{flex-basis:54px}
+}
+@media(max-width:380px){
+ #settingsBackdrop .settings-row{padding-left:15px;padding-right:15px}
+ #settingsBackdrop .settings-value{font-size:14px}
+ #settingsBackdrop .settings-value select{max-width:145px}
+ #settingsBackdrop .settings-pill-input{font-size:15px}
+}
+</style>
+
 </body>
 </html>
