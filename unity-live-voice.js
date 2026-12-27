@@ -36,6 +36,14 @@
     if ($("unia-live-chat-style")) return;
     const style = document.createElement("style");
     style.id = "unia-live-chat-style";
+    if (!$("uniaCloudFilterDefs")) {
+      const defs = document.createElement("div");
+      defs.id = "uniaCloudFilterDefs";
+      defs.setAttribute("aria-hidden", "true");
+      defs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+      defs.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><filter id="uniaCloudTexture" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="3" seed="12" result="cloudNoise"><animate attributeName="baseFrequency" dur="16s" values="0.009 0.016;0.014 0.008;0.008 0.013;0.009 0.016" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="cloudNoise" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+      backdrop.appendChild(defs);
+    }
     style.textContent = [
       ".unia-live-backdrop{position:fixed!important;inset:0!important;z-index:12000!important;background:#000!important;color:#fff!important;overflow:hidden!important;align-items:stretch!important}",
       ".unia-live-panel{position:relative!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#000!important;padding:calc(13px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))!important}",
@@ -51,18 +59,19 @@
       ".unia-live-header-mark svg,.unia-live-captions-toggle svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}",
       ".unia-live-main{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:900px!important;margin:0 auto!important;padding:8px 0 18px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;overflow:hidden!important}",
       ".unia-live-orb{position:relative!important;isolation:isolate!important;flex:0 0 auto!important;width:clamp(190px,54vw,270px)!important;height:clamp(190px,54vw,270px)!important;margin:0 auto 26px!important;overflow:hidden!important;border:1px solid #7eafff33!important;border-radius:50%!important;background:radial-gradient(ellipse at 70% 30%,#9ac8ff 0%,#5797fa 35%,#dceeff 62%,#8fb7f2 100%)!important;box-shadow:0 0 55px #3d82ed22!important}",
-      ".unia-live-orb:before{content:''!important;position:absolute!important;inset:-18%!important;border-radius:50%!important;background:radial-gradient(ellipse at 25% 68%,#fff 0%,#f1f8ffed 16%,transparent 48%),radial-gradient(ellipse at 72% 28%,#9dccffee 0%,transparent 46%),radial-gradient(ellipse at 55% 70%,#c6e3ffee 0%,transparent 55%)!important;filter:blur(9px)!important;animation:uniaOrbDrift 7s ease-in-out infinite alternate!important;z-index:0!important;pointer-events:none!important}",
+      ".unia-live-orb:before{content:''!important;position:absolute!important;inset:-18%!important;border-radius:50%!important;background:radial-gradient(ellipse at 25% 68%,#fff 0%,#f1f8ffed 16%,transparent 48%),radial-gradient(ellipse at 72% 28%,#9dccffee 0%,transparent 46%),radial-gradient(ellipse at 55% 70%,#c6e3ffee 0%,transparent 55%)!important;filter:url(#uniaCloudTexture) blur(8px)!important;animation:uniaCloudMist 11s ease-in-out infinite alternate!important;z-index:0!important;pointer-events:none!important}",
       ".unia-live-orb:after{content:''!important;position:absolute!important;inset:8%!important;border-radius:50%!important;background:radial-gradient(ellipse at 38% 42%,#ffffff99 0%,transparent 42%)!important;filter:blur(14px)!important;animation:uniaOrbGlow 4s ease-in-out infinite alternate!important;z-index:2!important;pointer-events:none!important}",
       ".unia-live-orb span{display:block!important;position:absolute!important;inset:-12%!important;border-radius:50%!important;pointer-events:none!important;filter:blur(13px)!important;z-index:1!important;will-change:transform!important}",
-      ".unia-live-orb span:nth-child(1){background:radial-gradient(ellipse at 32% 70%,#fff 0%,#f4faffee 18%,#c8e3ffbb 34%,transparent 61%)!important;animation:uniaCloudFlowOne 9s ease-in-out infinite alternate!important}",
-      ".unia-live-orb span:nth-child(2){background:radial-gradient(ellipse at 68% 32%,#d8edff 0%,#8fc2ffdd 22%,transparent 58%)!important;animation:uniaCloudFlowTwo 12s ease-in-out infinite alternate!important;mix-blend-mode:screen!important}",
-      ".unia-live-orb span:nth-child(3){background:radial-gradient(ellipse at 55% 55%,#fff9 0%,transparent 44%)!important;animation:uniaCloudFlowThree 7s ease-in-out infinite alternate!important}",
+      ".unia-live-orb span:nth-child(1){background:radial-gradient(ellipse at 28% 66%,#fff 0%,#ffffff 13%,#eaf5ff 27%,#b9dcffdd 42%,transparent 66%)!important;filter:url(#uniaCloudTexture) blur(7px)!important;animation:uniaCloudFlowOne 8s ease-in-out infinite alternate!important}",
+      ".unia-live-orb span:nth-child(2){background:radial-gradient(ellipse at 72% 28%,#c4e4ff 0%,#82baffee 19%,#579effbb 35%,transparent 63%)!important;filter:url(#uniaCloudTexture) blur(9px)!important;animation:uniaCloudFlowTwo 10s ease-in-out infinite alternate!important;mix-blend-mode:screen!important}",
+      ".unia-live-orb span:nth-child(3){background:radial-gradient(ellipse at 50% 54%,#ffffffed 0%,#ffffff88 18%,#dceeff66 38%,transparent 62%)!important;filter:url(#uniaCloudTexture) blur(11px)!important;animation:uniaCloudFlowThree 7s ease-in-out infinite alternate!important}",
       ".unia-live-orb span:nth-child(4),.unia-live-orb span:nth-child(5){display:none!important}",
       ".unia-live-orb.active{box-shadow:0 0 85px #4b92ff40!important;animation:uniaOrbPulse 2.8s ease-in-out infinite!important}",
       "@keyframes uniaOrbDrift{0%{transform:translate(-5%,-2%) rotate(-8deg) scale(1)}100%{transform:translate(6%,4%) rotate(9deg) scale(1.08)}}",
       "@keyframes uniaCloudFlowOne{0%{transform:translate(-17%,12%) scale(1.03)}50%{transform:translate(10%,-8%) scale(1.16)}100%{transform:translate(20%,10%) scale(1.06)}}",
       "@keyframes uniaCloudFlowTwo{0%{transform:translate(18%,-12%) scale(1.08)}50%{transform:translate(-12%,8%) scale(1.18)}100%{transform:translate(-18%,-7%) scale(1.04)}}",
       "@keyframes uniaCloudFlowThree{0%{transform:translate(-8%,-13%) scale(.95);opacity:.35}100%{transform:translate(12%,13%) scale(1.18);opacity:.8}}",
+      "@keyframes uniaCloudMist{0%{transform:translate3d(-8%,5%,0) scale(1)}50%{transform:translate3d(5%,-4%,0) scale(1.08)}100%{transform:translate3d(9%,6%,0) scale(1.02)}}",
       "@keyframes uniaOrbGlow{0%{opacity:.5;transform:scale(.92)}100%{opacity:1;transform:scale(1.08)}}",
       "@keyframes uniaOrbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}",
       ".unia-live-main h1{margin:0!important;color:#fff!important;font-size:28px!important;font-weight:650!important;letter-spacing:1px!important}",
@@ -175,11 +184,25 @@
     return warmSessionPromise;
   }
 
+  let prewarmRetryTimer = null;
+  let prewarmAttempts = 0;
   function prewarmVoiceSession() {
-    if (document.hidden || typeof window.unityGetLiveSessionToken !== "function") return;
+    if (document.hidden || typeof window.unityGetLiveSessionToken !== "function") return Promise.resolve(null);
     const preferences = getPreferences();
-    getWarmSession(preferences).catch((error) => {
-      console.debug("UNIA session prewarm deferred:", error && error.message ? error.message : error);
+    return getWarmSession(preferences).then((data) => {
+      prewarmAttempts = 0;
+      if (prewarmRetryTimer) clearTimeout(prewarmRetryTimer);
+      prewarmRetryTimer = null;
+      return data;
+    }).catch((error) => {
+      const message = error && error.message ? error.message : String(error || "");
+      console.debug("UNIA session prewarm deferred:", message);
+      if (/sign-in is unavailable|service is unavailable/i.test(message) && prewarmAttempts < 12) {
+        prewarmAttempts += 1;
+        if (prewarmRetryTimer) clearTimeout(prewarmRetryTimer);
+        prewarmRetryTimer = setTimeout(prewarmVoiceSession, 1200);
+      }
+      return null;
     });
   }
 
@@ -433,6 +456,10 @@
     if (identity) identity.textContent = prefs.identity + " · " + prefs.accent;
     settingsSheet.hidden = true;
     settingsToggle.setAttribute("aria-pressed", "false");
+    warmSessionData = null;
+    warmSessionKey = "";
+    prewarmAttempts = 0;
+    void prewarmVoiceSession();
     setStatus("Voice preferences saved for the next session");
   });
 
@@ -496,23 +523,23 @@
 
   updateMicButton();
 
-  // Warm the voice SDK while the app is open, before the user taps voice mode.
-  // This removes the SDK download from the critical tap-to-connect path.
   loadSdk().catch((error) => {
     console.warn("UNIA voice engine preload will retry when voice mode opens:", error);
     sdkPromise = null;
   });
 
-  // Create a short-lived, user-authenticated session before the user taps voice mode.
-  // The selected identity is included, so each voice can be prewarmed separately.
-  if (document.readyState === "complete") {
-    setTimeout(prewarmVoiceSession, 1200);
-  } else {
-    window.addEventListener("load", () => setTimeout(prewarmVoiceSession, 1200), { once: true });
-  }
+  // Pre-create the authenticated session as soon as the app and sign-in
+  // client are ready, retrying the brief auth-initialisation race.
+  const beginVoicePrewarm = () => {
+    setTimeout(() => { void prewarmVoiceSession(); }, 350);
+  };
+  if (document.readyState === "complete") beginVoicePrewarm();
+  else window.addEventListener("load", beginVoicePrewarm, { once: true });
+
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && (!warmSessionData || Date.now() - warmSessionAt > 30000)) {
-      setTimeout(prewarmVoiceSession, 300);
+      prewarmAttempts = 0;
+      setTimeout(() => { void prewarmVoiceSession(); }, 250);
     }
   });
 })();
