@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+
   const $ = (id) => document.getElementById(id);
   const backdrop = $("uniaLiveBackdrop");
   if (!backdrop) return;
@@ -8,300 +9,337 @@
     comfort: "Kore", joy: "Aoede", leah: "Zephyr", betty: "Autonoe", sasha: "Erinome",
     reborns: "Charon", jayden: "Fenrir", peter: "Orus", ray: "Algieba", kelvin: "Schedar"
   };
-  const languagePrompts = {
-    auto: "Detect the language the user is speaking and reply naturally in that same language. Support English with either a US or UK accent, French, Kiswahili, and Kenyan Sheng. Understand natural code-switching between English, Kiswahili, and Sheng. Do not force a translation.",
-    "en-US": "Speak only natural United States English with a clear, friendly US accent.",
-    "en-GB": "Speak only natural United Kingdom English with a clear, friendly British accent. Use British vocabulary and phrasing.",
-    "fr-FR": "Speak only natural French as used in France, with a clear, friendly French accent.",
-    "sw-KE": "Speak natural Kiswahili as used in Kenya. Keep the conversation friendly and easy to understand."
-  };
 
-  let socket = null;
-  let stream = null;
-  let audioContext = null;
-  let micSource = null;
-  let processor = null;
-  let silentGain = null;
-  let activeSources = [];
-  let playbackCursor = 0;
-  let sessionReady = false;
-  let ending = false;
-  let micMuted = false;
-  let live = false;
-
-  const voiceSelect = $("uniaLiveVoice");
-  const languageSelect = $("uniaLiveLanguage");
-  const settingsSheet = $("uniaLiveSettingsSheet");
-  const muteButton = $("uniaLiveMute");
-  const endButton = $("uniaLiveEnd");
   const status = $("uniaLiveStatus");
   const transcript = $("uniaLiveTranscript");
   const orb = $("uniaLiveOrb");
+  const voiceSelect = $("uniaLiveVoice");
+  const languageSelect = $("uniaLiveLanguage");
+  const settingsSheet = $("uniaLiveSettingsSheet");
+  const closeButton = $("uniaLiveClose");
+  const settingsToggle = $("uniaLiveSettingsToggle");
+  const controls = document.querySelector(".unia-live-controls");
 
-  function setStatus(value) { status.textContent = value; }
-  function appendTranscript(speaker, text) {
-    const clean = String(text || "").trim();
-    if (!clean) return;
-    const hint = transcript.querySelector(".unia-live-hint");
-    if (hint) hint.remove();
-    const line = document.createElement("p");
-    line.className = "unia-live-line";
-    const label = document.createElement("b");
-    label.textContent = speaker + ": ";
-    line.append(label, document.createTextNode(clean));
-    transcript.append(line);
-    transcript.scrollTop = transcript.scrollHeight;
+  let mediaStream = null;
+  let audioElement = null;
+  let clientAi = null;
+  let transport = null;
+  let liveSession = null;
+  let sdkPromise = null;
+  let starting = false;
+  let ending = false;
+  let micMuted = false;
+  let receiveTask = null;
+  const transcriptRows = new Map();
+
+  function addVoiceModeStyles() {
+    if ($("unia-live-chat-style")) return;
+    const style = document.createElement("style");
+    style.id = "unia-live-chat-style";
+    style.textContent = [
+      ".unia-live-backdrop{background:#05070c!important;align-items:stretch!important}",
+      ".unia-live-panel{min-height:100dvh!important;background:radial-gradient(ellipse at 50% 38%,#172f4d 0%,#0a1320 45%,#05070c 82%)!important;padding:calc(14px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))!important}",
+      ".unia-live-header{grid-template-columns:44px 1fr 38px!important}",
+      ".unia-live-close{width:42px!important;height:42px!important;border-radius:14px!important;background:#111d2c!important;border:1px solid #314762!important}",
+      ".unia-live-header small{color:#9eb2c9!important}",
+      ".unia-live-main{max-width:700px!important;min-height:calc(100dvh - 90px)!important;justify-content:center!important;padding:20px 0!important}",
+      ".unia-live-orb{width:178px!important;height:178px!important;margin:0 auto 24px!important}",
+      ".unia-live-orb.active{box-shadow:0 0 100px #368ee977,inset 0 0 45px #6dbaff45!important}",
+      ".unia-live-main h1{font-size:34px!important;letter-spacing:2px!important}",
+      ".unia-live-subtitle{margin-top:8px!important;color:#b1c2d7!important;font-size:14px!important}",
+      ".unia-live-status{min-height:24px!important;margin:18px 0 12px!important;color:#91c9ff!important;font-size:14px!important}",
+      ".unia-live-transcript{width:100%!important;max-width:600px!important;min-height:90px!important;max-height:28dvh!important;margin:6px 0 24px!important;padding:16px!important;background:#081321aa!important;border:1px solid #263b54!important;border-radius:18px!important}",
+      ".unia-live-hint{color:#91a5bd!important;font-size:13px!important}",
+      ".unia-live-line{margin:0 0 12px!important;color:#edf4fc!important;font-size:14px!important;line-height:1.6!important}",
+      ".unia-live-line b{color:#8fc7ff!important}",
+      ".unia-live-controls{width:100%!important;display:flex!important;justify-content:center!important;gap:10px!important}",
+      ".unia-live-mute{min-height:54px!important;height:54px!important;padding:0 23px!important;border-radius:999px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:11px!important;background:#1a2b42!important;border:1px solid #476487!important;color:#fff!important;font-size:14px!important;font-weight:650!important;box-shadow:0 8px 26px #0003!important}",
+      ".unia-live-mute svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}",
+      ".unia-live-end{display:none!important}",
+      ".unia-live-footnote{margin-top:17px!important;color:#7e93ad!important;font-size:11px!important}",
+      ".unia-live-settings-sheet{position:absolute!important;z-index:3!important;top:calc(68px + env(safe-area-inset-top))!important;right:18px!important;width:min(320px,calc(100vw - 36px))!important;padding:16px!important;border:1px solid #344a64!important;border-radius:18px!important;background:#101b2a!important;box-shadow:0 16px 50px #0009!important}",
+      ".unia-live-settings-sheet[hidden]{display:none!important}",
+      ".unia-live-settings-sheet label{display:flex!important;flex-direction:column!important;gap:7px!important;margin-bottom:13px!important;color:#bdc9d8!important;font-size:12px!important}",
+      ".unia-live-settings-sheet select{height:42px!important;padding:0 10px!important;border:1px solid #334861!important;border-radius:10px!important;background:#0b1420!important;color:#f4f7fb!important}",
+      ".unia-live-settings-sheet button{padding:9px 18px!important;border:1px solid #4773a0!important;border-radius:10px!important;background:#1b3b5c!important;color:#fff!important}",
+      "@media(max-width:480px){.unia-live-panel{padding-left:15px!important;padding-right:15px!important}.unia-live-orb{width:158px!important;height:158px!important}.unia-live-transcript{max-height:26dvh!important}}",
+      "@media(prefers-reduced-motion:reduce){.unia-live-orb span{animation:none!important}}"
+    ].join("\n");
+    document.head.appendChild(style);
   }
-  function toBase64(bytes) {
-    let binary = "";
-    const step = 0x8000;
-    for (let i = 0; i < bytes.length; i += step) {
-      binary += String.fromCharCode(...bytes.subarray(i, i + step));
-    }
-    return btoa(binary);
+
+  function setStatus(message) {
+    if (status) status.textContent = String(message || "");
   }
-  function resampleTo16k(input, inputRate) {
-    if (inputRate === 16000) {
-      const same = new Int16Array(input.length);
-      for (let i = 0; i < input.length; i++) same[i] = Math.max(-1, Math.min(1, input[i])) * 32767;
-      return same;
-    }
-    const ratio = inputRate / 16000;
-    const outputLength = Math.max(1, Math.floor(input.length / ratio));
-    const output = new Int16Array(outputLength);
-    for (let i = 0; i < outputLength; i++) {
-      const start = Math.floor(i * ratio);
-      const end = Math.min(input.length, Math.floor((i + 1) * ratio));
-      let total = 0;
-      for (let j = start; j < Math.max(start + 1, end); j++) total += input[Math.min(j, input.length - 1)];
-      const sample = total / Math.max(1, end - start);
-      output[i] = Math.max(-1, Math.min(1, sample)) * (sample < 0 ? 32768 : 32767);
-    }
-    return output;
+
+  function showHint(message) {
+    transcript.replaceChildren();
+    const hint = document.createElement("p");
+    hint.className = "unia-live-hint";
+    hint.textContent = message;
+    transcript.appendChild(hint);
+    transcriptRows.clear();
   }
-  function stopPlayback() {
-    for (const source of activeSources) {
-      try { source.stop(); } catch (_) {}
-      try { source.disconnect(); } catch (_) {}
+
+  function addTranscriptEvent(event) {
+    const type = String(event.event_type || "");
+    if (!type.startsWith("output.transcript.")) return;
+    const id = String(event.transcript_id || "default-" + (event.source || "model"));
+    const speaker = event.source === "user" ? "You" : "UNIA";
+    let line = transcriptRows.get(id);
+
+    if (!line && (type.endsWith(".start") || type.endsWith(".delta") || type.endsWith(".stop"))) {
+      const hint = transcript.querySelector(".unia-live-hint");
+      if (hint) hint.remove();
+      line = document.createElement("p");
+      line.className = "unia-live-line";
+      const label = document.createElement("b");
+      label.textContent = speaker + ": ";
+      line.appendChild(label);
+      line.appendChild(document.createTextNode(""));
+      transcript.appendChild(line);
+      transcriptRows.set(id, line);
     }
-    activeSources = [];
-    playbackCursor = audioContext ? audioContext.currentTime : 0;
+    if (line && typeof event.text === "string" && type.endsWith(".delta")) {
+      line.lastChild.textContent += event.text;
+      transcript.scrollTop = transcript.scrollHeight;
+    }
+    if (type.endsWith(".stop")) transcriptRows.delete(id);
   }
-  function playPcm(base64) {
-    if (!audioContext || !base64) return;
-    const binary = atob(base64);
-    const count = Math.floor(binary.length / 2);
-    const samples = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      let value = binary.charCodeAt(i * 2) | (binary.charCodeAt(i * 2 + 1) << 8);
-      if (value >= 32768) value -= 65536;
-      samples[i] = value / 32768;
+
+  async function loadSdk() {
+    if (!sdkPromise) {
+      sdkPromise = import("https://esm.sh/@google/genai@3.7.0?bundle");
     }
-    const buffer = audioContext.createBuffer(1, samples.length, 24000);
-    buffer.copyToChannel(samples, 0);
-    const source = audioContext.createBufferSource();
-    source.buffer = buffer;
-    source.connect(audioContext.destination);
-    const startAt = Math.max(audioContext.currentTime + 0.025, playbackCursor);
-    source.start(startAt);
-    playbackCursor = startAt + buffer.duration;
-    activeSources.push(source);
-    source.onended = () => {
-      activeSources = activeSources.filter((item) => item !== source);
-      try { source.disconnect(); } catch (_) {}
+    return sdkPromise;
+  }
+
+  function getPreferences() {
+    const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
+    const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
+    return {
+      voice: voiceMap[selectedVoiceId] || "Kore",
+      language: ["auto", "en-US", "en-GB", "fr-FR", "sw-KE"].includes(selectedLanguage) ? selectedLanguage : "auto"
     };
   }
-  function connectMicrophone() {
-    micSource = audioContext.createMediaStreamSource(stream);
-    processor = audioContext.createScriptProcessor(4096, 1, 1);
-    silentGain = audioContext.createGain();
-    silentGain.gain.value = 0;
-    processor.onaudioprocess = (event) => {
-      if (!live || micMuted || !sessionReady || !socket || socket.readyState !== WebSocket.OPEN) return;
-      const pcm = resampleTo16k(event.inputBuffer.getChannelData(0), audioContext.sampleRate);
-      const bytes = new Uint8Array(pcm.length * 2);
-      const view = new DataView(bytes.buffer);
-      for (let i = 0; i < pcm.length; i++) view.setInt16(i * 2, pcm[i], true);
-      socket.send(JSON.stringify({
-        realtimeInput: { audio: { data: toBase64(bytes), mimeType: "audio/pcm;rate=16000" } }
-      }));
-    };
-    micSource.connect(processor);
-    processor.connect(silentGain);
-    silentGain.connect(audioContext.destination);
-  }
+
   function cleanupMedia() {
-    sessionReady = false;
-    live = false;
-    micMuted = false;
-    stopPlayback();
-    if (processor) { processor.onaudioprocess = null; try { processor.disconnect(); } catch (_) {} processor = null; }
-    if (micSource) { try { micSource.disconnect(); } catch (_) {} micSource = null; }
-    if (silentGain) { try { silentGain.disconnect(); } catch (_) {} silentGain = null; }
-    if (stream) { stream.getTracks().forEach((track) => track.stop()); stream = null; }
-    if (audioContext) { const ctx = audioContext; audioContext = null; ctx.close().catch(() => {}); }
+    if (mediaStream) {
+      mediaStream.getTracks().forEach((track) => {
+        try { track.stop(); } catch (_) {}
+      });
+      mediaStream = null;
+    }
+    if (audioElement) {
+      try { audioElement.pause(); } catch (_) {}
+      audioElement.srcObject = null;
+    }
+    transport = null;
+    clientAi = null;
     orb.classList.remove("active");
-    muteButton.textContent = "Mute";
+    micMuted = false;
+    updateMicButton();
   }
-  function stopLive() {
+
+  function updateMicButton() {
+    const button = $("uniaLiveMute");
+    if (!button) return;
+    button.setAttribute("aria-label", micMuted ? "Resume microphone" : "Pause microphone");
+    button.innerHTML = micMuted
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9v3a3 3 0 0 0 5.2 2"/><path d="M15 9V5a3 3 0 0 0-5.8-1"/><path d="M5 11v1a7 7 0 0 0 12 4.9M19 11v1"/><path d="m3 3 18 18"/><path d="M12 19v3M8 22h8"/></svg><span>Resume microphone</span>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Pause microphone</span>';
+  }
+
+  async function stopLive(hidePanel) {
+    if (ending) return;
     ending = true;
-    const current = socket;
-    socket = null;
+    starting = false;
+    const current = liveSession;
+    liveSession = null;
+    if (current) {
+      try { await current.complete(); } catch (error) { console.warn("UNIA session close:", error); }
+    }
     cleanupMedia();
-    if (current && current.readyState < WebSocket.CLOSING) {
-      try { current.close(1000, "User ended UNIA Live Voice"); } catch (_) {}
-    }
-    setStatus("Conversation ended");
+    if (hidePanel) backdrop.hidden = true;
     ending = false;
+    setStatus("Voice mode closed");
   }
-  function handleMessage(event) {
-    let message;
-    try { message = JSON.parse(typeof event.data === "string" ? event.data : ""); }
-    catch (_) { return; }
-    if (message.setupComplete) {
-      sessionReady = true;
-      setStatus("UNIA is here — listening");
-      if (!window.uniaGreetingSent && socket && socket.readyState === WebSocket.OPEN) {
-        window.uniaGreetingSent = true;
-        socket.send(JSON.stringify({clientContent:{turns:[{role:"user",parts:[{text:"Greet the user aloud warmly: Hello! I'm UNIA, your voice assistant from UNITY AI. I'm here and listening. What would you like to talk about? Then continue naturally."}]}],turnComplete:true}}));
-        setStatus("UNIA is introducing itself…");
-      }
-      return;
-    }
-    if (message.error || message.serverError) {
-      setStatus("The live connection was interrupted. Please end and restart the conversation.");
-      return;
-    }
-    if (message.goAway) {
-      setStatus("This session is ending. Start a new conversation to continue.");
-      return;
-    }
-    const content = message.serverContent;
-    if (!content) return;
-    if (content.inputTranscription?.text) appendTranscript("You", content.inputTranscription.text);
-    if (content.outputTranscription?.text) appendTranscript("UNIA", content.outputTranscription.text);
-    if (content.interrupted) {
-      stopPlayback();
-      setStatus("Listening — go ahead");
-    }
-    const parts = content.modelTurn?.parts;
-    if (Array.isArray(parts)) {
-      for (const part of parts) {
-        if (part.inlineData?.data && String(part.inlineData.mimeType || "").startsWith("audio/pcm")) {
-          playPcm(part.inlineData.data);
+
+  async function receiveEvents(session) {
+    try {
+      for await (const rawEvent of session.receive()) {
+        if (ending || liveSession !== session) break;
+        const event = rawEvent && typeof rawEvent === "object" ? rawEvent : {};
+        addTranscriptEvent(event);
+
+        if (event.event_type === "interaction.status_update") {
+          const state = String(event.status || "");
+          if (state === "in_progress") setStatus("UNIA is responding…");
+          else if (state === "idle") setStatus(micMuted ? "Microphone paused" : "Listening — your turn");
+          else if (state === "failed") setStatus("UNIA's live session reported a service error.");
+          else if (state === "completed" || state === "cancelled") setStatus("Voice session ended");
+        } else if (event.event_type === "output.interrupted") {
+          setStatus("Listening — go ahead");
+        } else if (event.event_type === "interaction.requires_reconnection") {
+          setStatus("The connection was interrupted. Close voice mode and reopen it.");
+        } else if (event.event_type === "error") {
+          const detail = event.error && event.error.message ? event.error.message : event.message;
+          setStatus(detail ? "Voice error: " + String(detail).slice(0, 140) : "UNIA encountered a voice service error.");
         }
       }
-    }
-    if (content.turnComplete && !content.interrupted) {
-      setStatus(micMuted ? "Microphone muted" : "Listening — speak naturally");
+      if (!ending && liveSession === session) {
+        setStatus("The live connection closed. Close voice mode and try again.");
+        await stopLive(false);
+      }
+    } catch (error) {
+      if (!ending && liveSession === session) {
+        setStatus("Voice connection interrupted: " + (error && error.message ? error.message : "please try again"));
+        await stopLive(false);
+      }
     }
   }
+
   async function startLive() {
-    if (live) return;
-    if (!navigator.mediaDevices?.getUserMedia || !window.WebSocket || !window.AudioContext) {
-      setStatus("Live Voice needs a modern browser with microphone support.");
-      return;
-    }
-    setStatus("Connecting to UNIA…");
+    if (starting || liveSession || ending) return;
+    starting = true;
+    showHint("Connecting securely to UNIA…");
+    setStatus("Requesting microphone permission…");
+
     try {
-      const mediaPromise = navigator.mediaDevices.getUserMedia({
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("This browser does not support microphone access. Open UNITY AI in Chrome.");
+      }
+      if (typeof window.unityGetLiveSessionToken !== "function") {
+        throw new Error("The UNITY AI voice service did not load. Refresh the app and try again.");
+      }
+
+      mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: false
       });
-      if (typeof window.unityGetLiveSessionToken !== "function") {
-        throw new Error("Please reload UNITY AI and try again.");
-      }
-      stream = await mediaPromise;
-      const credentials = await window.unityGetLiveSessionToken();
-      audioContext = new AudioContext({ latencyHint: "interactive" });
-      await audioContext.resume();
-      live = true;
-      connectMicrophone();
 
-      const token = encodeURIComponent(credentials.token);
-      const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=" + token;
-      socket = new WebSocket(url);
-      socket.onopen = () => {
-        const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || languageSelect.value || "auto";
-        const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || voiceSelect.value || "comfort";
-        const selectedVoice = voiceMap[selectedVoiceId] || "Kore";
-        const languageCode = selectedLanguage === "auto" ? "" : selectedLanguage === "sw-KE" ? "sw" : selectedLanguage;
-        const speechConfig = {
-          voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoice } }
-        };
-        if (languageCode) speechConfig.languageCode = languageCode;
-        const prompt = [
-          "You are UNIA, the live voice assistant inside UNITY AI, created by BIG UNITY ENTERTAINMENT in Kenya.",
-          "Be warm, natural, concise, helpful, and conversational. Do not sound like a scripted call centre.",
-          "Your name is UNIA. If asked who you are, say you are UNIA by UNITY AI.",
-          "Use the selected UNIA voice identity.",
-          languagePrompts[selectedLanguage] || languagePrompts.auto,
-          "The user may interrupt you at any time. Stop speaking immediately when interrupted.",
-          "Do not claim you can access phone controls or perform actions unless a connected tool actually allows it."
-        ].join(" ");
-        socket.send(JSON.stringify({
-          setup: {
-            model: credentials.model || "models/gemini-live-1",
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig
-            },
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-            systemInstruction: { parts: [{ text: prompt }] }
-          }
-        }));
-      };
-      socket.onmessage = handleMessage;
-      socket.onerror = () => setStatus("Live connection error. Check your connection and try again.");
-      socket.onclose = () => {
-        if (!ending) {
-          cleanupMedia();
-          setStatus("Disconnected. Tap Start conversation to reconnect.");
-        }
-      };
+      setStatus("Creating a secure voice session…");
+      const preferences = getPreferences();
+      const credentials = await window.unityGetLiveSessionToken(preferences.voice, preferences.language);
+      if (!credentials || !credentials.interactionId || !credentials.authToken) {
+        throw new Error("The voice service did not return a valid session.");
+      }
+
+      setStatus("Loading UNIA voice engine…");
+      const sdk = await loadSdk();
+      if (!sdk.GoogleGenAI || !sdk.InteractionWebRTCTransport) {
+        throw new Error("The UNIA voice engine could not be loaded. Check your internet connection.");
+      }
+
+      audioElement = $("uniaLiveRemoteAudio");
+      if (!audioElement) {
+        audioElement = document.createElement("audio");
+        audioElement.id = "uniaLiveRemoteAudio";
+        audioElement.autoplay = true;
+        audioElement.playsInline = true;
+        audioElement.setAttribute("playsinline", "");
+        audioElement.style.display = "none";
+        backdrop.appendChild(audioElement);
+      }
+
+      clientAi = new sdk.GoogleGenAI({
+        apiKey: credentials.authToken,
+        apiVersion: "v1beta"
+      });
+      transport = new sdk.InteractionWebRTCTransport({
+        mediaStream,
+        audioElement
+      });
+
+      setStatus("Connecting to UNIA…");
+      liveSession = await clientAi.interactions.connect(
+        credentials.interactionId,
+        { transport, api_version: "v1beta" },
+        { timeout_ms: 30000 }
+      );
+
+      starting = false;
       orb.classList.add("active");
-      setStatus("Opening your live conversation…");
+      setStatus("Listening — speak naturally");
+      receiveTask = receiveEvents(liveSession);
+
+      try { await audioElement.play(); } catch (_) {
+        setStatus("Voice is connected. Tap the screen once to enable sound.");
+      }
+
+      await liveSession.send("Greet the user aloud now. Introduce yourself as UNIA from UNITY AI, warmly ask what they would like to talk about, and then continue the conversation naturally.");
     } catch (error) {
+      const name = error && error.name ? error.name : "";
+      let message = error && error.message ? error.message : "UNIA voice mode could not start.";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        message = "Microphone permission was blocked. Allow microphone access for this site in Chrome, then reopen voice mode.";
+      } else if (name === "NotFoundError") {
+        message = "No microphone was found on this device.";
+      } else if (name === "NotReadableError") {
+        message = "The microphone is being used by another app. Close that app and try again.";
+      }
+      console.error("UNIA voice mode failed:", error);
+      liveSession = null;
       cleanupMedia();
-      setStatus(error?.message || "UNIA Live Voice could not start. Please try again.");
+      starting = false;
+      showHint(message);
+      setStatus(message);
     }
   }
 
   function openPanel() {
     backdrop.hidden = false;
-    transcript.innerHTML = '<p class="unia-live-hint">UNIA is getting ready to talk with you.</p>';
-    window.uniaGreetingSent = false;
-    setStatus("Connecting to UNIA…");
+    showHint("UNIA is joining the conversation…");
+    setStatus("Starting voice mode…");
     startLive();
   }
+
+  addVoiceModeStyles();
+  const brandSmall = document.querySelector(".unia-live-brand small");
+  if (brandSmall) brandSmall.textContent = "Voice mode";
+  const subtitle = document.querySelector(".unia-live-subtitle");
+  if (subtitle) subtitle.textContent = "Talk naturally with UNIA";
+  const footnote = document.querySelector(".unia-live-footnote");
+  if (footnote) footnote.textContent = "Voice mode · Speak naturally. Interrupt UNIA whenever you like.";
+
+  if (controls) {
+    controls.innerHTML = '<button class="unia-live-mute" id="uniaLiveMute" type="button" aria-label="Pause microphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Pause microphone</span></button>';
+  }
+
+  const muteButton = $("uniaLiveMute");
+  muteButton?.addEventListener("click", () => {
+    if (!liveSession || !liveSession.transport) return;
+    micMuted = !micMuted;
+    liveSession.transport.setAudioEnabled(!micMuted);
+    updateMicButton();
+    setStatus(micMuted ? "Microphone paused" : "Listening — speak naturally");
+  });
+
   $("uniaLiveOpen")?.addEventListener("click", openPanel);
-  $("uniaLiveSettingsToggle")?.addEventListener("click", () => {
-    const savedVoice = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
-    const savedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
-    voiceSelect.value = voiceMap[savedVoice] ? savedVoice : "comfort";
-    languageSelect.value = languagePrompts[savedLanguage] ? savedLanguage : "auto";
+  closeButton?.addEventListener("click", () => { void stopLive(true); });
+  settingsToggle?.addEventListener("click", () => {
+    const prefs = getPreferences();
+    const voiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
+    voiceSelect.value = voiceMap[voiceId] ? voiceId : "comfort";
+    languageSelect.value = prefs.language;
     settingsSheet.hidden = !settingsSheet.hidden;
   });
   $("uniaLiveSettingsDone")?.addEventListener("click", () => {
     localStorage.setItem("unity_unia_live_voice_v1", voiceSelect.value);
     localStorage.setItem("unity_unia_live_language_v1", languageSelect.value);
     settingsSheet.hidden = true;
+    setStatus("Voice preferences saved for the next session");
   });
-  $("uniaLiveClose")?.addEventListener("click", () => { stopLive(); backdrop.hidden = true; });
-  backdrop.addEventListener("click", (event) => {
-    if (event.target === backdrop) { stopLive(); backdrop.hidden = true; }
-  });
-  endButton.addEventListener("click", stopLive);
-  muteButton.addEventListener("click", () => {
-    if (!live) return;
-    micMuted = !micMuted;
-    muteButton.textContent = micMuted ? "Unmute" : "Mute";
-    muteButton.setAttribute("aria-label", micMuted ? "Unmute microphone" : "Mute microphone");
-    setStatus(micMuted ? "Microphone muted" : "Listening — speak naturally");
-  });
+
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !backdrop.hidden) { stopLive(); backdrop.hidden = true; }
+    if (event.key === "Escape" && !backdrop.hidden) void stopLive(true);
   });
-  window.addEventListener("pagehide", stopLive);
+  backdrop.addEventListener("click", () => {
+    if (audioElement && audioElement.paused && liveSession) {
+      audioElement.play().catch(() => {});
+    }
+  });
+  window.addEventListener("pagehide", () => { void stopLive(false); });
+
+  updateMicButton();
 })();
