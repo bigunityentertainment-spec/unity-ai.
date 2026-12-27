@@ -4182,33 +4182,23 @@ body.theme-light .attachment-menu button{
   </header>
   <div class="unia-live-settings-sheet" id="uniaLiveSettingsSheet" hidden>
     <label>Voice identity
-      <select id="uniaLiveVoice">
-        <optgroup label="Female voices">
-          <option value="comfort">Comfort — British English</option>
-          <option value="joy">Joy — American English</option>
-          <option value="leah">Leah — Australian English</option>
-          <option value="betty">Betty — South African English</option>
-          <option value="sasha">Sasha — French-accented English</option>
-        </optgroup>
-        <optgroup label="Male voices">
-          <option value="reborns">Reborns — Indian English</option>
-          <option value="jayden">Jayden — American English</option>
-          <option value="peter">Peter — British English</option>
-          <option value="ray">Ray — Australian English</option>
-          <option value="kelvin">Kelvin — Kenyan English</option>
-        </optgroup>
+      <button class="unia-choice-trigger" id="uniaLiveVoiceChoice" type="button">Comfort — British English</button>
+      <select id="uniaLiveVoice" class="unia-choice-native" aria-hidden="true" tabindex="-1">
+        <option value="comfort">Comfort</option><option value="joy">Joy</option><option value="leah">Leah</option><option value="betty">Betty</option><option value="sasha">Sasha</option><option value="reborns">Reborns</option><option value="jayden">Jayden</option><option value="peter">Peter</option><option value="ray">Ray</option><option value="kelvin">Kelvin</option>
       </select>
     </label>
     <label>Language
-      <select id="uniaLiveLanguage">
-        <option value="auto">Automatic — English, French, Kiswahili &amp; Sheng</option>
-        <option value="en-US">English (United States)</option>
-        <option value="en-GB">English (United Kingdom)</option>
-        <option value="fr-FR">French</option>
-        <option value="sw-KE">Kiswahili</option>
-      </select>
+      <button class="unia-choice-trigger" id="uniaLiveLanguageChoice" type="button">Automatic — English, French, Kiswahili &amp; Sheng</button>
+      <select id="uniaLiveLanguage" class="unia-choice-native" aria-hidden="true" tabindex="-1"><option value="auto">Automatic</option><option value="en-US">English US</option><option value="en-GB">English UK</option><option value="fr-FR">French</option><option value="sw-KE">Kiswahili</option></select>
     </label>
     <button id="uniaLiveSettingsDone" type="button">Done</button>
+  </div>
+  <div class="unia-choice-layer" id="uniaLiveChoiceLayer" hidden>
+    <section class="unia-choice-dialog" role="dialog" aria-modal="true" aria-labelledby="uniaLiveChoiceTitle">
+      <div class="unia-choice-top"><div><span class="unia-choice-kicker">UNITY AI · PERSONALISE</span><h2 id="uniaLiveChoiceTitle">Choose your voice</h2></div><button type="button" id="uniaLiveChoiceClose" aria-label="Close">×</button></div>
+      <div class="unia-choice-list" id="uniaLiveChoiceList"></div>
+      <div class="unia-choice-footer">Your choice is saved when you tap Done.</div>
+    </section>
   </div>
   <main class="unia-live-main">
     <div class="unia-live-orb" id="uniaLiveOrb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
@@ -4428,3 +4418,27 @@ body.theme-light .attachment-menu button{
 
 </body>
 </html>
+<style id="unia-live-unique-choice-css">
+.unia-live-settings-sheet label{position:relative}
+.unia-choice-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:-9999px!important}
+.unia-choice-trigger{width:100%;min-height:52px;padding:12px 42px 12px 15px;text-align:left;border:1px solid #344b67;border-radius:14px;background:linear-gradient(135deg,#111e30,#0a111d);color:#f4f8ff;font-size:14px;position:relative}
+.unia-choice-trigger:after{content:"";position:absolute;right:17px;top:19px;width:9px;height:9px;border-right:2px solid #8ebcff;border-bottom:2px solid #8ebcff;transform:rotate(45deg)}
+.unia-choice-layer[hidden]{display:none!important}
+.unia-choice-layer{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:22px 16px;background:rgba(1,5,12,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.unia-choice-dialog{width:min(100%,430px);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #294362;border-radius:25px;background:radial-gradient(ellipse at 100% 0%,#1b3c61 0%,transparent 48%),linear-gradient(155deg,#111d2d,#080e18 78%);box-shadow:0 24px 90px #000b;color:#f5f8ff}
+.unia-choice-top{display:flex;align-items:center;justify-content:space-between;padding:21px 20px 16px;border-bottom:1px solid #26384e}
+.unia-choice-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#7ebaff}
+.unia-choice-top h2{font-size:21px;line-height:1.25;margin:7px 0 0;font-weight:700}
+.unia-choice-top button{width:36px;height:36px;border:1px solid #344a63;border-radius:50%;background:#152438;color:#dcecff;font-size:25px;line-height:1}
+.unia-choice-list{overflow:auto;padding:10px 13px 6px}
+.unia-choice-group{padding:12px 8px 7px;color:#7faedb;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+.unia-choice-option{width:100%;min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0;padding:10px 13px;border:1px solid #25384e;border-radius:15px;background:linear-gradient(120deg,#101d2d,#0c1522);color:#edf5ff;text-align:left}
+.unia-choice-option[aria-pressed="true"]{border-color:#65a9ff;background:linear-gradient(110deg,#17385b,#10243a);box-shadow:inset 3px 0 #72b4ff,0 4px 16px #071321}
+.unia-choice-copy{display:grid;gap:4px}
+.unia-choice-copy strong{font-size:15px;font-weight:650}
+.unia-choice-copy small{font-size:11px;color:#9db1c8}
+.unia-choice-check{width:19px;height:19px;flex:0 0 19px;border:1.5px solid #60748b;border-radius:50%;position:relative}
+.unia-choice-option[aria-pressed="true"] .unia-choice-check{border-color:#80c1ff;background:#80c1ff;box-shadow:inset 0 0 0 4px #10243a}
+.unia-choice-footer{padding:12px 18px 16px;border-top:1px solid #26384e;color:#7f91a7;font-size:10px;text-align:center}
+@media(max-width:480px){.unia-choice-layer{padding:16px 12px}.unia-choice-dialog{max-height:84dvh;border-radius:22px}.unia-choice-top{padding:18px 17px 14px}}
+</style>
