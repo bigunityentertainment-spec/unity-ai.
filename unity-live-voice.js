@@ -150,7 +150,7 @@
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Pause microphone</span>';
   }
 
-  async function stopLive(hidePanel) {
+  async function stopLive(hidePanel, finalStatus) {
     if (ending) return;
     ending = true;
     starting = false;
@@ -162,7 +162,7 @@
     cleanupMedia();
     if (hidePanel) backdrop.hidden = true;
     ending = false;
-    setStatus("Voice mode closed");
+    setStatus(finalStatus || "Voice mode closed");
   }
 
   async function receiveEvents(session) {
@@ -188,13 +188,11 @@
         }
       }
       if (!ending && liveSession === session) {
-        setStatus("The live connection closed. Close voice mode and try again.");
-        await stopLive(false);
+        await stopLive(false, "The live connection closed. Close voice mode and try again.");
       }
     } catch (error) {
       if (!ending && liveSession === session) {
-        setStatus("Voice connection interrupted: " + (error && error.message ? error.message : "please try again"));
-        await stopLive(false);
+        await stopLive(false, "Voice connection interrupted: " + (error && error.message ? error.message : "please try again"));
       }
     }
   }
