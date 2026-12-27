@@ -117,8 +117,14 @@
   function getPreferences() {
     const selectedVoiceId = localStorage.getItem("unity_unia_live_voice_v1") || "comfort";
     const selectedLanguage = localStorage.getItem("unity_unia_live_language_v1") || "auto";
+    const identityNames = {
+      comfort: "Comfort", joy: "Joy", leah: "Leah", betty: "Betty", sasha: "Sasha",
+      reborns: "Reborns", jayden: "Jayden", peter: "Peter", ray: "Ray", kelvin: "Kelvin"
+    };
     return {
       voice: voiceMap[selectedVoiceId] || "Kore",
+      identity: identityNames[selectedVoiceId] || "Comfort",
+      identityId: Object.prototype.hasOwnProperty.call(identityNames, selectedVoiceId) ? selectedVoiceId : "comfort",
       language: ["auto", "en-US", "en-GB", "fr-FR", "sw-KE"].includes(selectedLanguage) ? selectedLanguage : "auto"
     };
   }
@@ -218,7 +224,7 @@
 
       setStatus("Creating a secure voice session…");
       const preferences = getPreferences();
-      const credentials = await window.unityGetLiveSessionToken(preferences.voice, preferences.language);
+      const credentials = await window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId);
       if (!credentials || !credentials.interactionId || !credentials.authToken) {
         throw new Error("The voice service did not return a valid session.");
       }
@@ -265,7 +271,7 @@
         setStatus("Voice is connected. Tap the screen once to enable sound.");
       }
 
-      await liveSession.send("Greet the user aloud now. Introduce yourself as UNIA from UNITY AI, warmly ask what they would like to talk about, and then continue the conversation naturally.");
+      await liveSession.send("Speak your opening greeting aloud immediately, without waiting for the user to speak first. Introduce yourself by your selected voice identity: Hello, I'm " + preferences.identity + " from UNITY AI. Ask warmly what the user would like to talk about today. Keep your assigned accent and voice character throughout the conversation.");
     } catch (error) {
       const name = error && error.name ? error.name : "";
       let message = error && error.message ? error.message : "UNIA voice mode could not start.";
