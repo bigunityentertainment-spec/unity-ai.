@@ -217,20 +217,25 @@
         throw new Error("The UNITY AI voice service did not load. Refresh the app and try again.");
       }
 
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false
-      });
-
-      setStatus("Creating a secure voice session…");
       const preferences = getPreferences();
-      const credentials = await window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId);
+      setStatus("Preparing your microphone and UNIA together…");
+
+      // Start all independent setup work at the same time to reduce startup delay.
+      const [streamResult, credentials, sdk] = await Promise.all([
+        navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false
+        }),
+        window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId),
+        loadSdk()
+      ]);
+      mediaStream = streamResult;
+
       if (!credentials || !credentials.interactionId || !credentials.authToken) {
         throw new Error("The voice service did not return a valid session.");
       }
 
-      setStatus("Loading UNIA voice engine…");
-      const sdk = await loadSdk();
+      setStatus("Connecting to UNIA…");
       if (!sdk.GoogleGenAI || !sdk.InteractionWebRTCTransport) {
         throw new Error("The UNIA voice engine could not be loaded. Check your internet connection.");
       }
@@ -346,4 +351,11 @@
   window.addEventListener("pagehide", () => { void stopLive(false); });
 
   updateMicButton();
+
+  // Warm the voice SDK while the app is open, before the user taps voice mode.
+  // This removes the SDK download from the critical tap-to-connect path.
+  loadSdk().catch((error) => {
+    console.warn("UNIA voice engine preload will retry when voice mode opens:", error);
+    sdkPromise = null;
+  });
 })();
