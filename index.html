@@ -4458,12 +4458,12 @@ body.theme-light .attachment-menu button{
 
 <style id="unity-long-response-collapse">
 /* Long assistant replies: compact preview with an accessible expand control. */
-#messages .assistant .message-text.is-collapsed{
+#messages .message.assistant .message-text.is-collapsed{
  max-height:360px;
  overflow:hidden;
  position:relative;
 }
-#messages .assistant .message-text.is-collapsed:after{
+#messages .message.assistant .message-text.is-collapsed:after{
  content:"";
  position:absolute;
  left:0;right:0;bottom:0;
@@ -4471,7 +4471,7 @@ body.theme-light .attachment-menu button{
  pointer-events:none;
  background:linear-gradient(to bottom,transparent,var(--bg));
 }
-#messages .assistant .message-text.is-expanded{
+#messages .message.assistant .message-text.is-expanded{
  max-height:none;
  overflow:visible;
 }
