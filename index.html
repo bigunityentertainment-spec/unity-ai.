@@ -2593,16 +2593,19 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     speak.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Read aloud</span>';
     speak.setAttribute('aria-label','Read response aloud');speak.onclick=()=>{if(window.speechSynthesis?.speaking){stopSpeaking()}else{speakText(m.text||'',speak)}};tools.append(speak);tools.append(shareResponse);
     const holder=document.createElement('div');holder.className='assistant-message-wrap';holder.append(row,tools);messages.append(holder);
-    if(expandableBody&&expandableBody.scrollHeight>360){
-     const toggle=document.createElement('button');toggle.type='button';toggle.className='message-expand-toggle';toggle.textContent='Show more';toggle.setAttribute('aria-expanded','false');
-     expandableBody.classList.add('is-collapsed');
-     toggle.addEventListener('click',()=>{
-      const expanded=expandableBody.classList.toggle('is-expanded');
-      expandableBody.classList.toggle('is-collapsed',!expanded);
-      toggle.textContent=expanded?'Show less':'Show more';
-      toggle.setAttribute('aria-expanded',String(expanded));
+    if(expandableBody){
+     requestAnimationFrame(()=>{
+      if(!expandableBody.isConnected||expandableBody.scrollHeight<=360)return;
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='message-expand-toggle';toggle.textContent='Show more';toggle.setAttribute('aria-expanded','false');
+      expandableBody.classList.add('is-collapsed');
+      toggle.addEventListener('click',()=>{
+       const expanded=expandableBody.classList.toggle('is-expanded');
+       expandableBody.classList.toggle('is-collapsed',!expanded);
+       toggle.textContent=expanded?'Show less':'Show more';
+       toggle.setAttribute('aria-expanded',String(expanded));
+      });
+      bubble.append(toggle);
      });
-     bubble.append(toggle);
     }
    }
   });
