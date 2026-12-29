@@ -2553,7 +2553,8 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     });
     if(gallery.childElementCount)bubble.append(gallery);
    }
-   if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else renderStructuredAnswer(m.text,body);bubble.append(body)}
+   let expandableBody=null;
+   if(m.text){const body=document.createElement('div');body.className='message-text';if(m.role==='user')body.textContent=m.text;else{renderStructuredAnswer(m.text,body);expandableBody=body}bubble.append(body)}
    if(m.role==='user'){
     row.append(bubble);
     const editTrigger=document.createElement('button');
@@ -2592,6 +2593,17 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     speak.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Read aloud</span>';
     speak.setAttribute('aria-label','Read response aloud');speak.onclick=()=>{if(window.speechSynthesis?.speaking){stopSpeaking()}else{speakText(m.text||'',speak)}};tools.append(speak);tools.append(shareResponse);
     const holder=document.createElement('div');holder.className='assistant-message-wrap';holder.append(row,tools);messages.append(holder);
+    if(expandableBody&&expandableBody.scrollHeight>360){
+     const toggle=document.createElement('button');toggle.type='button';toggle.className='message-expand-toggle';toggle.textContent='Show more';toggle.setAttribute('aria-expanded','false');
+     expandableBody.classList.add('is-collapsed');
+     toggle.addEventListener('click',()=>{
+      const expanded=expandableBody.classList.toggle('is-expanded');
+      expandableBody.classList.toggle('is-collapsed',!expanded);
+      toggle.textContent=expanded?'Show less':'Show more';
+      toggle.setAttribute('aria-expanded',String(expanded));
+     });
+     bubble.append(toggle);
+    }
    }
   });
   if(activeRequests.has(c.id)&&!silentRequests.has(c.id)){
@@ -4440,5 +4452,47 @@ body.theme-light .attachment-menu button{
 .unia-choice-footer{padding:12px 18px 16px;border-top:1px solid #26384e;color:#7f91a7;font-size:10px;text-align:center}
 @media(max-width:480px){.unia-choice-layer{padding:16px 12px}.unia-choice-dialog{max-height:84dvh;border-radius:22px}.unia-choice-top{padding:18px 17px 14px}}
 </style>
+
+<style id="unity-long-response-collapse">
+/* Long assistant replies: compact preview with an accessible expand control. */
+#messages .assistant .message-text.is-collapsed{
+ max-height:360px;
+ overflow:hidden;
+ position:relative;
+}
+#messages .assistant .message-text.is-collapsed:after{
+ content:"";
+ position:absolute;
+ left:0;right:0;bottom:0;
+ height:76px;
+ pointer-events:none;
+ background:linear-gradient(to bottom,transparent,var(--bg));
+}
+#messages .assistant .message-text.is-expanded{
+ max-height:none;
+ overflow:visible;
+}
+#messages .message-expand-toggle{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:36px;
+ margin:9px 0 2px;
+ padding:5px 13px;
+ border:1px solid var(--line);
+ border-radius:18px;
+ background:var(--panel);
+ color:var(--text);
+ font:inherit;
+ font-size:13px;
+ font-weight:650;
+ cursor:pointer;
+}
+#messages .message-expand-toggle:focus-visible{
+ outline:2px solid var(--gold);
+ outline-offset:3px;
+}
+</style>
+
 </body>
 </html>
