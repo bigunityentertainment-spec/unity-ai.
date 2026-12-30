@@ -94,6 +94,7 @@
   let sdkPromise = null;
   let starting = false;
   let ending = false;
+  let sessionGeneration = 0;
   let micMuted = false;
   let receiveTask = null;
   const transcriptRows = new Map();
@@ -301,19 +302,27 @@
       : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>';
   }
 
-  async function stopLive(hidePanel, finalStatus) {
-    if (ending) return;
-    ending = true;
+  function stopLive(hidePanel, finalStatus) {
+    // Invalidate every pending startup/connect callback before touching the UI.
+    // A connection that finishes after the user taps X must never start audio.
+    sessionGeneration += 1;
     starting = false;
+    ending = false;
     const current = liveSession;
     liveSession = null;
-    if (current) {
-      try { await current.complete(); } catch (error) { console.warn("UNIA session close:", error); }
-    }
-    cleanupMedia();
     if (hidePanel) backdrop.hidden = true;
-    ending = false;
+    closeChoiceLayer();
+    if (settingsSheet) settingsSheet.hidden = true;
+    cleanupMedia();
     setStatus(finalStatus || "Voice mode closed");
+    if (current) {
+      try {
+        const closing = current.complete();
+        Promise.resolve(closing).catch(error => console.warn("UNIA session close:", error));
+      } catch (error) {
+        console.warn("UNIA session close:", error);
+      }
+    }
   }
 
   async function receiveEvents(session) {
@@ -350,6 +359,8 @@
 
   async function startLive() {
     if (starting || liveSession || ending) return;
+    const attemptGeneration = ++sessionGeneration;
+    const isCurrentAttempt = () => attemptGeneration === sessionGeneration && !backdrop.hidden;
     starting = true;
     showHint("Connecting securely to UNIA…");
     setStatus("Requesting microphone permission…");
@@ -374,6 +385,11 @@
         getWarmSession(preferences),
         loadSdk()
       ]);
+      // X may have been tapped while permission, token creation or SDK loading was pending.
+      if (!isCurrentAttempt()) {
+        streamResult.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+        return;
+      }
       // Each provider interaction is single-use. Do not reuse its token on a later call.
       if (warmSessionData === credentials) {
         warmSessionData = null;
@@ -413,11 +429,26 @@
       });
 
       setStatus("Connecting to UNIA…");
-      liveSession = await clientAi.interactions.connect(
+      const connectedSession = await clientAi.interactions.connect(
         credentials.interactionId,
         { transport, api_version: "v1beta" },
         { timeout_ms: 30000 }
       );
+      if (!isCurrentAttempt()) {
+        try {
+          const closing = connectedSession.complete();
+          Promise.resolve(closing).catch(error => console.warn("Late UNIA connection close:", error));
+        } catch (error) {
+          console.warn("Late UNIA connection close:", error);
+        }
+        mediaStream?.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+        if (audioElement) {
+          try { audioElement.pause(); } catch (_) {}
+          audioElement.srcObject = null;
+        }
+        return;
+      }
+      liveSession = connectedSession;
 
       starting = false;
       orb.classList.add("active");
@@ -428,10 +459,21 @@
         setStatus("Voice is connected. Tap the screen once to enable sound.");
       }
 
-      if (credentials.model !== "gemini-live-duplex-1") {
-      await liveSession.send("Speak your opening greeting aloud immediately, without waiting for the user to speak first. Introduce yourself by your selected voice identity: Hello, I'm " + preferences.identity + " from UNITY AI. Ask warmly what the user would like to talk about today. Keep your assigned accent and voice character throughout the conversation.");
+      if (credentials.model !== "gemini-live-duplex-1" && isCurrentAttempt() && liveSession === connectedSession) {
+        await connectedSession.send("Speak your opening greeting aloud immediately, without waiting for the user to speak first. Introduce yourself by your selected voice identity: Hello, I'm " + preferences.identity + " from UNITY AI. Ask warmly what the user would like to talk about today. Keep your assigned accent and voice character throughout the conversation.");
       }
     } catch (error) {
+      if (!isCurrentAttempt()) {
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
+          mediaStream = null;
+        }
+        if (audioElement) {
+          try { audioElement.pause(); } catch (_) {}
+          audioElement.srcObject = null;
+        }
+        return;
+      }
       const name = error && error.name ? error.name : "";
       let message = error && error.message ? error.message : "UNIA voice mode could not start.";
       if (name === "NotAllowedError" || name === "PermissionDeniedError") {
@@ -451,6 +493,10 @@
   }
 
   function openPanel() {
+    // A new open gets its own generation; late work from a previous open is stale.
+    sessionGeneration += 1;
+    starting = false;
+    ending = false;
     backdrop.hidden = false;
     const preferences = getPreferences();
     const identity = $("uniaLiveIdentity");
