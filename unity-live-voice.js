@@ -237,18 +237,23 @@
     }
     if (warmSessionPromise && warmSessionKey === key) return warmSessionPromise;
     warmSessionKey = key;
-    warmSessionPromise = window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId)
+    const requestPromise = window.unityGetLiveSessionToken(preferences.voice, preferences.language, preferences.identityId)
       .then((data) => {
-        warmSessionData = data;
-        warmSessionAt = Date.now();
+        if (warmSessionKey === key) {
+          warmSessionData = data;
+          warmSessionAt = Date.now();
+        }
         return data;
       })
       .catch((error) => {
-        warmSessionData = null;
+        if (warmSessionKey === key) warmSessionData = null;
         throw error;
       })
-      .finally(() => { warmSessionPromise = null; });
-    return warmSessionPromise;
+      .finally(() => {
+        if (warmSessionPromise === requestPromise) warmSessionPromise = null;
+      });
+    warmSessionPromise = requestPromise;
+    return requestPromise;
   }
 
   function getPreferences() {
@@ -272,6 +277,41 @@
       language: ["auto", "en-US", "en-GB", "fr-FR", "sw-KE"].includes(selectedLanguage) ? selectedLanguage : "auto"
     };
   }
+
+  // The SDK is preloaded as the app opens. Once the signed-in user session is
+  // ready, prepare a short-lived voice interaction/token in the background.
+  // This does not open the voice panel, request microphone access or start audio.
+  let voiceAuthReady = false;
+  let voicePreparationPromise = null;
+
+  async function prepareLiveVoice() {
+    if (!voiceAuthReady) return;
+    if (voicePreparationPromise) return voicePreparationPromise;
+    const preferences = getPreferences();
+    voicePreparationPromise = getWarmSession(preferences)
+      .catch((error) => {
+        console.warn("UNIA background voice preparation will retry when Live Voice opens:", error);
+      })
+      .finally(() => { voicePreparationPromise = null; });
+    return voicePreparationPromise;
+  }
+
+  window.addEventListener("unity-ai-auth-ready", (event) => {
+    voiceAuthReady = event.detail?.signedIn === true;
+    if (!voiceAuthReady) {
+      warmSessionData = null;
+      warmSessionKey = "";
+      warmSessionAt = 0;
+      return;
+    }
+    void prepareLiveVoice();
+  });
+
+  // If the app is resumed after being in the background, refresh an expired
+  // preparation quietly. The real audio connection still waits for a user tap.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void prepareLiveVoice();
+  });
 
   function cleanupMedia() {
     if (mediaStream) {
@@ -549,6 +589,7 @@
     warmSessionData = null;
     warmSessionKey = "";
     warmSessionAt = 0;
+    void prepareLiveVoice();
     setStatus("Voice preferences saved for the next session");
   });
 
