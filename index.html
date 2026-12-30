@@ -2609,8 +2609,15 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     speak.setAttribute('aria-label','Read response aloud');speak.onclick=()=>{if(window.speechSynthesis?.speaking){stopSpeaking()}else{speakText(m.text||'',speak)}};tools.append(speak);tools.append(shareResponse);
     const holder=document.createElement('div');holder.className='assistant-message-wrap';holder.append(row,tools);messages.append(holder);
     if(expandableBody){
-     requestAnimationFrame(()=>{
-      if(!expandableBody.isConnected||expandableBody.scrollHeight<=360)return;
+     // Wait for structured answer blocks to finish layout before measuring.
+     requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!expandableBody.isConnected)return;
+      const contentHeight=Math.max(
+       expandableBody.scrollHeight||0,
+       expandableBody.getBoundingClientRect().height||0,
+       ...Array.from(expandableBody.children).map(child=>(child.offsetTop||0)+(child.offsetHeight||0))
+      );
+      if(contentHeight<=260)return;
       const toggle=document.createElement('button');toggle.type='button';toggle.className='message-expand-toggle';toggle.textContent='Show more';toggle.setAttribute('aria-expanded','false');
       expandableBody.classList.add('is-collapsed');
       toggle.addEventListener('click',()=>{
@@ -2620,7 +2627,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
        toggle.setAttribute('aria-expanded',String(expanded));
       });
       bubble.append(toggle);
-     });
+     }));
     }
    }
   });
@@ -4482,9 +4489,14 @@ body.theme-light .attachment-menu button{
 <style id="unity-long-response-collapse">
 /* Long assistant replies: compact preview with an accessible expand control. */
 #messages .message.assistant .message-text.is-collapsed{
- max-height:360px;
+ max-height:260px;
  overflow:hidden;
  position:relative;
+}
+#messages .message.assistant .message-text.is-collapsed{
+ display:block;
+ overflow:hidden!important;
+ contain:paint;
 }
 #messages .message.assistant .message-text.is-collapsed:after{
  content:"";
