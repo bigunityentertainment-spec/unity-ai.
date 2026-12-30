@@ -441,11 +441,8 @@
         } catch (error) {
           console.warn("Late UNIA connection close:", error);
         }
-        mediaStream?.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
-        if (audioElement) {
-          try { audioElement.pause(); } catch (_) {}
-          audioElement.srcObject = null;
-        }
+        // stopLive already released this attempt's microphone. Do not touch shared
+        // globals here: the user may have reopened voice mode in a newer session.
         return;
       }
       liveSession = connectedSession;
@@ -464,14 +461,8 @@
       }
     } catch (error) {
       if (!isCurrentAttempt()) {
-        if (mediaStream) {
-          mediaStream.getTracks().forEach(track => { try { track.stop(); } catch (_) {} });
-          mediaStream = null;
-        }
-        if (audioElement) {
-          try { audioElement.pause(); } catch (_) {}
-          audioElement.srcObject = null;
-        }
+        // The close handler already cleaned up this cancelled attempt. A newer
+        // session may now own the shared media elements, so leave them untouched.
         return;
       }
       const name = error && error.name ? error.name : "";
