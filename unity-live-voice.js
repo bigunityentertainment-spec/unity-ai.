@@ -307,6 +307,13 @@
     void prepareLiveVoice();
   });
 
+  // If authentication completed before this deferred module loaded, consume
+  // the current state immediately instead of missing the startup event.
+  if (window.__unityAuthReady?.signedIn === true) {
+    voiceAuthReady = true;
+    void prepareLiveVoice();
+  }
+
   // If the app is resumed after being in the background, refresh an expired
   // preparation quietly. The real audio connection still waits for a user tap.
   document.addEventListener("visibilitychange", () => {
