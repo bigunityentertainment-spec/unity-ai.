@@ -2215,11 +2215,20 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  }
  async function initAuth(){
   if(!supabaseClient){authRequired=true;showAuthModal(true);setAuthMessage('Could not load the authentication service. Reload when you have internet.',true);return}
+  const announceVoiceAuthReady = (signedIn) => {
+   // Run after the Supabase auth callback returns; do not call Supabase APIs
+   // from inside onAuthStateChange itself.
+   setTimeout(()=>window.dispatchEvent(new CustomEvent('unity-ai-auth-ready',{detail:{signedIn:!!signedIn}})),0);
+  };
   // Register the auth listener first; a slow session lookup must not strand the app on its welcome screen.
   supabaseClient.auth.onAuthStateChange((_event,session)=>{
    const nextUser=session?.user||null;
    if(nextUser?.id!==authUser?.id){
-    activateAccount(nextUser).then(()=>{authRequired=!authUser;if(authUser){$('modalBackdrop').classList.remove('show')}else showAuthModal(true)}).catch(error=>{showAuthModal(true);setAuthMessage(error.message||'Account setup failed. Please try again.',true)});
+    activateAccount(nextUser).then(()=>{
+     authRequired=!authUser;
+     if(authUser){$('modalBackdrop').classList.remove('show')}else showAuthModal(true);
+     announceVoiceAuthReady(!!authUser);
+    }).catch(error=>{showAuthModal(true);setAuthMessage(error.message||'Account setup failed. Please try again.',true)});
    }
    if(window.location.hash.includes('type=recovery')){authMode='recovery';showAuthModal(true);renderAuthMode();setAuthMessage('Enter your new password below.');}
   });
@@ -2232,6 +2241,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    await activateAccount(result.data?.session?.user||null);
    authRequired=!authUser;
    if(!authUser)showAuthModal(true);
+   announceVoiceAuthReady(!!authUser);
   }catch(error){
    authRequired=true;
    showAuthModal(true);
