@@ -1559,14 +1559,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  <div class="overlay" id="overlay"></div>
  <main class="main">
   <header class="topbar">
-   <div class="top-left"><button class="icon-btn" id="openSidebar" aria-label="Open sidebar">☰</button><span class="top-title" id="topTitle">New chat</span></div>
+   <div class="top-left"><button class="icon-btn" id="openSidebar" aria-label="Open sidebar">☰</button><button class="upgrade-pill" id="upgradeTop" type="button" aria-label="Upgrade UNITY AI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21 8.7 12 21.5 3 8.7Z"/></svg><span>Upgrade</span></button><span class="top-title" id="topTitle">New chat</span></div>
    <div class="top-actions"><span class="status">AI connected</span>
 <button class="icon-btn notification-bell" id="notificationsButton" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="notification-badge" id="notificationCount" hidden>0</span></button>
 
 <button class="icon-btn unia-live-open" id="uniaLiveOpen" type="button" aria-label="Talk to UNIA" title="Talk to UNIA">
  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>
 </button>
-<button class="icon-btn top-new-chat" id="newChatTop" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>
+<button class="icon-btn top-new-chat" id="newChatTop" type="button" aria-label="New chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 10.4a8.2 8.2 0 0 0-14.5-4.9"/><path d="M5.7 5.5H5v4"/><path d="M3.8 13.6a8.2 8.2 0 0 0 14.5 4.9"/><path d="M18.3 18.5h.7v-4"/></svg></button>
 <button class="icon-btn top-more-button" id="topMore" type="button" aria-label="More options" aria-expanded="false" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></button>
 <div class="top-more-menu" id="topMoreMenu" hidden><button type="button" data-top-action="theme">Appearance</button><button type="button" data-top-action="settings">Settings</button><button type="button" data-top-action="upgrade">Upgrade plan</button></div>
 <button class="icon-btn" id="themeTop" title="Toggle light/dark mode">◐</button></div>
@@ -1576,7 +1576,10 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
     <img class="welcome-logo" src="./icons/unity-ai-512-splash.png" alt="UNITY AI logo">
     <h1>What can I help you with?</h1>
     <p>Your ideas. Your conversations. Your UNITY.</p>
-
+    <div class="home-shortcuts" aria-label="Start a task">
+     <button class="home-shortcut" type="button" data-home-mode="image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5-9 9"/></svg><span>Create an image</span></button>
+     <button class="home-shortcut" type="button" data-home-mode="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4"/><path d="M4 20l4.2-.9L19.5 7.8a2.1 2.1 0 0 0-3-3L5.2 16.1Z"/></svg><span>Write or edit</span></button>
+    </div>
    </div>
    <div class="messages" id="messages"></div>
   </section>
@@ -1584,7 +1587,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
    <div class="composer">
     <div class="edit-notice" id="editNotice" hidden>Editing a sent message <button type="button" id="cancelEdit">Cancel</button></div>
     <div class="image-preview" id="imagePreview"><div class="preview-image-grid" id="previewImageGrid"></div><span id="fileName">Images attached</span><button type="button" id="removeImage" aria-label="Remove all attached images">Remove all</button></div>
-    <textarea id="prompt" rows="1" placeholder="Message UNITY AI..." aria-label="Message UNITY AI"></textarea>
+    <textarea id="prompt" rows="1" placeholder="Ask UNITY AI" aria-label="Message UNITY AI"></textarea>
     <div class="composer-bottom">
      <div class="composer-tools">
       <div class="attachment-wrap">
@@ -1600,6 +1603,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
       <select class="voice-select" id="voiceLanguage" aria-label="Voice language"><option value="en-KE">English</option><option value="sw-KE">Kiswahili</option></select><select class="voice-select" id="voiceStyle" aria-label="Read aloud voice style" title="Read aloud voice style"><option value="breeze">Breeze</option><option value="cove">Cove</option><option value="arbor">Arbor</option><option value="ember">Ember</option><option value="juniper">Juniper</option><option value="maple">Maple</option><option value="sol">Sol</option><option value="spruce">Spruce</option><option value="vale">Vale</option><option value="quartz">Quartz</option><option value="ripple">Ripple</option><option value="vesper">Vesper</option><option value="willow">Willow</option><option value="stone">Stone</option><option value="gleam">Gleam</option><option value="meridian">Meridian</option><option value="bossa">Bossa</option><option value="tempo">Tempo</option><option value="beacon">Beacon</option><option value="delta">Delta</option><option value="cinder">Cinder</option></select>
      </div>
      <button class="send-btn" id="sendButton" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+     <button class="composer-live-open" id="uniaLiveOpenComposer" type="button" aria-label="Start live voice chat" title="Talk to UNIA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></button>
     </div>
    </div>
    <div class="disclaimer">UNITY AI · Powered by BIG UNITY ENTERTAINMENT</div>
@@ -2526,7 +2530,7 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
   }
  }
  function renderMessages(){
-  const c=current();messages.innerHTML='';welcome.style.display=c&&c.messages.length?'none':'block';
+  const c=current();messages.innerHTML='';welcome.classList.toggle('is-locked',!!(c&&chatMetaFor(c.id).locked));welcome.style.display=c&&c.messages.length?'none':'block';
   $('topTitle').textContent=c?.title||'New chat';
   if(!c)return;
   if(chatMetaFor(c.id).locked){welcome.style.display='block';welcome.querySelector('h1').textContent='This conversation is locked';welcome.querySelector('p').textContent='Verify your account password to continue.';return}else{welcome.querySelector('h1').textContent='What can I help you with?';welcome.querySelector('p').textContent='Your ideas. Your conversations. Your UNITY.'}
@@ -3082,6 +3086,14 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  prompt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
  prompt.addEventListener('input',()=>{prompt.style.height='auto';prompt.style.height=Math.min(prompt.scrollHeight,150)+'px'});
  document.querySelectorAll('.suggestion').forEach(b=>b.onclick=()=>{prompt.value=b.textContent;send()});
+ $('upgradeTop').onclick=()=>$('subscriptionButton').click();
+ $('uniaLiveOpenComposer').onclick=()=>$('uniaLiveOpen').click();
+ document.querySelectorAll('.home-shortcut').forEach(button=>button.addEventListener('click',()=>{
+  prompt.value=button.dataset.homeMode==='image'?'Create an image of ':'Help me write or edit: ';
+  prompt.dispatchEvent(new Event('input',{bubbles:true}));
+  prompt.focus();
+  prompt.setSelectionRange(prompt.value.length,prompt.value.length);
+ }));
  $('themeTop').onclick=()=>{const next=themeMode==='dark'?'light':themeMode==='light'?'system':'dark';applyTheme(next)};
 
  function subscribeNotificationUpdates(){
@@ -4495,6 +4507,142 @@ body.theme-light .attachment-menu button{
  outline:2px solid var(--gold);
  outline-offset:3px;
 }
+</style>
+
+
+<style id="unity-chatgpt-mobile-reference">
+/* Mobile home screen reference: ChatGPT-style header, starter actions and composer.
+   Existing app actions and desktop layout remain available. */
+.upgrade-pill,.home-shortcuts,.composer-live-open{display:none}
+@media(max-width:700px){
+ .topbar{
+  height:56px!important;min-height:56px!important;flex:0 0 56px!important;
+  padding:0 13px!important;border:0!important;background:#000!important;
+ }
+ .top-left{display:flex!important;align-items:center!important;gap:8px!important;min-width:0}
+ .top-title{display:none!important}
+ #openSidebar,#newChatTop{
+  width:42px!important;height:42px!important;min-width:42px!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:#292929!important;
+  color:#f5f5f5!important;box-shadow:none!important;font-size:20px!important;
+ }
+ #openSidebar{font-size:0!important}
+ #openSidebar::before{content:"☰";font-size:21px;line-height:1}
+ .upgrade-pill{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;height:42px!important;min-height:42px!important;
+  padding:0 15px!important;border:0!important;border-radius:24px!important;
+  background:#343a40!important;color:#8ab4f8!important;
+  font-size:15px!important;font-weight:500!important;white-space:nowrap!important;
+ }
+ .upgrade-pill svg{width:17px!important;height:17px!important;fill:#75b4ff!important;stroke:none!important}
+ .top-actions{display:flex!important;align-items:center!important;gap:0!important;margin-left:auto!important}
+ #notificationsButton,#uniaLiveOpen,#topMore,#themeTop,#topMoreMenu{display:none!important}
+ #newChatTop svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+ .chat-scroll{
+  position:relative!important;display:block!important;min-height:0!important;
+  flex:1 1 0!important;padding:0 12px 8px!important;
+  background:#000!important;overflow-y:auto!important;
+ }
+ .welcome{
+  position:absolute!important;left:24px!important;right:24px!important;bottom:12px!important;
+  width:auto!important;max-width:none!important;margin:0!important;padding:0!important;
+  text-align:left!important;z-index:2!important;
+ }
+ .welcome-logo,.welcome h1,.welcome p{display:none!important}
+ .home-shortcuts{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:12px!important;margin:0!important;padding:0!important;
+ }
+ .home-shortcut{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:14px!important;width:auto!important;min-width:0!important;min-height:34px!important;
+  padding:2px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;color:#e2e2e2!important;
+  font-size:15px!important;font-weight:500!important;text-align:left!important;
+  box-shadow:none!important;
+ }
+ .home-shortcut svg{
+  width:22px!important;height:22px!important;flex:0 0 22px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+ }
+ .welcome.is-locked{
+  position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
+  width:100%!important;margin:auto!important;padding:12vh 12px!important;
+  text-align:center!important;
+ }
+ .welcome.is-locked h1,.welcome.is-locked p{display:block!important}
+ .welcome.is-locked h1{font-size:22px!important;color:#f5f5f5!important;margin:0 0 8px!important}
+ .welcome.is-locked p{font-size:13px!important;color:#aaa!important;margin:0!important}
+ .welcome.is-locked .home-shortcuts{display:none!important}
+ .composer-wrap{
+  flex:0 0 auto!important;padding:8px 32px calc(10px + env(safe-area-inset-bottom))!important;
+  border-top:0!important;background:#000!important;
+ }
+ .composer{
+  width:100%!important;max-width:none!important;min-height:58px!important;
+  grid-template-columns:40px minmax(0,1fr) 36px 44px!important;
+  grid-template-rows:auto!important;column-gap:4px!important;
+  padding:6px 8px!important;border:1px solid #3d3d3d!important;
+  border-radius:34px!important;background:#2d2d2d!important;
+  box-shadow:none!important;
+ }
+ .composer textarea{
+  grid-column:2!important;grid-row:1!important;align-self:center!important;
+  width:100%!important;min-height:42px!important;max-height:130px!important;
+  margin:0!important;padding:9px 3px!important;border:0!important;
+  background:transparent!important;color:#f5f5f5!important;
+  font-size:15px!important;line-height:1.4!important;
+ }
+ .composer textarea::placeholder{color:#a9a9a9!important;opacity:1!important}
+ .composer-bottom,.composer-tools{display:contents!important}
+ .attachment-wrap{grid-column:1!important;grid-row:1!important}
+ .composer .tool-btn,.composer .attachment-plus{
+  width:38px!important;height:38px!important;display:grid!important;place-items:center!important;
+  padding:6px!important;border:0!important;border-radius:50%!important;
+  background:transparent!important;color:#f3f3f3!important;
+ }
+ .composer .tool-btn svg{width:23px!important;height:23px!important}
+ .composer .voice-button{grid-column:3!important;grid-row:1!important;width:36px!important;height:38px!important}
+ .composer .voice-select{display:none!important}
+ .composer-live-open{
+  grid-column:4!important;grid-row:1!important;width:42px!important;height:42px!important;
+  display:none!important;place-items:center!important;padding:0!important;
+  border:0!important;border-radius:50%!important;background:#3478f6!important;color:#fff!important;
+ }
+ .composer-live-open svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+ .composer:has(#prompt:placeholder-shown) .composer-live-open{display:grid!important}
+ .composer:has(#prompt:placeholder-shown) #sendButton{display:none!important}
+ .composer:has(#prompt:not(:placeholder-shown)) .composer-live-open{display:none!important}
+ .composer:has(#prompt:not(:placeholder-shown)) #sendButton{
+  grid-column:4!important;grid-row:1!important;display:grid!important;
+  width:42px!important;min-width:42px!important;height:42px!important;
+  border-radius:50%!important;background:#3478f6!important;color:#fff!important;
+ }
+ .composer .send-btn svg{stroke:#fff!important}
+ .disclaimer{display:none!important}
+ .edit-notice,.image-preview{grid-column:1/-1!important}
+ body.keyboard-open .composer-wrap{padding-left:11px!important;padding-right:11px!important}
+ body.theme-light .topbar{background:#000!important}
+ body.theme-light #openSidebar,body.theme-light #newChatTop{
+  background:#292929!important;border:0!important;color:#f5f5f5!important;
+ }
+ body.theme-light .upgrade-pill{background:#343a40!important;color:#8ab4f8!important}
+ body.theme-light .composer{background:#2d2d2d!important;border-color:#3d3d3d!important}
+ body.theme-light .composer textarea{color:#f5f5f5!important}
+ body.theme-light .composer textarea::placeholder{color:#a9a9a9!important}
+ body.theme-light .composer .tool-btn{color:#f3f3f3!important}
+ body.theme-light .home-shortcut{color:#e2e2e2!important}
+}
+@media(max-width:380px){
+ .upgrade-pill{padding-left:12px!important;padding-right:12px!important;font-size:14px!important}
+ .composer-wrap{padding-left:17px!important;padding-right:17px!important}
+ .welcome{left:20px!important;right:20px!important}
+ body.keyboard-open .composer-wrap{padding-left:8px!important;padding-right:8px!important}
+}
+@media(min-width:701px){#upgradeTop,#uniaLiveOpenComposer,.home-shortcuts{display:none!important}}
 </style>
 
 </body>
