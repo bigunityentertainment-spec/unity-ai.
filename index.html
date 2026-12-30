@@ -2216,8 +2216,9 @@ body.dark .context-menu.unity-chat-actions-menu button{color:#f4f5f7!important}
  async function initAuth(){
   if(!supabaseClient){authRequired=true;showAuthModal(true);setAuthMessage('Could not load the authentication service. Reload when you have internet.',true);return}
   const announceVoiceAuthReady = (signedIn) => {
-   // Run after the Supabase auth callback returns; do not call Supabase APIs
-   // from inside onAuthStateChange itself.
+   // Keep the latest auth state available in case the deferred voice module
+   // has not loaded yet. Dispatch after the Supabase auth callback returns.
+   window.__unityAuthReady = {signedIn:!!signedIn,at:Date.now()};
    setTimeout(()=>window.dispatchEvent(new CustomEvent('unity-ai-auth-ready',{detail:{signedIn:!!signedIn}})),0);
   };
   // Register the auth listener first; a slow session lookup must not strand the app on its welcome screen.
